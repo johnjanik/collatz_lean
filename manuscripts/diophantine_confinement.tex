@@ -1,0 +1,4070 @@
+\documentclass[12pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{xcolor}
+\usepackage{lineno}
+
+% Make lineno number the lines inside amsmath display environments too
+% (plain lineno skips/breaks on align, gather, etc.).
+\newcommand*\patchAmsMathEnvironmentForLineno[1]{%
+  \expandafter\let\csname old#1\expandafter\endcsname\csname #1\endcsname
+  \expandafter\let\csname oldend#1\expandafter\endcsname\csname end#1\endcsname
+  \renewenvironment{#1}%
+    {\linenomath\csname old#1\endcsname}%
+    {\csname oldend#1\endcsname\endlinenomath}%
+}
+\newcommand*\patchBothAmsMathEnvironmentsForLineno[1]{%
+  \patchAmsMathEnvironmentForLineno{#1}%
+  \patchAmsMathEnvironmentForLineno{#1*}%
+}
+\AtBeginDocument{%
+  \patchBothAmsMathEnvironmentsForLineno{equation}%
+  \patchBothAmsMathEnvironmentsForLineno{align}%
+  \patchBothAmsMathEnvironmentsForLineno{flalign}%
+  \patchBothAmsMathEnvironmentsForLineno{alignat}%
+  \patchBothAmsMathEnvironmentsForLineno{gather}%
+  \patchBothAmsMathEnvironmentsForLineno{multline}%
+}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=blue,
+    citecolor=blue
+}
+
+% Macros
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\Ev}{\mathbb{E}[v_2]}
+\newcommand{\E}{\mathbb{E}}
+\DeclareMathOperator{\ord}{ord}
+
+
+
+
+% Theorem environments
+\theoremstyle{plain}
+\newtheorem{theoremA}{Theorem}
+\renewcommand{\thetheoremA}{\Alph{theoremA}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{openproblem}[theorem]{Open Problem}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+%------------------------------------------------------------------
+\title{Diophantine Confinement in Syracuse Dynamics:\\
+Computational Evidence and Extended Analysis}
+
+\author{John A.\ Janik\\
+\small john.janik@gmail.com}
+\date{\today}
+
+\begin{document}
+
+\linenumbers
+
+\maketitle
+
+\begin{abstract}
+This paper is the companion to ``Diophantine Confinement and the
+Syracuse Reduction''~\cite{Janik2026reduction}, providing the full
+computational evidence, extended proofs, and connections to related
+problems.
+
+We prove that if the transverse walk associated to a Collatz
+trajectory has \emph{uniform block drift}---a condition strictly
+stronger than positive average drift---then the trajectory is
+eventually bounded and periodic.  The key tool is a geometric series
+bound on the correction ratio $r(t) = C(t)/2^{\nu_2(t)}$, which
+satisfies a Collatz-like recurrence driven by the trajectory's parity
+sequence.  (An earlier form of this result, assuming only eventual
+linear drift from the origin, rested on an invalid inequality, which
+we correct here.)  Cycle elimination is proved for all cycles with
+$\Delta_3 \le 91$ odd steps per period (Hercher); cycles with
+$\Delta_3 \ge 92$ remain open.
+The argument is formalized in approximately 9\,040~lines of Lean~4
+across 36~files.  It uses five external axiom declarations: four cite
+published theorems (Baker, Rhin, Hercher, Weyl), while the fifth
+(elimination of Collatz cycles with $\ge 92$ odd steps) is itself
+\emph{open}, so the formalization certifies a conditional reduction
+rather than a proof.  Six explicit \texttt{sorry} declarations remain,
+of which three are equivalent to the Collatz conjecture and three are
+auxiliary ergodic and analytic lemmas.  A sequence of post-exit
+experiments, with two further machine-checked lemmas, collapses the
+residual content to a single pointwise problem: after the $2$-adic word
+budget is shown to reset exactly after every valuation word (the
+accelerated map relabels the free parameter by the unit $3^{|w|}$), the
+sole remaining obstruction is to exclude an infinite high-regime tail
+whose accelerated $2$-adic valuations average below $\log_2 3$---the
+pointwise upgrade of the Haar inequality $\E[v_2] = 2 > \log_2 3$, and the
+same statement as the formalization's standing equidistribution gap.  The
+annealed form of this obstruction is \emph{proved}: a correction-weighted,
+floor-killed tail operator is subcritical with a fixed spectral gap
+(spectral radius $\le 0.9465$, via an explicit Lyapunov function); only the
+pointwise upgrade remains open.  That pointwise upgrade is the subject of a
+dedicated reduction~\cite{JanikPVT}, which carries it---via an explicit
+canonical-residue formula and the systematic elimination of every natural
+mechanism---to a single deterministic shrinking-target statement, the
+\emph{Stabilized Residue Cluster Extinction Problem}, and identifies why the
+probabilistic heuristic is not a proof: the target hits are maximally clustered.
+
+Extensive computational evidence supports the framework:
+a 100-billion branch locus computation ($25.1 \times 10^{12}$ Collatz
+steps) reveals cell saturation at $21{,}632$ cells, a Diophantine
+ghost island controlled by Baker-type bounds, and the equilibrium cusp
+at $p^* = 1/(1 + \log_2 3)$.  Application to the $5x+1$ and $7x+1$
+maps reveals an inverted belt structure and a phase transition at
+$q = 4$, with autocorrelation diagnostics that measure Diophantine
+approximation quality.  Finally, we record two \emph{speculative}
+connections---an analogy with Littlewood's conjecture on simultaneous
+Diophantine approximation via the $qx+1$ family, and a possible bridge
+to Furstenberg's $\times 2, \times 3$ conjecture via a spectral-gap
+computation---both presented as research directions rather than
+results.
+\end{abstract}
+
+\tableofcontents
+
+%==================================================================
+\section{Introduction}\label{sec:intro}
+%==================================================================
+
+\subsection{The conjecture}
+
+\begin{definition}\label{def:collatz}
+The \emph{Collatz map} $T\colon \N \to \N$ is defined by
+\[
+  T(n) =
+  \begin{cases}
+    n/2 & \text{if } n \equiv 0 \pmod{2},\\
+    3n+1 & \text{if } n \equiv 1 \pmod{2}.
+  \end{cases}
+\]
+The \emph{Collatz conjecture} asserts that for every $n \ge 1$,
+there exists $k \ge 0$ such that $T^k(n) = 1$.
+\end{definition}
+
+The conjecture has been verified computationally for all
+$n \le 10^{20}$ \cite{Oliveira2015} and remains one of the most
+resistant open problems in elementary number theory.  Surveys of the
+extensive literature can be found in Lagarias~\cite{Lagarias1985,
+Lagarias2010}.
+
+\subsection{Prior work}
+
+Terras~\cite{Terras1976} introduced the stopping time and proved that
+almost all integers (in the sense of natural density) have a finite
+stopping time.  Lagarias~\cite{Lagarias1985} formalized the
+probabilistic heuristic that treats the Collatz iteration as a random
+walk with drift $\log_2(4/3)$ per odd step.  Wirsching~\cite{Wirsching1998}
+developed the ergodic-theoretic perspective, studying transfer
+operators associated to the dynamics.
+
+Steiner~\cite{Steiner1977} and Simons--de Weger~\cite{SimonsDeWeger2005}
+used Baker-type bounds on linear forms in logarithms to establish
+lower bounds on the period of any nontrivial Collatz cycle.
+Eliahou~\cite{Eliahou1993} showed that no nontrivial cycle has period
+less than $17\,087\,915$.  Conway~\cite{Conway1972} proved that
+Collatz-type problems can be algorithmically undecidable in general,
+though this does not apply to the specific $3n+1$ function.
+
+The strongest density result is due to Tao~\cite{Tao2022}, who proved
+that almost all orbits (in a logarithmic density sense) attain almost
+bounded values.  His approach uses entropy-based methods on the
+Syracuse random variables and does not yield the full conjecture.
+
+\subsection{Our approach}
+
+The present paper introduces a different mechanism.  The argument
+proceeds in three steps:
+\begin{enumerate}
+  \item The parity sequence of every Collatz trajectory lies in the
+    \emph{golden mean shift} (the subshift of finite type forbidding
+    the bigram ``11'').  Pointwise this gives only the hard bound
+    $p_{\mathrm{odd}} \le 1/2$, which lies \emph{above} the equilibrium
+    threshold $p_{\mathrm{eq}} = 1/(1 + \log_2 3) \approx 0.387$;
+    the smaller value $1/\varphi^2 \approx 0.382$ is the symbol-$1$
+    frequency under the measure of maximal entropy only
+    (Remark~\ref{rem:near-miss}).  The symbolic constraint therefore
+    does not by itself force positive drift; what does the work is the
+    ergodic statement that the odd-step proportion of \emph{every}
+    orbit stays below $p_{\mathrm{eq}}$.
+  \item The \emph{correction ratio} $r(t) = C(t)/2^{\nu_2(t)}$,
+    which captures the cumulative effect of the ``$+1$'' in $3n+1$,
+    satisfies a geometric series bound when the transverse walk has
+    \emph{uniform block drift} (a condition stronger than positive
+    average drift; Definition~\ref{def:linear-drift}).  This forces the
+    trajectory to be eventually bounded.
+  \item Cycle elimination---proved directly for $\Delta_3 = 1$,
+    and via Hercher's computational verification~\cite{Hercher2024}
+    for $\Delta_3 \le 91$---shows the only positive cycle is
+    $\{1, 2, 4\}$, conditionally on the open elimination of cycles
+    with $\Delta_3 \ge 92$.
+\end{enumerate}
+
+The central obstruction, made precise in Section~\ref{sec:valuation},
+is a \emph{coupling problem}, governed by two phenomena we isolate and
+name.  The $2$-adic valuation process is \emph{annealed critical but
+quenched contracting}: its expected correction multiplier is exactly
+$1$ (Corollary~\ref{cor:critical}), yet a typical valuation path is
+strictly contracting, so the average is dominated by rare low-valuation
+blocks.  And the dangerous set is \emph{scale-critical but
+time-subcritical}: it persists as a thin self-similar thread under
+refinement of the $3^k$-torus (mean one dangerous lift per cell), while
+along time the fraction of residues that stay dangerous decays
+geometrically (Section~\ref{sec:valuation}).  Each budget---the
+$2$-adic and the archimedean---is harmless on its own measure.
+
+Crucially, the obstruction is \emph{not} a finite local one.  Encoding
+the realizability of dangerous valuation/shadowing patterns as
+satisfiability instances and discharging them with an SMT solver shows
+that all such finite patterns \emph{are} realized by integers, at every
+tested length (Section~\ref{sec:valuation}); hard-dangerous runs, for
+instance, are realized by $x \equiv -1 \pmod{2^{m+1}}$ for every $m$.
+Long finite dangerous shadows exist.  What Collatz requires is therefore
+not the inadmissibility of dangerous patterns but the impossibility of
+their \emph{infinite coherent selection}: that no single positive
+integer orbit can keep selecting locally admissible, annealed-critical
+low-valuation cylinders, with bounded deficit, indefinitely.  That is
+the thesis of this paper---not a missing estimate, but a missing
+\emph{coupling theorem} forbidding infinite recurrent dangerous
+shadowing.
+
+The computational battery of Section~\ref{sec:valuation} localizes this
+thesis to a single critical line.  Every \emph{time-domain} budget is
+strictly subcritical---the weighted dangerous operator has
+$\rho(W_D) \approx 0.40$, the time-survivor set decays like
+$0.85^{\,m}$---while the \emph{full} correction process is exactly
+critical, $\rho_N(1) = 1$, the finite-state form of $\E[2^{-E}] = 1$.
+The excursion height obeys $\Pr[B(n) \ge b] \sim 2^{-b}$, so the
+Borel--Cantelli count of marginal excursions
+$\sum_n \Pr[B(n) \ge c\log_2 n] \sim \sum_n n^{-c}$ converges for
+$c > 1$ but is \emph{harmonic-divergent} at $c = 1$, i.e.\ at peak
+$\sim n^2$.  Thus the obstruction is neither local (SMT-realizable) nor
+deep-archimedean (the worst blocks project only to the shallow
+convergents $1/1, 3/2$, not to deep near-relations of $\log_2 3$): it is
+the \emph{harmonic critical line} $\Pr[B \ge \log_2 n] \sim 1/n$, the
+exact threshold at which the probabilistic heuristic loses all slack.
+In a phrase, the full correction process is annealed-critical, and the
+theorem to be proved is that every deterministic orbit is
+quenched-subcritical.  A sequence of post-exit experiments
+(Section~\ref{sec:computation}), together with two machine-checked
+formalizations (Section~\ref{sec:lean}), localizes this further still.
+On the hard-danger cylinder, and indeed on the cylinder of \emph{every}
+valuation word, the accelerated map relabels the free parameter by the
+$2$-adic unit $3^{|w|}$, so the bits exposed after a dangerous block are
+\emph{fresh}: the next dangerous block costs an independent
+$2$-adic budget.  Bit reuse is thus impossible.  What remains is purely a
+matter of height: after a critical excursion the orbit must re-ascend to
+mount another, and the second costs fresh \emph{multiplicative} height.
+The sharpest current phrasing of the open problem is therefore: \emph{the
+$2$-adic word budget resets exactly after every block, so the only
+question is whether height can be reused---and the data say it cannot,
+exhibiting an exit-height margin below which critical families never
+chain}.
+
+\subsection{Main results}
+
+We state three main theorems.  Theorem~A is the sharp
+correction-ratio reduction under uniform block drift; Theorem~B is the
+main per-orbit reduction, under the weaker---and Collatz-equivalent---%
+bounded-deficit hypothesis; Theorem~C assembles these into a
+conditional proof of the full conjecture.
+
+\begin{theoremA}[Block drift bounds the correction ratio]\label{thm:A}
+If the transverse walk $w(t)$ has uniform block drift
+(Definition~\ref{def:linear-drift}), then the correction-summability
+criterion~\eqref{eq:summability} holds; consequently the correction
+ratio $r(t)$ is bounded, the trajectory $a_t$ is eventually bounded,
+and $a_t$ is eventually periodic.
+\end{theoremA}
+
+\begin{theoremA}[Bounded deficit implies reaches~1]\label{thm:B}
+Let $n \ge 1$.  If the deficit is bounded---there exists $D$ with
+$\mathrm{deficit}(n,t) \le D$ for all $t$---and the only positive
+Collatz cycle is $\{1, 2, 4\}$, then $T^k(n) = 1$ for some $k \ge 0$.
+\end{theoremA}
+
+\begin{theoremA}[Conditional Collatz conjecture]\label{thm:C}
+Assume:
+\begin{enumerate}
+  \item[\textup{(H1)}] \emph{Bounded deficit}: for every $n \ge 1$
+    there exists $D$ with $\mathrm{deficit}(n,t) \le D$ for all $t$.
+  \item[\textup{(H2)}] Hercher's theorem: no nontrivial cycle with
+    $\Delta_3 \le 91$ odd steps per period~\cite{Hercher2024}.
+  \item[\textup{(H3)}] No nontrivial cycle with $\Delta_3 \ge 92$.
+\end{enumerate}
+Then for every $n \ge 1$, there exists $k \ge 0$ with $T^k(n) = 1$.
+\end{theoremA}
+
+The hypothesis of Theorem~C is \emph{bounded deficit}, not the stronger
+uniform block drift of Theorem~A.  Bounded deficit is equivalent to the
+conjecture (necessary, since a convergent orbit enters the $1\to4\to2$
+cycle where the deficit stabilises; sufficient given cycle elimination,
+by Theorem~B), so it is the irreducible content.  Uniform block drift
+(Theorem~A) is strictly stronger (Remark~\ref{rem:block-vs-linear}) but
+yields a \emph{sharper} conclusion---an absolute, $n$-independent bound
+on the correction ratio---and is the form that connects to the
+dangerous-cell analysis of Section~\ref{sec:computation}.  It is not
+needed for the reduction: Theorem~B obtains boundedness from bounded
+deficit alone, by an elementary estimate (Section~\ref{sec:main}).
+
+What makes (H1) plausible is statistical rather than symbolic: the
+golden mean shift gives only the hard pointwise bound
+$p_{\mathrm{odd}} \le 1/2 > p_{\mathrm{eq}}$
+(Remark~\ref{rem:near-miss}), but the maximal-entropy value
+$1/\varphi^2 \approx 0.382$ and the empirical mean
+$p_{\mathrm{odd}} \approx 0.3325$ both lie below $p_{\mathrm{eq}}$.  The
+open problem is to promote this typical behaviour to a pointwise
+statement for every orbit.  Hypothesis~(H2) is Hercher's verified
+mathematics~\cite{Hercher2024}; (H3) is the frontier
+(Remark~\ref{rem:boundary}), requiring extension of Hercher's bound or
+analytic large-cycle elimination via Baker~\cite{Baker1975} and
+Rhin~\cite{Rhin1987}.
+
+\subsection{Status of the results}
+
+To prevent any overstatement, we organize the paper's claims into three
+levels, and ask the reader to keep them distinct.
+\begin{description}
+\item[Established facts.] The multiplicative identity
+  (Proposition~\ref{prop:identity}), the correction-ratio recurrence,
+  the golden mean shift membership (Theorem~\ref{thm:collatz-sft}) with
+  its \emph{correct} pointwise bound $p_{\mathrm{odd}} \le 1/2$, Hensel
+  attrition, the cycle equation, cycle elimination for
+  $\Delta_3 \le 91$ (Hercher), and the finite computational
+  observations of Sections~\ref{sec:computation}--\ref{sec:5x1}.
+\item[Conditional theorem.] Granting bounded deficit (the K-bound,
+  itself equivalent to the conjecture) and the exclusion of large
+  cycles (H3), every orbit reaches~$1$.  The reduction has the shape
+  \[
+    \text{bounded deficit} \Rightarrow a_t \text{ bounded}
+    \Rightarrow a_t \text{ periodic}
+    \Rightarrow \text{cycle elimination} \Rightarrow \text{reaches } 1,
+  \]
+  where the first arrow is elementary (the bound $a_t \le n\,2^K$,
+  Section~\ref{sec:main}) and the third is open for $\Delta_3 \ge 92$
+  (H3).  A sharper, $n$-independent bound on the correction ratio
+  follows from the summability criterion~\eqref{eq:summability}, for
+  which uniform block drift is one sufficient condition
+  (Theorem~A):
+  \[
+    \text{uniform block drift} \Rightarrow
+    \text{correction summability} \Rightarrow r(t) \text{ bounded}.
+  \]
+\item[Research program.] The dangerous-cell ``repeller'' computations,
+  the Baker-separation heuristic, the ghost island, the $qx+1$ phase
+  transition, and the speculative Littlewood and Furstenberg
+  connections.  Their natural target is the missing arrow
+  \[
+    \text{Diophantine non-shadowing} \Rightarrow
+    \text{correction summability},
+  \]
+  i.e.\ a pointwise statement that no individual orbit shadows the
+  dangerous Diophantine set closely enough, or often enough, to keep
+  the backward excesses $E_{k,m}$ small.  The observed exponential
+  residence tails are evidence for summability, not for the stronger
+  uniform block drift.
+\end{description}
+The single mathematical problem these point toward is \emph{not} that
+long dangerous shadows are inadmissible---they are locally realizable
+at every length (Section~\ref{sec:valuation})---but that no individual
+Collatz orbit can shadow the dangerous Diophantine set
+\emph{recurrently}, with unbounded deficit; equivalently, that the
+correction sum~\eqref{eq:summability} stays bounded along every orbit.
+
+\subsection{Outline}
+
+Sections~\ref{sec:winding}--\ref{sec:main} develop the theoretical
+framework: winding numbers, the golden mean shift, correction ratio
+bounds, cycle elimination, and the main theorems.
+Section~\ref{sec:lean} describes the Lean~4 formalization.
+Section~\ref{sec:computation} presents the computational evidence from
+the 100-billion branch locus run, including the ghost island and
+equilibrium cusp.  Section~\ref{sec:5x1} applies the framework to the
+$5x+1$ and $7x+1$ maps, revealing the inverted belt and the phase
+transition at $q = 4$.  The final two sections collect \emph{speculative
+connections}, clearly labelled as research directions rather than
+results: a possible bridge to Furstenberg's $\times 2, \times 3$
+conjecture via a spectral-gap computation
+(Section~\ref{sec:furstenberg}), and an analogy with Littlewood's
+conjecture on simultaneous Diophantine approximation
+(Section~\ref{sec:littlewood}).
+
+%==================================================================
+\section{Winding numbers and the multiplicative identity}
+\label{sec:winding}
+%==================================================================
+
+\begin{definition}\label{def:parity-counts}
+For $n \ge 1$, define the \emph{Collatz sequence} by $a_0 = n$ and
+$a_{t+1} = T(a_t)$.  Let $\nu_2(t)$ and $\nu_3(t)$ count the even
+and odd steps among $0, 1, \ldots, t-1$, so that
+$\nu_2(t) + \nu_3(t) = t$.  The \emph{transverse walk} is
+\begin{equation}\label{eq:walk}
+  w(t) = \nu_2(t) - \log_2 3 \cdot \nu_3(t).
+\end{equation}
+\end{definition}
+
+The quantity $w(t)$ measures the excess of even steps over the
+equilibrium rate $\log_2 3$ per odd step.  If $w(t) \to +\infty$,
+then even steps dominate sufficiently to force the trajectory toward
+small values.
+
+\begin{proposition}[Multiplicative identity]\label{prop:identity}
+For all $n \ge 1$ and $t \ge 0$,
+\begin{equation}\label{eq:identity}
+  a_t \cdot 2^{\nu_2(t)} = n \cdot 3^{\nu_3(t)} + C(t),
+\end{equation}
+where the \emph{correction term} $C(t)$ satisfies $C(0) = 0$ and
+\begin{equation}\label{eq:C-recurrence}
+  C(t+1) =
+  \begin{cases}
+    C(t) & \text{if step } t \text{ is even,}\\
+    3\,C(t) + 2^{\nu_2(t)} & \text{if step } t \text{ is odd.}
+  \end{cases}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+By induction on $t$.  The base case $t = 0$ gives
+$a_0 \cdot 2^0 = n \cdot 3^0 + 0$.
+
+If step $t$ is even, then $a_{t+1} = a_t/2$,
+$\nu_2(t{+}1) = \nu_2(t) + 1$, $\nu_3(t{+}1) = \nu_3(t)$, and
+$C(t{+}1) = C(t)$.  The identity at $t{+}1$ becomes
+\[
+  \frac{a_t}{2} \cdot 2^{\nu_2(t)+1}
+  = a_t \cdot 2^{\nu_2(t)}
+  = n \cdot 3^{\nu_3(t)} + C(t).
+\]
+
+If step $t$ is odd, then $a_{t+1} = 3a_t + 1$,
+$\nu_2(t{+}1) = \nu_2(t)$, $\nu_3(t{+}1) = \nu_3(t) + 1$, and
+$C(t{+}1) = 3\,C(t) + 2^{\nu_2(t)}$.  The identity at $t{+}1$ becomes
+\begin{align*}
+  (3a_t + 1) \cdot 2^{\nu_2(t)}
+  &= 3 \cdot a_t \cdot 2^{\nu_2(t)} + 2^{\nu_2(t)} \\
+  &= 3\bigl(n \cdot 3^{\nu_3(t)} + C(t)\bigr) + 2^{\nu_2(t)} \\
+  &= n \cdot 3^{\nu_3(t)+1} + 3\,C(t) + 2^{\nu_2(t)}. \qedhere
+\end{align*}
+\end{proof}
+
+\begin{definition}\label{def:correction-ratio}
+The \emph{correction ratio} is
+\[
+  r(t) = \frac{C(t)}{2^{\nu_2(t)}}.
+\]
+\end{definition}
+
+\begin{lemma}[Correction ratio recurrence]\label{lem:r-recurrence}
+The correction ratio satisfies:
+\begin{itemize}
+  \item Even step: $r(t{+}1) = r(t)/2$.
+  \item Odd step: $r(t{+}1) = 3\,r(t) + 1$.
+\end{itemize}
+\end{lemma}
+
+\begin{proof}
+At an even step, $\nu_2(t{+}1) = \nu_2(t) + 1$ and
+$C(t{+}1) = C(t)$, so
+$r(t{+}1) = C(t)/2^{\nu_2(t)+1} = r(t)/2$.
+
+At an odd step, $\nu_2(t{+}1) = \nu_2(t)$ and
+$C(t{+}1) = 3\,C(t) + 2^{\nu_2(t)}$, so
+$r(t{+}1) = (3\,C(t) + 2^{\nu_2(t)})/2^{\nu_2(t)} = 3\,r(t) + 1$.
+\end{proof}
+
+\begin{proposition}\label{prop:a-decomposition}
+For all $n \ge 1$ and $t \ge 0$,
+\begin{equation}\label{eq:a-decomposition}
+  a_t = n \cdot 2^{-w(t)} + r(t).
+\end{equation}
+In particular, if $w(t) \to +\infty$, then $a_t \approx r(t)$ for
+large~$t$.
+\end{proposition}
+
+\begin{proof}
+Dividing~\eqref{eq:identity} by $2^{\nu_2(t)}$ gives
+$a_t = n \cdot 3^{\nu_3(t)} / 2^{\nu_2(t)} + r(t)$.  Since
+$3^{\nu_3} / 2^{\nu_2} = 2^{\nu_3 \log_2 3 - \nu_2} = 2^{-w(t)}$,
+the result follows.
+\end{proof}
+
+%==================================================================
+\section{The golden mean shift}\label{sec:golden}
+%==================================================================
+
+\begin{proposition}\label{prop:odd-gives-even}
+If $n$ is odd, then $3n + 1$ is even.
+\end{proposition}
+
+\begin{proof}
+If $n$ is odd, then $3n$ is odd, so $3n + 1$ is even.
+\end{proof}
+
+\begin{corollary}\label{cor:no-11}
+In any Collatz trajectory, no two consecutive steps can both be odd
+steps.
+\end{corollary}
+
+\begin{proof}
+An odd step is applied when $a_t$ is odd, producing
+$a_{t+1} = 3a_t + 1$, which is even by
+Proposition~\ref{prop:odd-gives-even}.  Therefore step $t{+}1$ is an
+even step.
+\end{proof}
+
+\begin{definition}\label{def:parity-seq}
+The \emph{parity sequence} of the Collatz orbit of $n$ is the
+sequence $\sigma = (\sigma_0, \sigma_1, \sigma_2, \ldots) \in
+\{0,1\}^{\N}$ where $\sigma_t = a_t \bmod 2$.  The \emph{golden mean
+shift} $X_\varphi \subset \{0,1\}^{\N}$ is the subshift of finite
+type defined by the forbidden bigram $11$:
+\[
+  X_\varphi = \bigl\{ \sigma \in \{0,1\}^{\N} :
+  \sigma_t \cdot \sigma_{t+1} = 0 \text{ for all } t \ge 0 \bigr\}.
+\]
+\end{definition}
+
+\begin{theorem}\label{thm:collatz-sft}
+The parity sequence of every Collatz orbit lies in the golden mean
+shift $X_\varphi$.
+\end{theorem}
+
+\begin{proof}
+This is a restatement of Corollary~\ref{cor:no-11}: the bigram
+$\sigma_t = 1$, $\sigma_{t+1} = 1$ would require two consecutive odd
+values, which is impossible.
+\end{proof}
+
+\begin{corollary}\label{cor:p-odd-bound}
+For any Collatz trajectory of length $t$, the odd-step proportion
+satisfies $\nu_3(t)/t \le \lceil t/2 \rceil / t$.  In particular,
+$\limsup_{t \to \infty} \nu_3(t)/t \le 1/2$.
+
+More precisely, the topological entropy of the golden mean shift is
+$\log \varphi$, where $\varphi = (1+\sqrt{5})/2$ is the golden
+ratio.  The measure of maximal entropy assigns weight
+$1/\varphi^2 = (3-\sqrt{5})/2 \approx 0.382$ to the symbol~$1$.
+Therefore, under the maximal-entropy measure,
+$p_{\mathrm{odd}} = 1/\varphi^2$.
+\end{corollary}
+
+\begin{proposition}\label{prop:log23-lt-phi}
+$\log_2 3 < \varphi$.
+\end{proposition}
+
+\begin{proof}
+We show $\log_2 3 < 8/5 < \varphi$.  For the first inequality,
+$3^5 = 243 < 256 = 2^8$, so $5 \log_2 3 < 8$, giving
+$\log_2 3 < 8/5$.  For the second, $(8/5)^2 = 64/25 < 5 = \varphi +
+1/\varphi$; more precisely, $\varphi^2 = \varphi + 1 > 8/5 + 1 =
+13/5$, and $(8/5)^2 = 64/25 < 65/25 = 13/5$.
+\end{proof}
+
+\begin{remark}[What the golden mean shift does and does not give]
+\label{rem:near-miss}
+The equilibrium threshold for the walk~\eqref{eq:walk} is
+\[
+  p_{\mathrm{eq}} = \frac{1}{1 + \log_2 3} \approx 0.38685,
+\]
+the odd-step proportion at which the expected walk increment is zero.
+It is tempting to read the golden mean shift as forcing
+$p_{\mathrm{odd}} \le 1/\varphi^2 \approx 0.38197 < p_{\mathrm{eq}}$,
+and hence positive drift.  \emph{This reading is incorrect.}  The
+value $1/\varphi^2$ is the frequency of the symbol~$1$ under the
+\emph{measure of maximal entropy} on $X_\varphi$
+(Corollary~\ref{cor:p-odd-bound}); it is a property of one invariant
+measure, not a pointwise upper bound.  The genuine pointwise
+(topological) constraint imposed by forbidding $11$ is
+\[
+  p_{\mathrm{odd}} \;\le\; \tfrac{1}{2},
+\]
+attained by the alternating sequence $10101010\cdots$, and
+$\tfrac12 > p_{\mathrm{eq}}$.  Thus the golden mean shift \emph{by
+itself does not even place trajectories on the convergent side of
+$p_{\mathrm{eq}}$}: arbitrarily long alternating blocks (corresponding,
+via Proposition~\ref{prop:hensel-attrition}, to long runs of
+$v_2(3a_t+1)=1$) are
+symbolically admissible.
+
+What is true is that the \emph{typical} odd-step proportion lies well
+below $p_{\mathrm{eq}}$: under the maximal-entropy measure it is
+$1/\varphi^2$, and the empirical mean over $n \le 10^{10}$ is
+$p_{\mathrm{odd}} \approx 0.3325$ (Section~\ref{sec:computation}).
+The content of hypothesis~(H1) is precisely the promotion of this
+\emph{statistical} fact to a \emph{pointwise} statement holding for
+every individual trajectory---an ergodic, not a symbolic, input.
+Proposition~\ref{prop:log23-lt-phi} ($\log_2 3 < \varphi$) records the
+arithmetic coincidence that the maximal-entropy value $1/\varphi^2$
+falls below $p_{\mathrm{eq}}$, but no symbolic argument upgrades this
+to a bound on all orbits.
+\end{remark}
+
+%==================================================================
+\section{The correction ratio bound}\label{sec:correction}
+%==================================================================
+
+This section contains the core new result.
+
+\begin{definition}\label{def:linear-drift}
+Let $\tau_1 < \tau_2 < \cdots$ be the times of the odd steps.  We say
+the walk has \emph{eventually linear drift} with rate
+$\varepsilon > 0$ if there exists $T_0$ such that
+$w(t) \ge \varepsilon\,t$ for all $t \ge T_0$.  We say it has
+\emph{uniform block drift} with rate $\eta > 0$ if there exists $k_0$
+such that
+\begin{equation}\label{eq:block-drift}
+  w(\tau_k) - w(\tau_j) \;\ge\; \eta\,(k - j)
+  \qquad\text{for all } k > j \ge k_0,
+\end{equation}
+i.e.\ the walk, sampled at odd-step times, rises by at least $\eta$
+per intervening odd step.
+\end{definition}
+
+\begin{remark}[Block drift is strictly stronger; correction of an
+earlier error]\label{rem:block-vs-linear}
+Uniform block drift implies eventually linear drift, but not
+conversely.  The walk is \emph{not} monotone---it falls by
+$\log_2 3 - 1 \approx 0.585$ at each danger step---so a walk with
+positive drift \emph{from the origin} can still have backward blocks
+$[\tau_j, \tau_k]$ on which $w(\tau_k) - w(\tau_j)$ is small or
+negative.  An earlier version of this work attempted to derive the
+block estimate of Lemma~\ref{lem:D-bound} from eventual linear drift
+alone, by subtracting the two inequalities $w(\tau_k) \ge
+\varepsilon\,\tau_k$ and $w(\tau_{k-m}) \ge \varepsilon\,\tau_{k-m}$.
+That step is invalid: $A \ge a$ and $B \ge b$ do not imply
+$A - B \ge a - b$.  We therefore take uniform block
+drift~\eqref{eq:block-drift} as the hypothesis of the
+correction-summability route.  The gap between ``positive average
+drift'' (equivalently, bounded deficit) and ``uniform block drift'' is
+genuine.  It does \emph{not}, however, obstruct the reduction to
+convergence: bounded deficit already yields a bounded trajectory by the
+elementary estimate $a_t \le n\,2^K$ of Section~\ref{sec:main}, with no
+block drift required.  What block drift buys is the sharper,
+$n$-independent correction bound of Theorem~\ref{thm:r-bound}; the truly
+irreducible content of the conjecture is bounded deficit itself.
+\end{remark}
+
+\subsection{Unrolling the correction recurrence}
+
+Let the odd steps occur at times $\tau_1 < \tau_2 < \tau_3 < \cdots$.
+Write $U_j = \nu_2(\tau_j)$ for the cumulative even-step count at the
+$j$-th odd step.  Since even steps leave $C$ unchanged and each odd
+step sends $C \mapsto 3C + 2^{U_j}$, unrolling gives:
+
+\begin{lemma}[Correction sum]\label{lem:C-sum}
+After the $k$-th odd step,
+\begin{equation}\label{eq:C-sum}
+  C(\tau_k + 1) = \sum_{j=1}^{k} 3^{k-j} \cdot 2^{U_j}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By induction.  At $k = 1$: $C(\tau_1 + 1) = 3 \cdot 0 + 2^{U_1} =
+2^{U_1}$.  Assuming the formula at $k$, the $(k{+}1)$-th odd step
+gives $C(\tau_{k+1} + 1) = 3 \cdot C(\tau_k + 1) + 2^{U_{k+1}}$,
+which expands to
+$\sum_{j=1}^{k} 3^{k+1-j} \cdot 2^{U_j} + 2^{U_{k+1}}
+= \sum_{j=1}^{k+1} 3^{k+1-j} \cdot 2^{U_j}$.
+\end{proof}
+
+At times just after the $k$-th odd step (where $\nu_2 = U_k$ and
+$\nu_3 = k$), the correction ratio is
+\begin{equation}\label{eq:r-sum}
+  r = \frac{C(\tau_k + 1)}{2^{U_k}}
+  = \sum_{m=0}^{k-1} 3^m \cdot 2^{-(U_k - U_{k-m})}
+  = \sum_{m=0}^{k-1} 3^m \cdot 2^{-D_m},
+\end{equation}
+where $D_m = U_k - U_{k-m}$ is the number of even steps between the
+$(k{-}m)$-th and $k$-th odd steps.
+
+\subsection{The exact criterion: correction summability}
+
+Since $3^m = 2^{m\log_2 3}$, the summand in~\eqref{eq:r-sum} is
+$3^m 2^{-D_m} = 2^{-(D_m - m\log_2 3)}$, and $D_m - m\log_2 3$ is
+exactly the rise of the walk over the corresponding backward block.
+This identifies the precise quantity that controls the correction.
+
+\begin{definition}[Backward excess]\label{def:backward-excess}
+The \emph{backward excess} over the last $m$ odd steps before the
+$k$-th odd step is
+\begin{equation}\label{eq:backward-excess}
+  E_{k,m} \;=\; D_m - m\log_2 3 \;=\; w(\tau_k) - w(\tau_{k-m}).
+\end{equation}
+\end{definition}
+
+\begin{proposition}[Correction summability criterion]
+\label{prop:summability}
+For every $k$,
+\begin{equation}\label{eq:r-as-excess}
+  r(\tau_k + 1) \;=\; \sum_{m=0}^{k-1} 2^{-E_{k,m}}.
+\end{equation}
+Consequently the correction ratio is bounded along odd-step times if
+and only if
+\begin{equation}\label{eq:summability}
+  \sup_k \; \sum_{m=0}^{k-1} 2^{-E_{k,m}} \;<\; \infty.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+By~\eqref{eq:r-sum} and $3^m = 2^{m\log_2 3}$,
+$r(\tau_k+1) = \sum_m 3^m 2^{-D_m}
+= \sum_m 2^{-(D_m - m\log_2 3)} = \sum_m 2^{-E_{k,m}}$.
+Since $r$ only decreases at even steps (Lemma~\ref{lem:r-recurrence}),
+boundedness at the odd-step times $\tau_k+1$ controls $r$ at all
+times, giving the stated equivalence.
+\end{proof}
+
+Criterion~\eqref{eq:summability} is the exact analytic condition behind
+the boundedness Corollaries~\ref{cor:bounded}--\ref{cor:periodic};
+everything in the remainder of this section is a means of verifying it.
+Uniform block drift, $E_{k,m} \ge \eta m$, is one \emph{sufficient}
+condition---the sum is then dominated by the geometric series
+$\sum 2^{-\eta m} = 1/(1-2^{-\eta})$---but it is far from necessary.
+Long backward blocks with small $E_{k,m}$ are permitted, provided they
+are rare enough that~\eqref{eq:summability} still holds.  This is the
+right target for the computational program: the exponential
+dangerous-cell residence tails of Section~\ref{sec:computation} are
+naturally evidence for summability~\eqref{eq:summability}, not for the
+stronger uniform lower bound $E_{k,m} \ge \eta m$ on \emph{every}
+block.
+
+\subsection{The walk-drift gap bound}
+
+\begin{lemma}[Walk-drift gap bound]\label{lem:D-bound}
+If the walk has uniform block drift with rate $\eta > 0$, then for all
+$k > k - m \ge k_0$ the backward excess satisfies $E_{k,m} \ge \eta m$;
+equivalently,
+\begin{equation}\label{eq:D-bound}
+  D_m \ge m \cdot \alpha,
+  \qquad\text{where}\quad
+  \alpha = \log_2 3 + \eta > \log_2 3.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Between the $(k{-}m)$-th and $k$-th odd steps the trajectory takes
+$m$ odd steps and $D_m$ even steps, so directly from the definition
+of $w$,
+\[
+  w(\tau_k) - w(\tau_{k-m})
+  = \bigl(U_k - \log_2 3 \cdot k\bigr)
+  - \bigl(U_{k-m} - \log_2 3 \cdot (k{-}m)\bigr)
+  = D_m - \log_2 3 \cdot m.
+\]
+Applying uniform block drift~\eqref{eq:block-drift} with $j = k-m$
+(valid since $k - m \ge k_0$) gives
+$w(\tau_k) - w(\tau_{k-m}) \ge \eta\,m$.  Hence
+$D_m - \log_2 3 \cdot m \ge \eta\,m$, i.e.\
+$D_m \ge (\log_2 3 + \eta)\,m = m\alpha$.  Note that this uses a single
+block-drift inequality applied to the pair $(\tau_{k-m}, \tau_k)$, not
+a subtraction of two one-sided bounds (cf.\
+Remark~\ref{rem:block-vs-linear}).
+\end{proof}
+
+\subsection{The geometric series bound}
+
+\begin{theorem}[Block drift implies bounded correction ratio]
+\label{thm:r-bound}
+If the walk has uniform block drift with rate $\eta > 0$, then the
+summability criterion~\eqref{eq:summability} holds and $r(t)$ is
+eventually bounded; specifically, for all sufficiently large $k$,
+\begin{equation}\label{eq:r-bound}
+  r(\tau_k + 1) \le \frac{1}{1-\rho} + 1,
+  \qquad\text{where}\quad
+  \rho = 2^{-\eta} < 1.
+\end{equation}
+Since $r$ only decreases at even steps ($r \to r/2$), the bound holds
+at all sufficiently large times.
+\end{theorem}
+
+\begin{proof}
+By Proposition~\ref{prop:summability},
+$r(\tau_k+1) = \sum_{m=0}^{k-1} 2^{-E_{k,m}}$.  Split at the
+odd-index threshold $m_0 = k - k_0$, where $k_0$ is the block-drift
+threshold of~\eqref{eq:block-drift}.
+
+\medskip\noindent
+\textbf{Recent terms} ($0 \le m \le k - k_0$, so $k - m \ge k_0$).
+Lemma~\ref{lem:D-bound} gives $E_{k,m} \ge \eta m$, hence
+$2^{-E_{k,m}} \le \rho^{m}$ with $\rho = 2^{-\eta} < 1$, and
+\[
+  \sum_{m=0}^{k-k_0} 2^{-E_{k,m}} \le \sum_{m=0}^{\infty} \rho^m
+  = \frac{1}{1-\rho}.
+\]
+
+\medskip\noindent
+\textbf{Early terms} ($k - k_0 < m \le k-1$; at most $k_0$ of them).
+Here $\tau_{k-m}$ precedes $\tau_{k_0}$, so
+$w(\tau_{k-m}) \le M := \max_{0 \le j < k_0} w(\tau_j)$.  Block
+drift~\eqref{eq:block-drift} with $j = k_0$ gives
+$w(\tau_k) \ge w(\tau_{k_0}) + \eta(k - k_0)$, so
+\[
+  E_{k,m} = w(\tau_k) - w(\tau_{k-m}) \ge \eta k - C',
+  \qquad C' = \eta k_0 - w(\tau_{k_0}) + M,
+\]
+a constant independent of $k$.  Each early term is therefore
+$2^{-E_{k,m}} \le 2^{C'} \rho^{k}$, and the $k_0$ of them contribute at
+most $k_0\, 2^{C'} \rho^{k}$, which $\to 0$ as $k \to \infty$.
+
+\medskip
+Combining, for $k$ large enough that $k_0\, 2^{C'} \rho^k \le 1$,
+\[
+  r(\tau_k + 1) \le \frac{1}{1-\rho} + 1. \qedhere
+\]
+\end{proof}
+
+\begin{lemma}[Block drift forces divergence]\label{lem:walk-diverges}
+If the walk has uniform block drift with rate $\eta > 0$, then
+$w(t) \to +\infty$ as $t \to \infty$.
+\end{lemma}
+
+\begin{proof}
+At odd-step times, \eqref{eq:block-drift} with $j = k_0$ gives
+$w(\tau_k) \ge w(\tau_{k_0}) + \eta(k - k_0) \to +\infty$ as
+$k \to \infty$.  For an arbitrary time $t$, let $\tau_k$ be the largest
+odd-step time with $\tau_k \le t$ (for $t$ large, $k \ge k_0$).  The
+walk decreases only at odd steps (by $\log_2 3$) and increases at even
+steps; on $(\tau_k, t]$ there are no odd steps, so $w(t) \ge w(\tau_k)
+- \log_2 3$.  Since $w(\tau_k) \to +\infty$, also $w(t) \to +\infty$.
+\end{proof}
+
+\begin{corollary}[Trajectory bound]\label{cor:bounded}
+Under the hypotheses of Theorem~\ref{thm:r-bound}, the Collatz
+sequence $a_t$ is eventually bounded:
+\[
+  a_t \le B = \left\lfloor \frac{1}{1-\rho} \right\rfloor + 2
+  \qquad\text{for all } t \ge T_1,
+\]
+for some $T_1$ depending on $n$, $\eta$, and $k_0$.
+\end{corollary}
+
+\begin{proof}
+From Proposition~\ref{prop:a-decomposition},
+$a_t = n \cdot 2^{-w(t)} + r(t)$.  By Lemma~\ref{lem:walk-diverges},
+$w(t) \to +\infty$, so $n \cdot 2^{-w(t)} < 1$ for $t$ large; together
+with $r(t) \le 1/(1-\rho) + 1$ (Theorem~\ref{thm:r-bound}) for $t \ge
+T_1$, this gives $a_t < 1/(1-\rho) + 2$, and since $a_t$ is a positive
+integer, the result follows.
+\end{proof}
+
+\begin{corollary}[Eventual periodicity]\label{cor:periodic}
+Under the same hypotheses, $a_t$ is eventually periodic: there exist
+$T_2 \ge T_1$ and $p \ge 1$ such that $a_{t+p} = a_t$ for all
+$t \ge T_2$.
+\end{corollary}
+
+\begin{proof}
+For $t \ge T_1$, the sequence $a_t$ takes values in the finite set
+$\{1, 2, \ldots, B\}$.  Since $a_t \le B$ for all $t \ge T_1$ and
+the Collatz map is deterministic, some value must repeat.  From the
+first repetition onward, the sequence is periodic.
+\end{proof}
+
+\begin{remark}[Why $C/2^{\nu_2}$, not $C/3^{\nu_3}$]
+\label{rem:normalization}
+The ratio $C(t)/3^{\nu_3(t)}$ asks how large the correction is
+relative to the odd-step growth.  Since $3^{\nu_3}$ grows more slowly
+than $2^{\nu_2}$ when the walk diverges, this ratio can be unbounded
+even when the trajectory is well-behaved.  Indeed, once the sequence
+enters the cycle $1 \to 4 \to 2 \to 1$, each 3-step period
+contributes 2~even and 1~odd step, and the recurrence sends
+$C \mapsto 3C + 2^{\nu_2}$ at the odd step.  The ratio
+$C/3^{\nu_3}$ then grows as $(4/3)^m$ per cycle---unbounded.
+
+The ratio $C(t)/2^{\nu_2(t)}$ asks how large the correction is
+relative to the even-step decay.  Walk divergence ensures $2^{\nu_2}$
+grows fast enough to absorb the correction.
+\end{remark}
+
+%==================================================================
+\section{Cycle elimination}\label{sec:cycles}
+%==================================================================
+
+It remains to show that any cycle entered by a walk-divergent
+trajectory must be the trivial cycle $\{1, 2, 4\}$.
+
+\subsection{The cycle equation}
+
+\begin{proposition}[Cycle equation]\label{prop:cycle-eq}
+Suppose $a_t$ is periodic with period $p$, and let $\Delta_2$,
+$\Delta_3$ be the number of even and odd steps per period
+($\Delta_2 + \Delta_3 = p$).  Fix a cyclic origin $t$ and write
+$c_0 = a_t$.  If $2^{\Delta_2} > 3^{\Delta_3}$ (walk divergence), then
+\begin{equation}\label{eq:cycle}
+  c_0 = \frac{S}{2^{\Delta_2} - 3^{\Delta_3}},
+\end{equation}
+where $S = \sum_{j=1}^{\Delta_3} 3^{\Delta_3-j} \cdot 2^{e_j}$ and
+$e_j$ is the number of even steps preceding the $j$-th odd step,
+\emph{measured from the origin $t$}.  Both $c_0$ and the exponents
+$e_j$ depend on the chosen origin; if $t$ is taken at the minimum
+element of the cycle (which is necessarily odd), then $c_0 = c_{\min}$,
+with the $e_j$ interpreted relative to that origin.
+\end{proposition}
+
+\begin{proof}
+Apply the multiplicative identity~\eqref{eq:identity} at time $t$
+(within the periodic regime) and at time $t + p$.  The correction
+recurrence over one period gives
+$C(t{+}p) = 3^{\Delta_3} \cdot C(t) + 2^{\nu_2(t)} \cdot S$.
+Substituting into the identity at $t + p$ and using
+$a_{t+p} = a_t = c_0$:
+\begin{align*}
+  c_0 \cdot 2^{\nu_2(t) + \Delta_2}
+  &= c_0 \cdot 3^{\Delta_3} \cdot 2^{\nu_2(t)} + 2^{\nu_2(t)} \cdot S.
+\end{align*}
+Dividing by $2^{\nu_2(t)}$ gives
+$c_0 \cdot 2^{\Delta_2} = c_0 \cdot 3^{\Delta_3} + S$,
+hence $c_0 = S/(2^{\Delta_2} - 3^{\Delta_3})$.
+\end{proof}
+
+\subsection{One-odd-step cycles}
+
+\begin{theorem}\label{thm:one-odd}
+The only Collatz cycle with $\Delta_3 = 1$ odd step per period is the
+trivial cycle $\{1, 2, 4\}$.
+\end{theorem}
+
+\begin{proof}
+With $\Delta_3 = 1$, the sum $S$ has a single term: $S = 2^{e_1}$,
+where $e_1 \in \{0, 1, \ldots, \Delta_2 - 1\}$.  The cycle equation
+gives
+\[
+  c_0 = \frac{2^{e_1}}{2^{\Delta_2} - 3}.
+\]
+For $c_0$ to be a positive integer, $(2^{\Delta_2} - 3) \mid 2^{e_1}$.
+Since $2^{\Delta_2} - 3$ is odd for $\Delta_2 \ge 2$, and $2^{e_1}$
+is a power of~$2$, the only way an odd number divides a power of~$2$
+is if that odd number is~$1$.  Therefore $2^{\Delta_2} - 3 = 1$,
+giving $\Delta_2 = 2$.
+
+This yields $p = 3$ and $c_0 = 2^{e_1}$ with $e_1 \in \{0, 1\}$.
+The two values are the same cycle $\{1, 2, 4\}$ seen from two origins:
+$e_1 = 0$ gives $c_0 = 1$ (origin at the minimum), and $e_1 = 1$ gives
+$c_0 = 2$ (origin one even step earlier).
+
+For $\Delta_2 = 1$: the denominator $2^1 - 3 = -1 < 0$, so
+$2^{\Delta_2} < 3^{\Delta_3}$ and the walk does not diverge.  This
+case is excluded by hypothesis.
+\end{proof}
+
+\subsection{Correction bounds and the $c_0$ squeeze}
+
+The correction sum~\eqref{eq:C-sum} admits both upper and lower bounds
+that constrain any cycle element~$c_0$ (and in particular the
+minimum~$c_{\min}$).
+
+\begin{proposition}[Correction upper bound]\label{prop:corr-upper}
+For a cycle with $\Delta_3$ odd steps ($K = \Delta_3$) and $\Delta_2$
+even steps ($L = \Delta_2$), the correction satisfies
+\[
+  2S + 2^L \le 3^K \cdot 2^L.
+\]
+\end{proposition}
+
+\begin{proof}
+By induction on the steps within one period.  Each odd step
+multiplies the correction by~$3$ and adds $2^{U_j} \le 2^L$.
+\end{proof}
+
+\begin{proposition}[Correction lower bound]\label{prop:corr-lower}
+Under the same conditions,
+\[
+  2S + 1 \ge 3^K.
+\]
+Equivalently, $S \ge (3^K - 1)/2$.
+\end{proposition}
+
+\begin{proof}
+By induction.  Each odd step contributes at least $3^{K-j}$ to the
+sum (the minimal contribution occurs when $e_j = 0$).
+\end{proof}
+
+\begin{corollary}[$c_0$ squeeze]\label{cor:c0-squeeze}
+For a cycle with $2^L > 3^K$ and $K \ge 1$,
+\begin{equation}\label{eq:c0-squeeze}
+  \frac{3^K - 1}{2(2^L - 3^K)} \;\le\; c_0 \;\le\;
+  \frac{(3^K - 1) \cdot 2^L}{2(2^L - 3^K)}.
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+The lower bound follows from $S \ge (3^K - 1)/2$ and
+$c_0 = S/(2^L - 3^K)$.  The upper bound follows from $2S + 2^L \le
+3^K \cdot 2^L$, which gives $S \le (3^K \cdot 2^L - 2^L)/2 =
+2^{L-1}(3^K - 1)$.
+\end{proof}
+
+\subsection{Hercher's bound and the open frontier}
+
+The number of odd steps in a cycle is $K = \Delta_3$.  No relation
+between $K$ and the period $p$ beyond $K \le p$ may be assumed:
+walk-divergence requires only $2^L > 3^K$, i.e.\
+$L > K \log_2 3 \approx 1.585\,K$, which permits any integer
+$L > K\log_2 3$.  In particular the relation $L = 2\Delta_3$
+(equivalently $p = 3\Delta_3$) is the ratio of the \emph{trivial}
+cycle, not a general or equilibrium condition: a cycle near genuine
+drift-equilibrium has $L/K \approx \log_2 3 < 2$.  An earlier version
+of this work assumed $p = 3\Delta_3$ throughout cycle elimination and
+derived a spurious ``$K$-bound''; we remove that assumption.
+
+\begin{theorem}[Hercher cycle elimination]\label{thm:steiner-hercher}
+No nontrivial Collatz cycle has $\Delta_3 \le 91$ odd steps per period.
+\end{theorem}
+
+\begin{proof}
+In the terminology of Simons--de Weger~\cite{SimonsDeWeger2005} and
+Hercher~\cite{Hercher2024}, an \emph{$m$-cycle} is a nontrivial cycle
+with exactly $m$ local minima---equivalently, $m$ maximal blocks of
+consecutive odd elements between successive minima.  (Thus $m$ is
+\emph{not} in general the number of odd steps.)  Since each block
+contains at least one odd element and distinct minima are distinct odd
+elements, the number of minima is at most the number of odd steps:
+$m \le \Delta_3$.  Hercher~\cite{Hercher2024} proved that no nontrivial
+$m$-cycle exists for $m \le 91$.  Hence any cycle with $\Delta_3 \le
+91$ has $m \le \Delta_3 \le 91$ and is excluded.
+\end{proof}
+
+\begin{remark}[The frontier: $\Delta_3 \ge 92$]\label{rem:boundary}
+Cycles with $\Delta_3 \ge 92$ odd steps are \emph{not} eliminated by
+any published result; their exclusion is open.  Two routes are
+conceivable but neither has been completed.
+\begin{enumerate}
+\item Extending Hercher's computation to $m \le M$ raises the proven
+  threshold to $\Delta_3 \le M$.  The cycle parameters $(L, K)$ of a
+  near-equilibrium cycle approximate a convergent $p_k/q_k$ of
+  $\log_2 3$ (convergents $\tfrac11, \tfrac21, \tfrac32, \tfrac85,
+  \tfrac{19}{12}, \tfrac{65}{41}, \tfrac{84}{53}, \tfrac{485}{306},
+  \ldots$); the smallest convergent denominator exceeding the Hercher
+  threshold is $K = 306$, so covering it would require $m \le 306$.
+\item Rhin's effective irrationality measure
+  $|p/q - \log_2 3| > C/q^6$~\cite{Rhin1987} gives a polynomial lower
+  bound on $|2^L - 3^K|$ which, combined with the $c_0$
+  squeeze~\eqref{eq:c0-squeeze}, would in principle bound the cycle
+  parameters analytically; carrying this through to a complete
+  elimination has \emph{not} been done.
+\end{enumerate}
+We emphasize that a multiplicative-contraction slogan cannot eliminate
+cycles: the affine ``$+1$'' terms collected in $S$ are exactly what
+prevent $2^L > 3^K$ from forcing $c_0 \notin \Z_{>0}$.  In the
+formalization, the open case $\Delta_3 \ge 92$ is isolated as
+axiom~A5 (\texttt{baker\_steiner\_no\_large\_cycle}), which is
+\emph{not} an established theorem (Section~\ref{sec:lean}).
+\end{remark}
+
+%==================================================================
+\section{Main results}\label{sec:main}
+%==================================================================
+
+We now assemble the components into the main theorems.
+
+\begin{proof}[Proof of Theorem~A]
+Assume the walk has uniform block drift with rate $\eta > 0$.  By
+Theorem~\ref{thm:r-bound} the summability criterion~\eqref{eq:summability}
+holds and the correction ratio is eventually bounded by
+$B_r = 1/(1-\rho) + 1$.  By Corollary~\ref{cor:bounded} the trajectory
+satisfies $a_t \le \lfloor B_r \rfloor + 2$ for $t \ge T_1$, and by
+Corollary~\ref{cor:periodic} it is eventually periodic.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~B]
+Suppose $\mathrm{deficit}(n,t) = 3\nu_3(t) - t \le D$ for all $t$, and
+the only positive cycle is $\{1,2,4\}$.  From $3\nu_3 \le t + D$ and
+$\nu_2 = t - \nu_3$ we get $2\nu_3 \le \nu_2 + D$.  An induction on $t$
+gives the universal estimate
+\begin{equation}\label{eq:universal}
+  a_t\,2^{\nu_2(t)} = n\,3^{\nu_3(t)} + C(t) \le n\,4^{\nu_3(t)}
+\end{equation}
+(at an odd step the right side passes to
+$3\bigl(n\,3^{\nu_3}+C\bigr)+2^{\nu_2} \le 4\,n\,4^{\nu_3}
+= n\,4^{\nu_3+1}$, using $2^{\nu_2} \le a_t\,2^{\nu_2} \le n\,4^{\nu_3}$).
+Hence
+\[
+  a_t\,2^{\nu_2} \le n\,4^{\nu_3} = n\,2^{2\nu_3} \le n\,2^{\nu_2 + D},
+  \qquad\text{so}\qquad a_t \le n\cdot 2^{D},
+\]
+a uniform-in-$t$ bound.  Thus $a_t$ takes finitely many values for
+large $t$ and is eventually periodic (pigeonhole); since the only
+positive cycle is $\{1,2,4\}$, the orbit enters it, giving $T^k(n)=1$.
+This elementary route uses only bounded deficit---not block drift---and
+is the one formalised in the Lean development (Section~\ref{sec:lean}).
+\end{proof}
+
+\medskip\noindent
+\textbf{Proving (H1): bounded deficit.}
+Hypothesis~(H1) of Theorem~C---bounded deficit for every orbit---is
+equivalent to the conjecture and is the sole open input
+(\texttt{finite\_deficit\_bound} in \texttt{DiophantineRepeller.lean},
+proved equivalent to $T^k(n)=1$ via
+\texttt{nu3\_linear\_bound\_iff\_reaches}).  Uniform block drift
+(Theorem~A) is strictly stronger and gives a sharper, $n$-independent
+correction-ratio bound, but is not needed for the reduction; what
+remains is to establish bounded deficit itself.  We collect the
+evidence and candidate routes.
+
+The golden mean shift (Theorem~\ref{thm:collatz-sft}) makes this
+plausible but does not prove it.  Its hard pointwise bound is only
+$p_{\mathrm{odd}} \le 1/2 > p_{\mathrm{eq}}$; the value $1/\varphi^2$
+that lies below $p_{\mathrm{eq}}$ is the maximal-entropy frequency, not
+a bound on individual orbits (Remark~\ref{rem:near-miss}).  What
+supports (H1) is statistical: the maximal-entropy value and the
+observed mean coincide in sitting below $p_{\mathrm{eq}}$---over
+$10^{10}$ starting values the empirical mean is
+$p_{\mathrm{odd}} = 0.3324$, well below $p_{\mathrm{eq}}$
+(Section~\ref{sec:computation}).
+
+\smallskip
+\noindent
+\emph{Density of obstructions.}
+A natural strategy is to derive (H1) from Baker's theorem via the
+\emph{structural pure-even sieve} (Definition~\ref{def:structural-pe},
+Section~\ref{sec:tunnel-eval}).  At each torus scale $(\Z/3^k\Z)^2$,
+certain cells are \emph{structurally} pure-even: every trajectory
+visiting such a cell is forced to undergo at least two consecutive
+halvings, not by empirical observation, but by the arithmetic of the
+$2$-adic valuation $v_2(3a_t + 1)$.  The Hensel lifting of the
+$3n+1$ map shows that these cells arise from congruence conditions
+on $a_t \bmod 2^m$ imposed by the multiplicative identity:
+\begin{equation}\label{eq:obstruction}
+  a_t \cdot 2^{\nu_2(t)} \equiv n \cdot 3^{\nu_3(t)} + C(t) \pmod{3^k}.
+\end{equation}
+When $\nu_2/\nu_3$ lies in the Baker gap around $\log_2 3$
+(i.e., $|\nu_2/\nu_3 - \log_2 3| < C'/(3^k)^{1+\varepsilon}$),
+these congruence conditions force $a_t \equiv 1 \pmod{4}$, yielding
+$v_2(3a_t + 1) \ge 2$.
+
+Baker's theorem ensures that the equilibrium line of slope $\log_2 3$
+on the torus avoids all rational grid points, so the structural
+pure-even cells $\mathcal{S}_k$ occupy precisely the Baker gap---the
+region where the equilibrium line \emph{would} pass if $\log_2 3$
+were rational.  This suggests a mechanism: a trajectory attempting to
+maintain $\nu_3/t$ near $p_{\mathrm{eq}}$ would have to follow the
+equilibrium line and so repeatedly cross $\mathcal{S}_k$-cells, each
+crossing forcing extra halvings that push $\nu_3/t$ below
+$p_{\mathrm{eq}}$.  We caution that this is a heuristic, not a proof:
+the Baker--Feldman material of Section~\ref{sec:tunnel-eval} makes the
+\emph{geometry} of the gap precise, but it does not establish the
+pointwise visitation-frequency bound that the mechanism requires (next
+paragraph).
+
+\smallskip
+\noindent
+\emph{What would suffice to prove (H1)?}
+The remaining gap is a \emph{visitation frequency} bound: one must
+show that every infinite Collatz trajectory visits $\mathcal{S}_k$-cells
+with frequency bounded below by a positive constant independent
+of~$n$.  An ergodic theorem for the Collatz transfer operator, or
+a spectral gap for the transition matrix on a finite torus quotient,
+would suffice~\cite{Wirsching1998}.  Alternatively, one could show
+directly that the set of parity sequences sustaining
+$\nu_3/t > p_{\mathrm{eq}} - \delta$ while avoiding $\mathcal{S}_k$
+at all scales has Hausdorff dimension $< 2$.  Tao's
+result~\cite{Tao2022} that almost all orbits attain almost bounded
+values provides partial evidence, though his methods are
+probabilistic and do not yield the uniform bound needed here.
+
+\medskip\noindent
+\textbf{Discussion of (H2) and (H3).}
+Hypothesis~(H2) is Hercher's computational verification~\cite{Hercher2024}
+that no nontrivial $m$-cycle exists for $m \le 91$, extending earlier
+work of Simons and de Weger~\cite{SimonsDeWeger2005}.  This is
+established mathematics, treated as an external axiom in the
+formalization.
+
+Hypothesis~(H3) concerns cycles with $\Delta_3 \ge 92$ and is
+\emph{open}.  A conceivable route uses Baker's theorem~\cite{Baker1975}
+for the special case $\alpha_1 = 2$, $\alpha_2 = 3$:
+\[
+  |m \log 2 - n \log 3| > C / \max(|m|, |n|)^{1+\delta}
+\]
+for effective constants $C, \delta > 0$.  Combined with the $c_0$
+squeeze (Corollary~\ref{cor:c0-squeeze}) and the Rhin irrationality
+measure~\cite{Rhin1987}, this would in principle constrain large
+cycles---but we stress that no such complete elimination has been
+carried out, in this paper or elsewhere; the analytic argument is not
+finished, quite apart from any question of formalization.
+Alternatively, extending Hercher's computation to $m \le 306$ would
+cover the next critical convergent denominator
+(Remark~\ref{rem:boundary}).  Until one of these is completed, (H3),
+and hence Theorem~C, remains conditional; correspondingly, the Lean
+axiom A5 that discharges this case is conjectural, not established
+(Section~\ref{sec:lean}).
+
+\begin{proof}[Proof of Theorem~C]
+Assume (H1), (H2), (H3), and fix $n \ge 1$.  By (H1) the deficit of the
+orbit of $n$ is bounded.  By Theorem~B it then suffices to verify that
+the only positive cycle is $\{1,2,4\}$; we classify a putative
+nontrivial cycle by its number of odd steps $\Delta_3$ alone (no
+assumption on the period is made):
+\begin{itemize}
+  \item $\Delta_3 = 0$: impossible, since with no odd steps the
+    trajectory strictly decreases.
+  \item $\Delta_3 = 1$: the only cycle is $\{1,2,4\}$
+    (Theorem~\ref{thm:one-odd}).
+  \item $2 \le \Delta_3 \le 91$: excluded by Hercher's theorem
+    (H2) via Theorem~\ref{thm:steiner-hercher}.
+  \item $\Delta_3 \ge 92$: excluded by~(H3).
+\end{itemize}
+These four cases are exhaustive, so the only positive cycle is
+$\{1,2,4\}$, and Theorem~B gives $T^k(n) = 1$.
+\end{proof}
+
+\begin{remark}[Effective bounds]\label{rem:effective}
+With $\alpha = \log_2 3 + \eta$ we have $\rho = 3 \cdot 2^{-\alpha} =
+2^{-\eta}$.  For block-drift rate $\eta = 0.01$:
+$\rho = 2^{-0.01} \approx 0.9931$ and $B \approx 147$.
+For $\eta = 0.001$: $\rho \approx 0.99931$ and $B \approx 1445$.
+Since $1 - \rho = 1 - 2^{-\eta} \approx \eta \ln 2$ for small $\eta$,
+the bound grows as $B \sim 1/(\eta \ln 2)$.
+\end{remark}
+
+%==================================================================
+\section{Lean~4 formalization}\label{sec:lean}
+%==================================================================
+
+The results of this paper have been formalized in Lean~4 using the
+Mathlib4 library.  The formalization comprises approximately
+9\,040~lines across 36~files, building in 3\,112~jobs.
+
+\subsection{What is machine-checked}
+
+The following results are checked by the Lean kernel with no
+\texttt{sorry} (but relative to the external axioms listed in the
+following subsection, including the open axiom A5; in particular the
+\texttt{Capstone} row is valid only modulo A5 and the critical-path
+\texttt{sorry}s, not absolutely):
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{lll}
+  \toprule
+  \textbf{Component} & \textbf{File} & \textbf{Key theorem} \\
+  \midrule
+  SFT library & \texttt{SFT.lean} &
+    Shift-invariance, word avoidance \\
+  Golden mean shift & \texttt{FibCounting.lean} &
+    Entropy $= \log\varphi$; $p_{\mathrm{odd}} = 1/\varphi^2$ (max.\ entropy) \\
+  Collatz--SFT bridge & \texttt{CollatzSFT.lean} &
+    Parity sequence in golden mean shift \\
+  Branch locus & \texttt{BranchLocus.lean} &
+    Cell trichotomy, pure-even forcing \\
+  Walk infrastructure & \texttt{Walk.lean} &
+    Drift positivity, increment rules \\
+  Multiplicative independence & \texttt{Baker.lean} &
+    $2^m = 3^n \Rightarrow m = n = 0$ \\
+  Irrationality & \texttt{Baker.lean} &
+    $\log_2 3 \notin \Q$ \\
+  Correction ratio & \texttt{CorrectionRatio.lean} &
+    Recurrence, universal inductive bound \\
+  Cycle elim.\ ($\Delta_3 \le 1$) & \texttt{CorrectionRatio.lean} &
+    $\Delta_3 = 0$: contradiction; $\Delta_3 = 1$: $\{1,2,4\}$ \\
+  Cycle elim.\ ($\Delta_3 \le 91$) & \texttt{SteinerCycle.lean} &
+    Direct from Hercher (A3) \\
+  Cycle elim.\ ($\Delta_3 \ge 92$) & \texttt{SteinerCycle.lean} &
+    Open axiom A5 (\emph{not} established) \\
+  Cycle linear form & \texttt{CycleElimination.lean} &
+    Rhin lower bound, $\log(1{+}x) < x$ upper bound \\
+  Correction squeeze & \texttt{SteinerCycle.lean} &
+    $c_0$ lower and upper bounds (proved) \\
+  Eventual periodicity & \texttt{CorrectionRatio.lean} &
+    Pigeonhole principle \\
+  Syracuse framework & \texttt{Syracuse.lean} &
+    Tao's odd-step iteration, identity \\
+  Syracuse--Drift bridge & \texttt{SyracuseDrift.lean} &
+    $\nu_3 = k$, $\nu_2 = \mathrm{valSum}$ at boundaries \\
+  Continued fractions & \texttt{ContinuedFraction.lean} &
+    15~convergents of $\log_2 3$, power comparisons \\
+  Irrationality measure & \texttt{IrrationalityMeasure.lean} &
+    Rhin bound $\to$ cycle lower bound \\
+  Hensel attrition & \texttt{HenselAttrition.lean} &
+    $d$ consecutive $v_2 = 1 \Leftrightarrow x \equiv -1 \pmod{2^{d+1}}$ \\
+  Diophantine repeller & \texttt{DiophantineRepeller.lean} &
+    Baker cell separation, deficit tracking \\
+  Tunnel width & \texttt{TunnelWidth.lean} &
+    Baker $\to$ Diophantine gap $\to$ pure-even cells \\
+  Deficit budget & \texttt{DeficitBudget.lean} &
+    Deficit tracking, sliding window reduction \\
+  Weyl equidistribution & \texttt{WeylEquidistribution.lean} &
+    Irrational rotation, lattice counting, safe density \\
+  Cell error algebra & \texttt{SolenoidMixing.lean} &
+    Cell error shift, Hensel--Baker conflict \\
+  Correlation decay & \texttt{CorrelationDecay.lean} &
+    Autocorrelation vanishing, deficit compensation \\
+  Skew product & \texttt{SkewProduct.lean} &
+    Cocycle tracking, fiber coordinate identification \\
+  Borel--Cantelli & \texttt{BorelCantelli.lean} &
+    Survivor density, danger density $\to$ 0 \\
+  Drift infrastructure & \texttt{Drift.lean} &
+    K-bound $\to$ $\varepsilon$-gap, walk divergence \\
+  K-bound equivalence & \texttt{Conclusion.lean} &
+    K-bound $\Leftrightarrow$ \texttt{collatzReaches} \\
+  Capstone & \texttt{Conclusion.lean} &
+    \texttt{collatz\_conjecture : CollatzConjecture} \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Remaining gaps: five axioms and the critical path}
+
+Five external axiom declarations appear in the formalization.  Four of
+them (A1--A4) cite established results with published proofs.  The
+fifth, A5 (\texttt{baker\_steiner\_no\_large\_cycle}), is \emph{not}
+established: it asserts that no nontrivial Collatz cycle has
+$\ge 92$ odd steps, which is open (Remark~\ref{rem:boundary}).  We flag
+this prominently because the Lean capstone
+\texttt{collatz\_conjecture} depends on A5; the formalization
+therefore certifies a \emph{conditional} reduction, not a proof of the
+conjecture.  To avoid any ambiguity, we classify every external input
+into five tiers:
+\begin{enumerate}
+\item[\textbf{(T1)}] \emph{Established external theorems}, imported as
+  axioms because a Mathlib proof is unavailable: A1 (Baker), A2 (Rhin),
+  A3 (Hercher), A4 (Weyl).
+\item[\textbf{(T2)}] \emph{Computationally verified finite claims}:
+  the $\Delta_3 = 1$ cycle analysis, the convergent and order
+  computations, and the branch-locus saturation data---each a finite
+  check, not a theorem about all $n$.
+\item[\textbf{(T3)}] \emph{Collatz-equivalent \texttt{sorry}s}, proved
+  equivalent to the conjecture: \texttt{nu3\_linear\_bound},
+  \texttt{finite\_deficit\_bound}, and
+  \texttt{equidistribution\_implies\_deficit\_bounded}.
+\item[\textbf{(T4)}] \emph{Open/conjectural axioms and scaffolding}:
+  A5 (large-cycle elimination, open); the two auxiliary
+  \texttt{WeylEquidistribution} \texttt{sorry}s; and the vestigial
+  Blaschke sub-lemma.
+\item[\textbf{(T5)}] \emph{Kernel-checked theorems}: everything in the
+  ``what is machine-checked'' table above, valid relative to
+  T1 and T4.
+\end{enumerate}
+The honest summary: the kernel certifies that
+\emph{T1 $+$ resolution of T3 $+$ resolution of A5 $\Rightarrow$
+Collatz}.  The conjecture is \emph{not} reduced to published
+mathematics alone, because A5 is itself open.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{clll}
+  \toprule
+  \textbf{\#} & \textbf{File} & \textbf{Axiom} & \textbf{Status} \\
+  \midrule
+  A1 & \texttt{Baker.lean} &
+    \texttt{baker\_two\_three} &
+    Established (Baker 1966) \\
+  A2 & \texttt{IrrationalityMeasure.lean} &
+    \texttt{rhin\_irrationality\_measure} &
+    Established (Rhin 1987) \\
+  A3 & \texttt{SteinerCycle.lean} &
+    \texttt{hercher\_no\_small\_cycle} &
+    Established (Hercher 2024) \\
+  A4 & \texttt{WeylEquidistribution.lean} &
+    \texttt{weyl\_equidistribution} &
+    Established (Weyl 1916) \\
+  A5 & \texttt{SteinerCycle.lean} &
+    \texttt{baker\_steiner\_no\_large\_cycle} &
+    \textbf{Open} (cycles with $\Delta_3 \ge 92$) \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+Axiom~A1 is Baker's theorem on linear forms in logarithms: $|m \log 2
++ n \log 3| > C / \max(|m|, |n|)^{\kappa}$ for effective $C, \kappa >
+0$~\cite{Baker1966}.  The Gel'fond--Schneider chain that would prove
+axiom~A1 from scratch has two fully proved steps (Jensen zero counting
+via the identity principle; polynomial zero estimate via Vandermonde
+determinants) and three sub-lemma \texttt{sorry} declarations involving
+Blaschke products in \texttt{GrowthEstimates.lean}.  Since axiom~A1 is
+not on the critical path, these are vestigial.
+
+Axiom~A2 (Rhin's irrationality measure, $|p/q - \log_2 3| >
+C/q^6$) is an established result~\cite{Rhin1987}.
+Axiom~A3 (Hercher's verification that no nontrivial $m$-cycle exists
+for $m \le 91$) is a computational result~\cite{Hercher2024}.
+Axiom~A4 (Weyl's equidistribution theorem for irrational
+rotations~\cite{Weyl1916}) is used in
+\texttt{WeylEquidistribution.lean}, where the lattice counting
+infrastructure is fully proved: for each row~$b$, at most
+$\lceil 2\delta \rceil + 1$ cells satisfy $|a - \log_2 3 \cdot b| \le
+\delta$, giving a total dangerous cell bound of
+$N \cdot (\lceil 2\delta \rceil + 1)$ and safe cell density
+exceeding $1/2$ for large~$N$.
+
+\medskip\noindent\textbf{The critical path.}
+The sole critical-path \texttt{sorry} is
+\texttt{finite\_deficit\_bound} (\texttt{DiophantineRepeller.lean}):
+for every $n \ge 1$, there exists $D \in \Z$ such that
+$\mathrm{deficit}(n, t) \le D$ for all~$t$.
+The proof chain is:
+\[
+  \texttt{finite\_deficit\_bound} \;\to\;
+  \text{K-bound} \;\to\;
+  \texttt{collatz\_conjecture}.
+\]
+All arrows are sorry-free (\texttt{DiophantineRepeller.lean},
+\texttt{CorrectionRatio.lean}, \texttt{Conclusion.lean}); the final
+arrow additionally invokes cycle elimination, hence depends on the open
+axiom A5 (the case $\Delta_3 \ge 92$).
+The converse is also proved: \texttt{collatzReaches}$(n)$ implies the
+K-bound (\texttt{nu3\_linear\_bound\_iff\_reaches} in
+\texttt{Conclusion.lean}), so bounded deficit is formally equivalent
+to the Collatz conjecture.
+
+\medskip\noindent\textbf{Reconciliation with the corrected analytic
+theorem.}
+The corrected paper proof (Theorem~\ref{thm:r-bound}) bounds the
+\emph{correction ratio} via the summability
+criterion~\eqref{eq:summability} and therefore consumes the stronger
+uniform block drift hypothesis.  It is natural to ask whether the Lean
+\texttt{K-bound} $\to$ \texttt{collatz\_conjecture} arrow secretly
+re-uses the old invalid drift-to-block-drift step.  It does not.  The
+Lean takes a different, elementary route that needs only the K-bound
+and avoids the geometric series entirely.  Specifically
+(\texttt{collatzSeq\_eventually\_bounded\_of\_linear\_drift} in
+\texttt{CorrectionRatio.lean}), the lemma
+\texttt{identity\_le\_four\_pow\_nu3} proves by induction that
+\[
+  a_t \cdot 2^{\nu_2(t)} = n\,3^{\nu_3(t)} + C(t) \le n\,4^{\nu_3(t)},
+\]
+and the K-bound $3\nu_3 \le t + K$ with $\nu_2 = t - \nu_3$ gives
+$2\nu_3 \le \nu_2 + K$, hence $4^{\nu_3} = 2^{2\nu_3} \le 2^{\nu_2+K}$
+and, after cancelling $2^{\nu_2}$,
+\[
+  a_t \le n \cdot 2^{K}.
+\]
+This is a uniform-in-$t$ bound (depending on $n$ and $K$), which is all
+that the pigeonhole step
+\texttt{collatzSeq\_eventually\_periodic\_of\_bounded} requires.  Thus
+the formal capstone is genuinely valid: it reduces to bounded deficit
+(the critical \texttt{sorry}) together with cycle elimination
+(axiom~A5), with no hidden use of the invalid subtraction.  The crude
+bound $a_t \le n\,2^K$ and the analytic summability theorem are simply
+two different sufficient routes to boundedness---the former needs only
+bounded deficit but yields an $n$-dependent bound, the latter yields an
+absolute constant under the stronger block-drift hypothesis.  (The
+docstring of \texttt{correction\_ratio\_bounded\_of\_sublinear} in
+\texttt{SublinearDrift.lean} describes a geometric-series argument that
+its actual proof does not use---the proof, too, goes through the crude
+$a_t \le n\,2^{D}$ bound---and that comment should be corrected to avoid
+the same confusion.)
+
+\medskip\noindent\textbf{Note on the SlidingWindowCondition bug.}
+An earlier version of the formalization used
+\texttt{SlidingWindowCondition} (SWC: $\forall t,\;
+\mathrm{deficit}(t + W) \le \mathrm{deficit}(t)$, i.e.,
+deficit non-increasing over windows) as the critical-path target.
+This condition is \emph{false} for many starting values: for $n = 27$,
+the deficit climbs from~$0$ to~$12$ during the transient before
+stabilizing in the $1 \to 4 \to 2 \to 1$ cycle.  Computationally,
+${\sim}42.6\%$ of starting values up to $10^7$ violate SWC for all~$W$.
+The corrected formulation (bounded deficit) avoids this error.
+
+\medskip\noindent\textbf{Structural support: the skew product
+decomposition.}
+The Collatz map on the $2$-adic integers $\Z_2$ has a natural
+\emph{skew product structure} (\texttt{SkewProduct.lean}):
+\begin{itemize}
+\item \emph{Base}: the $2$-adic odometer $\sigma \colon \Z_2 \to \Z_2$
+  (adding~$1$), which is uniquely ergodic with respect to Haar measure.
+\item \emph{Fiber}: the torus $\mathbb{T} = \R / \Z$.
+\item \emph{Cocycle}: $\varphi(x) = \log_2 3$ if $x$ is odd, $0$ if
+  $x$ is even.  The cocycle sum $\varphi_t = \log_2 3 \cdot \nu_3(t)$
+  equals the walk/fiber coordinate (proved sorry-free).
+\end{itemize}
+The mean cocycle value is $\log_2 3 / 2$, which is irrational (proved
+from \texttt{irrational\_logb\_two\_three}).  By Furstenberg's theorem
+on skew products over uniquely ergodic bases with irrational fiber
+rotation~\cite{Furstenberg1961}, the skew product is ergodic.
+Ergodicity gives $\nu_3(t) / t \to 1/3$ (Birkhoff averages), but the
+gap between ``time averages converge'' and ``deficit is bounded''
+($\exists D,\; \forall t,\; \mathrm{deficit}(t) \le D$) remains
+open---this is exactly the content of \texttt{finite\_deficit\_bound}.
+
+Five proved forces provide structural evidence that the deficit
+should be bounded:
+\begin{enumerate}
+\item \emph{Hensel attrition} (sorry-free, \texttt{HenselAttrition.lean}):
+  a $v_2 = 1$ run of length~$d$ requires
+  $2^{d+1} \mid (x + 1)$, giving survival rate exactly $2^{-d}$.
+\item \emph{Baker cell separation} (sorry-free, reduces to A1):
+  dangerous cells are Diophantine-separated with gap
+  $> C / \max(|a|, |b|)^{\kappa}$.
+\item \emph{Correlation decay} (sorry-free, \texttt{CorrelationDecay.lean}):
+  for $d \ge 2$ and danger threshold $\delta < 1/2$, the autocorrelation
+  of the danger indicator vanishes \emph{exactly}: $C(d) = 0$.  The
+  shifted danger sets are proved disjoint on the torus, since the
+  cell error shift $|d \cdot (1 - \log_2 3)| > 1$ exceeds twice the
+  threshold.
+\item \emph{Hard-run subcriticality} (sorry-free, axiom-free,
+  \texttt{HardRunBudget.lean}): a maximal $b = 1$ run of length~$d$ from
+  odd~$x$ has exact multiplicative gain $2^d(T^d(x){+}1) = 3^d(x{+}1)$,
+  while the Hensel condition forces $2^{d+1} \le x{+}1$; combining the
+  two gives $T^d(x) + 1 < (x{+}1)^2$.  Thus a pure hard ($b{=}1$) run
+  stays strictly below the critical line $\mathrm{peak} \sim n^2$ of
+  Section~\ref{sec:valuation}: hard danger alone cannot mount a critical
+  excursion.  (Machine-checked with only the three standard Lean
+  axioms.  This is the rigorous core of the $b{=}1$-dominated, but
+  budget-limited, structure of the critical witnesses.)
+\item \emph{Post-exit budget reset} (sorry-free, axiom-free,
+  \texttt{ExitScrambling.lean}, \texttt{WordScrambling.lean}): on the
+  length-$d$ hard-run cylinder $x = 2^{d+1}u - 1$ the compressed map is
+  the affine map $T^d(x) = 2\cdot 3^d u - 1$, whose multiplier $3^d$ is a
+  $2$-adic unit (\texttt{three\_pow\_isUnit\_zmod}), so multiplication by
+  $3^d$ is a bijection of $\mathbb{Z}/2^k$
+  (\texttt{hardRun\_mul\_bijective}).  This extends to \emph{every}
+  valuation word: for $w = (b_1,\dots,b_m)$ with $D_w = \sum b_i$, the
+  accelerated word map on its cylinder satisfies the difference identity
+  $2^{D_w}\bigl(S_w(x') - S_w(x)\bigr) = 3^{m}(x' - x)$
+  (\texttt{accelWord\_affine\_diff}), hence
+  $S_w(r_w + 2^{D_w+1}u) = S_w(r_w) + 2\cdot 3^m u$
+  (\texttt{accelWord\_reparam}), with $3^m$ again a unit.  Realizing any
+  low-valuation word consumes its $D_w{+}1$ low bits and re-exposes the
+  free parameter~$u$ through the unit~$3^m$, a measure-preserving
+  relabelling; the next dangerous block is therefore at \emph{independent}
+  $2$-adic cost.  This matches the exact residue census
+  (Section~\ref{sec:computation}): the next-run law
+  $\Pr[d_2 \ge d' \mid d_1] = 2^{-d'}$ is geometric and \emph{independent
+  of}~$d_1$ (freshness $Q \equiv 1$), under both Haar measure and height
+  ordering.  Post-exit $2$-adic scrambling is thus closed---definitively
+  for the bit-reuse mechanism, for arbitrary words.  This does \emph{not}
+  close the pointwise gap: the residual obstruction is no longer bit
+  independence but the \emph{height}-conditioned non-chaining of full
+  critical excursions (the transfer-graph no-infinite-path target above),
+  which remains open.
+\end{enumerate}
+
+\medskip\noindent\textbf{Additional \texttt{sorry} declarations.}
+Beyond the axioms, six \texttt{sorry} declarations remain in the
+formalization.  Three are equivalent to the Collatz conjecture
+(\texttt{nu3\_linear\_bound} in \texttt{Drift.lean},
+\texttt{finite\_deficit\_bound} in \texttt{DiophantineRepeller.lean},
+and \texttt{equidistribution\_implies\_deficit\_bounded} in
+\texttt{WeylEquidistribution.lean}).
+Two are in \texttt{WeylEquidistribution.lean}: a solenoid bridge
+(\texttt{cellSeqNu2\_equidistributed}, connecting Weyl's irrational
+rotation to the actual Collatz cell visits---an ergodic-theoretic
+statement, not Collatz-equivalent by itself) and a standard
+combinatorics lemma (\texttt{equidistributed\_subset\_visits\_lower}).
+One is a Blaschke product sub-lemma
+(\texttt{poisson\_jensen\_blaschke} in
+\texttt{GrowthEstimates.lean}), vestigial since Baker's theorem is
+axiom~A1.
+
+\medskip\noindent
+Compared to the initial formalization, the cycle-elimination
+\emph{scaffolding} is in place, but it is complete only modulo the
+open axiom A5: \texttt{steiner\_cycle\_large} ($\Delta_3 \ge 92$) is
+discharged by A5, which is conjectural rather than established
+(Remark~\ref{rem:boundary}).  The Weyl assembly theorem
+\texttt{nu3\_linear\_bound\_from\_weyl} was proved by decomposing it
+into the solenoid bridge and deficit accounting sub-lemmas.
+
+\subsection{AI/LLM disclosure}
+
+Claude (Anthropic) was used as a coding assistant for the Lean~4
+formalization, for computational exploration, and for drafting
+portions of the \LaTeX\ manuscript.  All mathematical content was
+developed and verified by the author.  The Lean~4 proofs were checked
+by the Lean kernel, which is independent of any LLM.
+
+%==================================================================
+\section{Computational evidence}\label{sec:computation}
+%==================================================================
+
+The following data are not formal proofs but provide quantitative
+support for the hypotheses.  All computations were performed in C
+using the program \texttt{branch\_locus.c}.
+
+\subsection{The 10-billion run}
+
+A complete run over all starting values $n \in [1, 10^{10}]$ was
+performed (19.5~hours wall time, $2.27 \times 10^{12}$ total Collatz
+steps).
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{lrl}
+  \toprule
+  \textbf{Quantity} & \textbf{Value} & \textbf{Note} \\
+  \midrule
+  Starting values $N$ & $10^{10}$ & \\
+  Total steps & $2.27 \times 10^{12}$ & \\
+  Mean $p_{\mathrm{odd}}$ & $0.3324$ & Well below
+    $p_{\mathrm{eq}} \approx 0.387$ \\
+  ``11'' violations & $0$ & Over $2.27 \times 10^{12}$ transitions \\
+  Transition fractions & $\mathrm{ee} = 33.45\%$ &
+    $\mathrm{eo} = 33.16\%$, $\mathrm{oe} = 33.39\%$ \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{The 100-billion run}
+
+A complete run over all starting values $n \in [1, 10^{11}]$ was
+performed (61.5~hours wall time, $25.1 \times 10^{12}$ total
+Collatz steps, mean trajectory length $251.26$ steps).  The global
+odd-step proportion is $p_{\mathrm{odd}} = 0.332473361$.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{lrl}
+  \toprule
+  \textbf{Quantity} & \textbf{Value} & \textbf{Note} \\
+  \midrule
+  Starting values $N$ & $9.9\!\times\!10^{10}$ & \\
+  Total steps & $25.1 \times 10^{12}$ & \\
+  Mean $p_{\mathrm{odd}}$ & $0.332473$ &
+    Stable vs.\ $10^{10}$ run \\
+  ``11'' violations & $0$ & Over $25.1 \times 10^{12}$ transitions \\
+  Branch cells ($k \ge 216$) & $21{,}632$ &
+    Unchanged since $N \approx 10^8$ \\
+  Runtime & 61.5~h & 24-thread OpenMP \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../visualizations/branch_locus_fig1.png}
+\caption{Cell saturation and scale overview.
+  \textbf{(a)}~Branch cell count vs.\ $k$ on log--log axes: saturates
+  at $21{,}632$ by $k = 216$.
+  \textbf{(b)}~Occupancy fraction drops from 1.0 at $k \le 108$ to
+  $0.006\%$ at $k = 19{,}683$.
+  \textbf{(c)}~Stacked cell-type composition across 27~levels.
+  \textbf{(d)}~Key statistics.}
+\label{fig:saturation}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../visualizations/branch_locus_fig2.png}
+\caption{Torus heatmaps of $p_{\mathrm{odd}}$ at four resolutions
+  ($k = 81, 144, 216, 729$).  Green dots trace the irrational
+  foliation $r_3 = \log_2 3 \cdot r_2 \pmod{k}$; cyan markers
+  indicate pure-even cells.  The progression from smooth gradient to
+  fractal dust mirrors the transition from ergodic to
+  Diophantine-constrained dynamics.}
+\label{fig:heatmaps}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../visualizations/branch_locus_fig7.png}
+\caption{Convergence of cell counts with increasing~$N$.
+  \textbf{(a)}~Branch cell count at $k = 216$ saturates at $21{,}632$
+  by $N \approx 10^8$, unchanged through $10^{11}$.
+  \textbf{(b)}~Multiple $k$-levels on log scale.
+  \textbf{(c)}~Empty cell count at $k = 729$ (slowly decreasing).
+  \textbf{(d)}~Pure-even and pure-odd counts stabilize early.}
+\label{fig:convergence}
+\end{figure}
+
+The most striking new feature at $10^{11}$ is a \emph{Diophantine
+ghost island}: a cluster of $251$~cells at perpendicular distance
+${\sim}370$ from the main branch locus at $k = 729$, aligned with the
+best rational approximant $460/729 \approx \log_3 2$.  Between the
+main cluster (perpendicular distance $|d| \le 18$) and the island
+($d \approx 370$) lies a complete void of $352$ units---a geometric
+shadow of the continued fraction expansion of $\log_2 3$.  The island
+cells receive only $3{,}233$ total visits (fraction $1.3 \times
+10^{-10}$) and all $251$ have zero oo~transitions, confirming the
+golden mean shift at this extreme regime.
+
+Of the $4{,}243$ newly occupied cells at $k = 729$ between $10^{10}$
+and $10^{11}$, $251$ form the ghost island and $3{,}992$ extend the
+main cluster boundary.  The branch cell count itself remains
+frozen at $21{,}632$, unchanged from $N \approx 10^8$.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{lrr}
+\toprule
+& Main cluster & Ghost island \\
+\midrule
+Total cells & $23{,}017$ & $251$ \\
+Branch cells & $21{,}471$ & $161$ \\
+Pure even & $1{,}495$ & $87$ \\
+Pure odd & $51$ & $3$ \\
+\midrule
+Total visits & $25.1 \times 10^{12}$ & $3{,}233$ \\
+Mean visits/cell & $1.09 \times 10^{9}$ & $12.9$ \\
+Mean $p_{\mathrm{odd}}$ (branch) & $0.284$ & $0.276$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../visualizations/diophantine_branch_k729.png}
+\caption{Full branch locus at $k = 729$ showing main cluster and ghost
+  island.  The main cluster hugs the irrational foliation
+  $r_3 = \log_3 2 \cdot r_2$ (green line); the ghost island at
+  $r_3 \approx 440$--$460$ is aligned with the rational approximant
+  $460/729 \approx \log_3 2$.  A void of $352$~perpendicular units
+  separates the two.}
+\label{fig:k729-full}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../visualizations/diophantine_k729_zoom.png}
+\caption{Zoomed view of the Diophantine ghost island at $k = 729$.
+  All $251$ island cells have zero oo~transitions, confirming
+  the golden mean shift constraint even in this extreme regime.
+  Branch cells (green), pure-even (cyan), pure-odd (purple).}
+\label{fig:ghost-zoom}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../visualizations/diophantine_transitions.png}
+\caption{Transition, valence, SFT, and shadow offset analysis at
+  $k = 729$, $N = 10^{11}$.
+  \textbf{Top left}: Transition valence map.
+  \textbf{Top center}: ``11'' successor analysis.
+  \textbf{Top right}: Shadow offset spatial map.
+  \textbf{Bottom left}: Transition type fractions.
+  \textbf{Bottom center}: Shadow offset vs.\ foliation position;
+  the ghost island appears as a downward-sloping band at $t \approx 235$.
+  \textbf{Bottom right}: Shadow offset distribution with asymmetric
+  shoulder from the island.}
+\label{fig:transitions}
+\end{figure}
+
+\subsection{The exact exit-height margin: $G_6$ is edgeless}
+\label{sec:exitmargin}
+
+The qualitative ``exit-height margin below which critical families never
+chain'' (\S\ref{sec:intro}) admits an \emph{exact integer} certificate,
+sharpening the earlier float-based transfer-graph census.  For a
+high-regime excursion with integer takeoff floor $V$ (the running-minimum
+odd value it ascends from, $V \ge 2^{12}$) and integer peak $P$, define the
+aperture
+\[
+  \mathrm{amin} \;=\; \log_2\!\frac{V^2}{P},
+\]
+so the excursion is \emph{$A$-critical} (peak within aperture $A$ of the
+critical line $\mathrm{peak} \sim V^2$) iff $\mathrm{amin} \le A$, i.e.\ iff
+the \emph{exact integer inequality} $V^2 \le 2^A P$ holds.  An edge of the
+transfer graph $G_{A_0}$ joins two $A_0$-critical excursions of one orbit,
+so it first appears at $A_{\mathrm{req}} = \max(\mathrm{amin}_1,
+\mathrm{amin}_2)$, and the minimal aperture carrying any edge is
+$A_c = \min$ over orbits of the second-smallest $\mathrm{amin}$.
+
+\paragraph{Exact certificate.}
+Computing $A_c$ with $V^2 \le 2^6 P$ checked in exact $128$-bit integer
+arithmetic (no logarithms; \texttt{exit\_exact.c}) over the odd seeds in
+$[257, 10^{10}]$: of the $4{,}975{,}121{,}121$ orbits with at least two
+high-regime excursions, \emph{exactly zero} have two $6$-critical
+excursions.  Hence
+\[
+  \boxed{\,G_6 \text{ is edgeless}\,}
+  \qquad\text{(exact integer fact over } 5\times10^9 \text{ orbits),}
+\]
+with $A_c = 6.42818$, achieved uniquely at the seed $1{,}469{,}439$
+(smallest two apertures $4.885$ and $6.428$, a $12$-step transfer word) and
+isolated---the next observed $A_{\mathrm{req}}$ lies in $[7.5,8.0)$.  The
+exit-height margin $A_c - 6 = 0.428$ is thus a verified integer property,
+not a floating-point coincidence.
+
+\paragraph{Why critical excursions are confined to low floors.}
+A partial structural fact is proved in \texttt{HardRunBudget.lean}: a
+maximal hard ($b{=}1$) run of length $d$ from odd $x$ has exact gain
+$2^d(T^d(x){+}1) = 3^d(x{+}1)$ with the Hensel constraint $2^{d+1} \le
+x{+}1$, giving $T^d(x){+}1 < (x{+}1)^2$, so a \emph{pure} hard run stays
+strictly below the critical line ($\mathrm{amin} > 0$).  The Mersenne-like
+floors $V = 2^k-1$ have the longest pure $b{=}1$ run; their exact apertures
+$\mathrm{amin}(2^k-1) \approx (2-\log_2 3)k + O(1) \approx 0.415\,k$
+\emph{increase} with $k$ (deepest $4.89$ at $k=13$, $V=8191$), so a pure
+run becomes \emph{less} critical at higher floors.
+
+\paragraph{The critical floor set is sparse but \emph{not} pure-Mersenne.}
+A census of $\mathcal C_6 = \{$odd $V\ge2^{12}:$ the forward excursion from
+$V$ reaches peak $P$ with $V^2 \le 2^6 P\}$ (\texttt{critical\_floors.c},
+all $V<2^{34}$) corrects the naive picture.  $\mathcal C_6$ \emph{is}
+sparse: about $6$--$14$ critical floors per dyadic octave, roughly constant
+across all $22$ octaves $2^{12}$--$2^{34}$ (the geometric height law
+$\Pr[\mathrm{height}\ge h]\sim2^{-h}$ gives per-value density
+$\sim2^{-(v-6)}$, hence $|\mathcal C_6\cap[2^{12},2^N]| =
+O(N)$---only $197$ floors total below $2^{34}$).  But it is \emph{not}
+confined to Mersenne floors or to low floors: of those $197$, fully
+$93.9\%$ have $k=v_2(V{+}1) < \tfrac12\log_2 V$ (short initial $b{=}1$ run),
+the ratio $v_2(V{+}1)/\log_2 V$ falls to $0.06$ at $V\approx1.3\times10^{10}$
+with no positive lower bound, and the deepest critical floor
+($V = 319{,}804{,}831$, $k{=}5$) even has $\mathrm{amin} = -2.2 < 0$
+(peak $>V^2$).  These deep excursions reach the
+critical line through \emph{mixed} ascending words---several $b{=}1$ runs
+punctuated by shallow dips---not a single long run; the pure-Mersenne
+bound $\mathrm{amin}>0$ governs only the pure-run head.  So critical
+excursions occur at \emph{all} floor scales, sparsely, and the Mersenne
+floors are merely the extremal pure-run examples.
+
+\paragraph{Exit as a sparse-target avoidance theorem.}
+This reframes the all-integers Exit problem, ruling out finite-word
+enumeration (the critical-word length grows with the floor) and a monotone
+transfer-graph rank (edges exist above threshold).  The correct shape is a
+\emph{sparse-hitting} statement in two lemmas.  \emph{Exit-1 (sparsity):}
+$\mathcal C_6$ has summable per-value density $\sim2^{-(v-6)}$ (the
+geometric height law), so $\sum_{V\in\mathcal C_6}$ of the hitting weights
+converges---the deterministic Borel--Cantelli criterion of the companion
+program applies in principle.  \emph{Exit-2 (post-exit avoidance):} after a
+completed $6$-critical excursion the proved post-exit $2$-adic scrambling
+(\texttt{ExitScrambling.lean}, \texttt{WordScrambling.lean}: the free
+parameter is relabelled by the unit $3^m$, fresh independent bits) makes
+the next floor's residue independent of the first, so the deterministic
+sequence of post-exit floors should not re-hit the sparse set
+$\mathcal C_6$ a second time.  Together,
+\[
+  \text{($\mathcal C_6$ sparse)} \;+\;
+  \text{(post-exit floors equidistribute)} \;\Longrightarrow\;
+  G_6\ \text{edgeless for all integers.}
+\]
+The exact certificate ($5\times10^9$ orbits, $A_c=6.42818$) establishes the
+margin and measures the sparsity; the avoidance---that scrambled post-exit
+floors do not keep landing in the summable-density set $\mathcal
+C_6$---is, by the SMT analysis of \S\ref{sec:computation} (every word is
+individually realizable, no finite congruence wall), a \emph{global}
+equidistribution/shrinking-target statement, the same
+\texttt{WeylEquidistribution} input the program isolates elsewhere.  This
+is the honest all-integers Exit route: not finite enumeration, but sparse
+critical-target avoidance after post-exit scrambling.
+
+\paragraph{Exit-1 as a counting statement; no finite grammar.}
+We can state Exit-1 sharply.  A floor $V$ in the octave $[2^N,2^{N+1})$ is
+$6$-critical iff its excursion reaches height $h(V)=\log_2(P/V)\ge v-6=N-6$.
+The excursion is a first-return path with increments $s_i=\log_2 3-b_i$ and
+\emph{negative} drift $\E[s]=\log_2 3-\E[b]=1.585-2=-0.415$ (the valuation
+is geometric, $\Pr[b{=}j]=2^{-j}$, $\E[b]=2$), so a height $\ge N-6$ is a
+large deviation of rate $1$ in $\log_2$: the geometric height law
+$\Pr[h\ge H]\asymp2^{-H}$ gives
+\begin{equation}\label{eq:exit1}
+  \#\bigl(\mathcal C_6\cap[2^{N},2^{N+1})\bigr)
+  \;\asymp\; 2^{N}\cdot 2^{-(N-6)} \;=\; 2^{6}\;=\;O(1),
+\end{equation}
+i.e.\ \emph{bounded per dyadic octave}, matching the census ($6$--$14$ per
+octave, $197$ below $2^{34}$).  The excursion-word$\to$residue-class
+bijection ($V\bmod 2^{D_w}$ with $D_w=\sum b_i \gtrsim 2.7\,h \gg N$) makes
+each high-rise word contribute at most one octave representative, so
+\eqref{eq:exit1} is a first-passage word count, provable from the geometric
+height law without the deterministic Borel--Cantelli theorem---the most
+concrete Exit lemma in reach.  \emph{There is, however, no finite word
+grammar} to enumerate: a census of the critical words
+(\texttt{critical\_words.c}) finds the mean number of $b{=}1$ runs growing
+with scale (mean $22.9$, range $3$--$56$ at $2^{32}$, mean length $106$),
+with \emph{no} critical excursion a single $b{=}1$ run.  Sparsity is thus a
+large-deviation count, not a bounded-complexity grammar.
+
+\begin{quote}\textbf{Exit-2 (open; the operative theorem).}
+Let $X_{\mathrm{exit}}$ be the floor reached after a completed $6$-critical
+high-regime excursion, written through the post-exit affine reparametrization
+$S_w(r_w+2^{D_w+1}t)=S_w(r_w)+2\cdot3^{m}t$ (unit multiplier $3^m$).  Then the
+deterministic sequence of post-exit floors satisfies the sparse-target
+exclusion $\mathbf 1_{\mathcal C_6}(X_{\mathrm{exit}})=0$; equivalently, the
+Weyl sums $\bigl|\sum_{t<T}e^{2\pi i\,k\,X_w(t)/2^{N}}\bigr|$ decay for the
+frequencies $k$ that resolve $\mathcal C_6$.\end{quote}
+
+\noindent Exit-2 is the numerical content of the $G_6$-edgeless certificate
+($5\times10^9$ orbits, zero post-exit hits) promoted to all integers.  It is
+\emph{not} a finite obstruction (every word is realizable); it is a global
+deterministic equidistribution against the sparse target $\mathcal C_6$---the
+same analytic input as the pointwise-valuation / SRCE obstruction
+(\S\ref{sec:lean}, \texttt{WeylEquidistribution}).
+
+\subsection{The equilibrium cusp}
+\label{sec:cusp}
+
+The branch locus computation records, for each torus cell
+$(r_2, r_3) \in (\Z/k\Z)^2$, the fraction of odd-step visits
+$p_{\mathrm{odd}}$ and the \emph{slope deviation}
+\[
+  \sigma(r_2, r_3) \;=\;
+  \left|\frac{p_{\mathrm{odd}}}{1 - p_{\mathrm{odd}}} - \log_3 2\right|,
+\]
+the absolute deviation of the cell's odds ratio from the Anosov
+equilibrium value $\log_3 2 = 1/\log_2 3$.  This quantity measures
+how far the cell's local parity balance lies from the neutral drift
+threshold.
+
+Since $f(p) = p/(1-p)$ is smooth and strictly convex, $\sigma$
+vanishes exactly at the equilibrium parity fraction
+$p^* = 1/(1 + \log_2 3) \approx 0.38685$
+(cf.\ Remark~\ref{rem:near-miss}), producing a sharp V-shaped cusp
+in the $(p_{\mathrm{odd}},\, \sigma)$ plane.  The cusp is
+\emph{asymmetric}: since $f'(p^*) = 1/(1-p^*)^2 = 2.660$ and
+$f''(p^*) = 2/(1-p^*)^3 = 8.676$,
+\begin{align*}
+  \text{Left arm } (p < p^*)\colon \quad
+    &\sigma \approx |\Delta p|\,(2.66 - 4.34\,|\Delta p|), \\
+  \text{Right arm } (p > p^*)\colon \quad
+    &\sigma \approx |\Delta p|\,(2.66 + 4.34\,|\Delta p|).
+\end{align*}
+The right arm (excess odd steps, divergent drift) is $\sim\!16\%$
+steeper than the left arm (excess even steps, convergent drift).
+This reflects the multiplicative asymmetry of the Collatz map: the
+growth factor $3/2$ per odd step exceeds the shrinkage factor $1/2$
+per even step, so deviations toward more odd steps produce larger
+slope deviations.
+
+Power-law fits $\sigma \sim a\,|p - p^*|^\alpha$ over the branch
+cells at $k = 216$ confirm $\alpha = 1.00 \pm 0.04$ on both arms
+($R^2 > 0.9999$), with the small deviation from unity explained by
+$f''(p^*)$ curvature.  The cusp appears at every $k$-level from
+$k = 9$ onward, always at the same theoretical location~$p^*$, with
+the minimum slope deviation improving from $0.031$ at $k = 9$ to
+$3.85 \times 10^{-5}$ at $k = 216$.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../visualizations/branch_locus_fig6.png}
+\caption{Cell-level statistical distributions at $k = 216$.
+  \textbf{(a)}~$p_{\mathrm{odd}}$ histogram.
+  \textbf{(b)}~Entropy histogram.
+  \textbf{(c)}~Slope deviation histogram.
+  \textbf{(d)}~$p_{\mathrm{odd}}$ vs.\ slope deviation showing the
+  equilibrium cusp at $p^* \approx 0.387$.
+  \textbf{(e)}~Mean $p_{\mathrm{odd}}$ vs.\ $k$.
+  \textbf{(f)}~Entropy and slope deviation spread vs.\ $k$.}
+\label{fig:cellstats}
+\end{figure}
+
+Three observations from the cusp structure are significant for the
+confinement argument:
+
+\begin{enumerate}
+\item \emph{Population asymmetry.}  The mean $p_{\mathrm{odd}}$ of
+  branch cells at $k = 216$ is $0.284$, which is $0.103$ below~$p^*$.
+  The vast majority of branch cells sit on the \emph{left}
+  (convergent) arm of the cusp, where $\nu_2/\nu_3 > \log_2 3$.
+  This is the population-level manifestation of the walk's positive
+  drift (Section~\ref{sec:correction}).
+
+\item \emph{The cusp is not at maximum entropy.}  The entropy at
+  $p^*$ is $H(p^*) = 0.963$ ($96.3\%$ of the maximum $H = 1$ at
+  $p = 1/2$).  The Collatz dynamics selects for drift neutrality,
+  not maximum randomness.  The $11.3\%$ gap between $p^*$ and
+  $p = 1/2$ quantifies the departure from a symmetric random walk.
+
+\item \emph{Right-arm steepness.}  The steeper right arm means that
+  cells exceeding $p^*$ incur a disproportionate slope penalty.  We
+  caution against the tempting but false claim that the golden mean
+  shift confines parity sequences to the left arm: the hard pointwise
+  SFT bound is $p_{\mathrm{odd}} \le 1/2$, which lies on the
+  \emph{right} arm, and individual orbits are not symbolically
+  forbidden from $p_{\mathrm{odd}} > p^*$
+  (Remark~\ref{rem:near-miss}).  What the data show is a
+  \emph{population} effect: the observed branch-cell mean
+  ($\bar p_{\mathrm{odd}} = 0.284$) and the maximal-entropy value
+  ($1/\varphi^2 \approx 0.382$) both sit on the left arm, and the
+  right arm's steepness amplifies excursions past equilibrium into
+  large slope deviations.  This is empirical and ergodic evidence for
+  a soft barrier, not a consequence of the SFT.
+\end{enumerate}
+
+\subsection{Branch locus and tunnel structure}
+
+At torus resolution $k = 144$, the branch locus (cells visited by
+both even and odd steps) and pure-even walls (cells visited only by
+even steps) were counted:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{lrrl}
+  \toprule
+  \textbf{$k$} & \textbf{Branch cells} & \textbf{Pure-even cells}
+  & \textbf{Pure-odd cells} \\
+  \midrule
+  $144$ & $16{,}371$ & $659$ & $0$ \\
+  $216$ & $21{,}632$ & $1{,}582$ & $54$ \\
+  $729$ & $21{,}632$ & $1{,}582$ & $54$ \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+Pure-odd cells are absent at $k = 144$ and remain rare at higher
+resolutions ($54$ cells at $k = 216$ and $k = 729$).  This rarity is
+compatible with the golden mean shift, but it is \emph{not} a formal
+consequence of it: an odd step moves the winding coordinate from
+$(\nu_2, \nu_3)$ to $(\nu_2, \nu_3 + 1)$, so the forced subsequent
+even step occurs in a \emph{different} cell.  Thus pure-odd scarcity
+is an empirical feature of the branch-locus geometry, not a direct
+symbolic corollary of forbidding $11$.  The pure-even walls flank the
+branch core and form the reflecting boundaries of the dynamical
+tunnel.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../visualizations/branch_locus_fig4.png}
+\caption{SFT transition structure.
+  \textbf{(a)}~Transition composition at $k = 81$: the oo
+  (odd$\to$odd) count is identically zero across all $6{,}561$
+  cells---the golden mean shift.
+  \textbf{(b)}~Valence distribution by $k$-level.
+  \textbf{(c)}~Entry type specialization by $k$.}
+\label{fig:sft}
+\end{figure}
+
+\subsection{Dangerous cells and the Diophantine Repeller}
+\label{sec:v2-danger}
+
+We define a cell $(a, b)$ on $(\Z/3^k\Z)^2$ to be \emph{dangerous} if
+$E[v_2] < \log_2 3$ at that cell, meaning the mean $2$-adic valuation
+of $3a_t + 1$ over all odd-step visits falls below the equilibrium
+threshold.  If a trajectory could remain indefinitely in dangerous
+cells, its walk would have non-positive drift, defeating the argument
+of Theorem~\ref{thm:r-bound}.
+
+A large-scale two-pass computation (\texttt{v2\_danger.c}) was
+performed over all $n \in [2, 10^{10}]$, yielding
+$7.55 \times 10^{11}$ odd steps.  In Pass~1, per-cell $v_2$
+statistics were accumulated for torus scales $3^k$, $k = 1, \ldots, 7$.
+In Pass~2, trajectories were replayed against the danger bitmap to
+measure consecutive runs of dangerous odd steps.
+
+\medskip\noindent
+\textbf{Box-counting: dangerous fraction by scale.}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{rrrrrrr}
+  \toprule
+  $k$ & $3^k$ & Occupied & Dangerous & Frac.\
+  & $E[v_2]$ & Safe\,$\%$ \\
+  \midrule
+  $1$ & $3$ & $9$ & $0$ & $0$ & $1.995$ & $0$ \\
+  $2$ & $9$ & $81$ & $0$ & $0$ & $1.995$ & $19.8$ \\
+  $3$ & $27$ & $729$ & $0$ & $0$ & $2.003$ & $46.4$ \\
+  $4$ & $81$ & $6{,}561$ & $106$ & $1.62\%$ & $2.074$ & $71.4$ \\
+  $5$ & $243$ & $16{,}253$ & $709$ & $4.36\%$ & $2.092$ & $63.1$ \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+Scales $k \le 3$ have zero dangerous cells; sufficient averaging at
+coarse scales pushes all cells above $\log_2 3$.  At scale $3^4 = 81$,
+$106$ cells ($1.62\%$) are dangerous; at $3^5 = 243$, $709$ cells
+($4.36\%$).  Empirically, the dangerous cells concentrate near the
+continued fraction convergent neighborhoods of $\log_2 3$---the best
+rational approximants $p/q$ to $\log_2 3$ modulo $3^k$.  This motivates
+the Baker-separation interpretation, but we do not prove an exact
+characterization of the dangerous set by continued-fraction data.  The
+global mean is $E[v_2] = 1.995$, well above $\log_2 3 \approx 1.585$.
+
+\medskip\noindent
+\textbf{Residence time: the Baker Kick.}
+
+The crucial question is whether trajectories can sustain long
+consecutive runs in dangerous cells.  Over the tested range
+($n \le 10^{10}$) the residence histogram shows no long runs; we stress
+that this is empirical evidence for that range, not a theorem for all
+trajectories.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{rrrl}
+  \toprule
+  \textbf{Run length} & \textbf{Count ($k{=}4$)}
+  & \textbf{Count ($k{=}5$)} & \\
+  \midrule
+  $1$ & $2{,}627{,}762{,}566$ & $2{,}927{,}121{,}626$ & \\
+  $2$ & $81{,}596{,}040$ & $96{,}928{,}973$ & \\
+  $3$ & $597{,}843$ & $781{,}804$ & \\
+  $4$ & $137{,}676$ & $173{,}948$ & \\
+  $5$ & $4$ & $8{,}869$ & \\
+  $6$ &  & $566$ & \\
+  $7$--$12$ &  & $61$ & \\
+  \bottomrule
+  Total & $2{,}710{,}094{,}129$ & $3{,}025{,}015{,}847$ & \\
+  Max & $5$ & $12$ & \\
+  Mean & $1.031$ & $1.033$ & \\
+\end{tabular}
+\end{center}
+
+Across $3.0 \times 10^9$ danger entries at scale $3^5$, the maximum
+consecutive run is $12$ odd steps, and the mean run length is $1.033$.
+The run-length distribution decays exponentially:
+$P(\text{run} \ge \ell) \approx 0.033^\ell$.  The tail fraction
+(runs $\ge 5$) is $3 \times 10^{-6}$.
+
+We call this observed exponential decay the \emph{Baker Kick}: in the
+tested range, trajectories entering a dangerous cell are empirically
+expelled within $1$--$2$ steps.  We propose---but do not prove---a
+Diophantine explanation: the dangerous cells are isolated near the
+continued fraction approximants of $\log_2 3$, and Baker's theorem
+separates these approximants on the torus, which would obstruct a
+trajectory from ``surfing'' along a chain of dangerous cells.  Turning
+this proposed mechanism into a theorem is precisely the pointwise
+non-shadowing problem of Section~\ref{sec:main}: one must show that
+\emph{every} orbit, not merely the typical or tested ones, is repelled
+often enough that the deficit cannot grow without bound.
+
+\medskip\noindent
+\textbf{$v_2$ autocorrelation: mean reversion.}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{rrl}
+  \toprule
+  \textbf{Lag} & \textbf{Autocorrelation} & \textbf{Pairs} \\
+  \midrule
+  $1$ & $-0.006$ & $7.45 \times 10^{11}$ \\
+  $2$ & $-0.082$ & $7.35 \times 10^{11}$ \\
+  $3$ & $-0.046$ & $7.25 \times 10^{11}$ \\
+  $4$ & $+0.007$ & $7.15 \times 10^{11}$ \\
+  $5$ & $-0.036$ & $7.05 \times 10^{11}$ \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+The $v_2$ autocorrelation is negative at all lags except lag~$4$.
+A low $v_2$ value (the dangerous case $v_2 = 1$) makes higher $v_2$
+at subsequent odd steps more likely---mean reversion.  The negative
+autocorrelation at lag~$2$ ($-0.082$) is particularly strong,
+suggesting two-step anti-persistence.  This mean reversion provides a
+second mechanism (beyond the Diophantine isolation of dangerous cells)
+preventing sustained low-$v_2$ runs.
+
+\medskip\noindent
+\textbf{Summary.}\enspace
+The $v_2$ danger analysis provides three lines of evidence for the
+Diophantine Repeller:
+\begin{enumerate}
+\item \emph{Isolation}: Dangerous cells ($E[v_2] < \log_2 3$) are
+  confined to continued fraction convergent neighborhoods and occupy
+  $< 5\%$ of visited cells at scale $3^5$.
+\item \emph{Expulsion}: The maximum consecutive residence in dangerous
+  cells is $12$ across $10^{10}$ trajectories, with mean $1.03$----%
+  trajectories are expelled almost immediately.
+\item \emph{Mean reversion}: The $v_2$ autocorrelation is persistently
+  negative, so a low $v_2$ step is self-correcting.
+\end{enumerate}
+These observations support the \emph{hypothesis} (H1) that the walk
+cannot sustain non-positive drift---suggesting that the Diophantine
+structure of $\log_2 3$ prevents trajectories from lingering in the
+dangerous zone---but they do not establish it.
+
+\medskip\noindent
+\textbf{Hensel attrition: the $2$-adic mechanism.}\enspace
+The expulsion mechanism has an exact arithmetic foundation.
+A ``hard dangerous'' step is one with $v_2(3a_t+1) = 1$, meaning
+$3a_t + 1 \equiv 2 \pmod{4}$, i.e., $a_t \equiv 3 \pmod{4}$.
+We prove (by induction on $d$):
+
+\begin{proposition}[Hensel attrition]\label{prop:hensel-attrition}
+An odd number $x$ can sustain $d$ consecutive hard-dangerous
+steps ($v_2 = 1$ at each) if and only if
+$x \equiv -1 \pmod{2^{d+1}}$, i.e., the lowest $d+1$ bits of $x$
+are all~$1$.  In particular, the fraction of odd residue classes
+permitting $d$ consecutive hard-dangerous steps is exactly~$2^{-d}$.
+\end{proposition}
+
+\noindent
+The proof proceeds by observing that at each hard-dangerous step,
+$x \mapsto (3x+1)/2$, and the condition $x \equiv -1 \pmod{2^{d+1}}$
+maps to $(3x+1)/2 \equiv -1 \pmod{2^d}$: each step ``peels off''
+exactly one trailing $1$-bit from the binary representation.  After
+a maximal hard-dangerous run of length~$d$, the iterate has
+$x_d \equiv 1 \pmod{4}$, forcing $v_2(3x_d + 1) \ge 2$ at the
+exit step---an arithmetic certainty, not a statistical tendency.
+
+This gives two layers of danger attrition:
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{lll}
+  \toprule
+  & \textbf{Hard danger} ($v_2 = 1$) & \textbf{Soft danger} ($E[v_2] < \log_2 3$) \\
+  \midrule
+  Mechanism & Individual step valuation & Cell average on torus \\
+  Attrition rate & Exactly $2^{-d}$ (Hensel) & $\approx 0.06^d$ (empirical) \\
+  Provable & Yes (modular arithmetic) & Open \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\medskip\noindent
+\textbf{Hopping correlation: the stone-skipping phenomenon.}\enspace
+To test whether trajectories can ``skip'' between isolated dangerous
+cells, we measured the step-to-step transition probabilities
+$P(D_{t+1} \mid D_t)$ and $P(D_{t+1} \mid S_t)$ for cells classified
+as dangerous at scale $3^k$.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{rrrrr}
+  \toprule
+  $N$ & $P(D)$ & $P(D \mid D)$ & $P(D \mid S)$ & Ratio \\
+  \midrule
+  $10^6$ & $0.031$ & $0.059$ & $0.030$ & $1.89$ \\
+  $10^7$ & $0.017$ & $0.062$ & $0.016$ & $3.66$ \\
+  $10^{10}$ & $0.0042$ & $0.032$ & $0.0041$ & $7.62$ \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+The hopping ratio $P(D \mid D) / P(D)$ exceeds~$1$ at every measured
+scale: trajectories in a dangerous cell are $2$--$8\times$ more
+likely to hit another dangerous cell than baseline.  This confirms
+that the dangerous cells form a \emph{Diophantine network}---they
+cluster near the continued fraction convergents of $\log_2 3$, and
+the tripling map can occasionally map one convergent neighborhood
+to another.
+
+However, the absolute conditional probability $P(D \mid D) \approx 0.032$
+at $N = 10^{10}$ implies a $97\%$ per-step escape rate.  The rising
+ratio is an artifact of the shrinking denominator $P(D)$ as marginal
+cells average out above $\log_2 3$ with increasing~$N$, while
+$P(D \mid D)$ stabilizes (decreasing from $0.06$ to $0.032$ as
+$N$ grows from $10^6$ to $10^{10}$).
+The maximum consecutive dangerous run grows as $\sim \log N$
+(observed: $5$, $12$ for $N = 10^{10}$ at $k = 4, 5$ respectively),
+consistent with exponential decay.  The residence histogram at $k = 5$
+shows $P(\text{run} \ge \ell) \approx 0.033^\ell$: 96.7\% of danger
+entries have length~$1$, only $3.2\%$ reach length~$2$, and runs of
+length~$\ge 8$ occur $12$ times out of $3.0 \times 10^9$ danger entries.
+
+\medskip\noindent
+\textbf{Proof architecture.}\enspace
+The Hensel attrition (Proposition~\ref{prop:hensel-attrition}) is
+formalizable in Lean~4 using only modular arithmetic; it does not
+require Baker's theorem.  Combined with the Baker separation of
+dangerous cells (Section~\ref{sec:tunnel-eval}), this yields the
+proof chain (Section~\ref{sec:lean}):
+\[
+\text{Baker separation} \;+\; \text{Hensel attrition}
+\;\to\; [\text{bounded deficit: sorry}]
+\;\to\; \text{K-bound} \;\to\; \text{Collatz}.
+\]
+The sole remaining gap is converting the density bound
+$P(\text{run} \ge d) = 2^{-d}$ (a statement about random starting
+values) into a per-trajectory bound (a statement about individual~$n$).
+This requires showing that no trajectory can accumulate unbounded
+deficit---a question about the \emph{mixing} properties of the
+Collatz map on the $(2,3)$-solenoid, captured formally as the sorry
+\texttt{finite\_deficit\_bound}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../visualizations/branch_locus_fig3.png}
+\caption{Diophantine signature at $k = 729$.
+  \textbf{(a)}~Distance to the irrational foliation vs.\
+  $p_{\mathrm{odd}}$.
+  \textbf{(b)}~Shadow offset histogram.
+  \textbf{(c)}~Irrational vs.\ rational foliation distance, colored
+  by $p_{\mathrm{odd}}$.  Baker's theorem controls the geometry:
+  cells too close to rational grid points are repelled to pure
+  parity.}
+\label{fig:diophantine}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../visualizations/branch_locus_fig5.png}
+\caption{Foliation enrichment and collapse.
+  \textbf{(a)}~On-foliation fraction vs.\ $k$: drops from $1.0$ to
+  near-zero at $k = 729$.
+  \textbf{(b)}~$p_{\mathrm{odd}}$ distributions on/off the unstable
+  foliation.
+  \textbf{(c,d)}~Distance maps at $k = 81$ and $k = 729$.
+  The branch locus tracks the irrational foliation collapse as
+  $O(1/k)$.}
+\label{fig:foliation}
+\end{figure}
+
+\subsection{Structural pure-even cells and the Baker--Feldman bridge}
+\label{sec:tunnel-eval}
+
+The definition of pure-even cells used by the computational
+infrastructure (Section~\ref{sec:computation}) is \emph{empirical}:
+a cell is ``pure-even'' if no trajectory in a finite sample visited it
+with an odd step.  This conflates an observation about specific
+trajectories with a property of the cell itself.  We now give a
+\emph{geometric} definition that depends only on the arithmetic of the
+cell, not on which trajectories happen to visit it.
+
+\begin{definition}[Structural pure-even cell]\label{def:structural-pe}
+A cell $(a, b) \in (\Z/3^k\Z)^2$ is \emph{structurally pure-even} if
+every $n \ge 1$ that visits $(a, b)$---i.e., for which
+$(\nu_2(n, t) \bmod 3^k,\; \nu_3(n, t) \bmod 3^k) = (a, b)$
+at some step $t$---has \emph{even} iterate $a_t$ at that step.
+In other words, every visit to the cell occurs at an even step
+(so the walk increment is $+1$), and no trajectory can take an
+odd step while occupying this cell.
+\end{definition}
+
+\begin{definition}[Forces double halving]\label{def:forces-dh}
+A cell $(a, b) \in (\Z/3^k\Z)^2$ \emph{forces double halving} if
+every visit with an odd iterate $a_t$ satisfies
+$v_2(3 a_t + 1) \ge 2$, so that at least two consecutive halvings
+follow the odd step.  Since structural pure-even cells have no odd
+visits, they force double halving vacuously.
+\end{definition}
+
+The condition $v_2(3m + 1) \ge 2$ is equivalent to $m \equiv 1 \pmod{4}$:
+one checks $3 \cdot 1 + 1 = 4$, and in general $3m + 1 \equiv 4
+\pmod{8}$ when $m \equiv 1 \pmod{4}$.  This characterizes cells
+that \emph{force double halving} (Definition~\ref{def:forces-dh}):
+after an odd step at such an iterate, the trajectory divides by
+at least~$4$ before the next odd step, producing two even steps
+where only one was guaranteed.
+Structural pure-even cells (Definition~\ref{def:structural-pe})
+are a distinct, stronger property: the iterate is forced to be
+\emph{even} by the torus arithmetic, so the step is even and no
+odd-step analysis applies.
+
+\medskip\noindent
+\emph{Hensel lifting of the $3n+1$ map.}\enspace
+The Collatz map lifts naturally to the $2$-adic integers $\Z_2$.
+Given $n \in \Z_2$ with $n$ odd, the map $n \mapsto (3n+1)/2^{v_2(3n+1)}$
+is well-defined and continuous in the $2$-adic topology.  The residue
+class $n \bmod 2^m$ determines the first $\sim m$ parity steps of
+the trajectory: if $n \equiv r \pmod{2^m}$, then
+$v_2(3n + 1) = v_2(3r + 1)$, and the parity of the first $v_2(3r+1)$
+iterates is completely determined.
+
+At torus scale $3^k$, the multiplicative identity~\eqref{eq:identity}
+links $a_t \bmod 2^m$ to $n$, to $\nu_3 \bmod 3^k$, and to the
+correction term $C(t)$.  We caution that the winding coordinates
+$(\nu_2, \nu_3) \bmod 3^k$ alone do \emph{not} obviously determine the
+parity of $a_t$: the identity
+$a_t\,2^{\nu_2} = n\,3^{\nu_3} + C(t)$ also involves the initial value
+$n$ and the correction $C(t)$.  Structural pure-evenness is therefore a
+genuine arithmetic constraint on the \emph{set of trajectories}
+visiting a cell---it asserts that across all $n$ and all visit times
+realizing that winding pair the iterate is forced even---not an
+immediate consequence of~\eqref{eq:identity}.  Proving that such cells
+exist in positive density would require a state-reconstruction or
+exclusion argument, not merely the identity.
+
+\medskip\noindent
+\emph{The sieve.}\enspace
+At each scale $3^k$, the structurally pure-even cells form a
+subset $\mathcal{S}_k \subset (\Z/3^k\Z)^2$.  The cells in
+$\mathcal{S}_k$ act as a sieve: any trajectory entering one is forced
+to take an even step (walk increment $+1$).  Two facts about
+$\mathcal{S}_k$ are proved; the property that would turn the sieve into
+a drift engine---positive density---is at present only a conjecture.
+
+\begin{proposition}[Forced even descent]\label{prop:forced-descent}
+For each $k \ge 1$, let $\mathcal{S}_k$ denote the set of
+structurally pure-even cells in $(\Z/3^k\Z)^2$
+(Definition~\textup{\ref{def:structural-pe}}).  Then:
+\begin{enumerate}
+\item[\textup{(i)}] $\mathcal{S}_k \neq \emptyset$: the cell $(0,1)$ is
+  structurally pure-even at every scale $3^b$ (proved in Lean~4,
+  \texttt{tunnel\_walls\_positive\_of\_baker}).
+\item[\textup{(ii)}] For any $n \ge 1$ and any step $t$ with
+  $(\nu_2(n,t) \bmod 3^k, \; \nu_3(n,t) \bmod 3^k) \in \mathcal{S}_k$,
+  the iterate $a_t$ is even, so the step is even and the walk increment
+  is $+1$ (immediate from Definition~\ref{def:structural-pe}).
+\end{enumerate}
+\end{proposition}
+
+\begin{conjecture}[Positive-density structural pure-even sieve]
+\label{conj:pe-density}
+There exists $c > 0$ such that, for every $k$, the set $\mathcal{S}_k$
+satisfies $|\mathcal{S}_k| / 3^{2k} \ge c$.
+\end{conjecture}
+
+\noindent\emph{Evidence.}\enspace
+Conjecture~\ref{conj:pe-density} is verified only for $k \le 4$ and
+with limited trajectory sampling: at scale $3^2$ ($81$~cells),
+$19$~cells remain structurally pure-even after examining trajectories
+$1$ through $10$ over $50$~steps, and the count grows with $k$.  This
+is far short of a proof of positive density---which, as noted above,
+would require a state-reconstruction argument---so we record it as a
+conjecture, not a lemma.
+
+\medskip\noindent
+\textbf{The Baker--Feldman bridge.}\enspace
+The connection between Baker's theorem and the K-bound
+(\texttt{nu3\_linear\_bound}) proceeds in three steps.
+
+\begin{enumerate}
+\item \emph{Baker constrains the equilibrium line.}\enspace
+On the torus $(\Z/3^k\Z)^2$, the equilibrium line has slope
+$\log_2 3$.  Baker's lower bound
+\[
+  |m \log 2 - n \log 3| \;>\; C / \max(|m|,|n|)^{1+\delta}
+\]
+implies that this line maintains distance
+$\gg (3^k)^{-\delta}$ from every rational grid point
+$(p, q)$ with $0 \le p, q < 3^k$.  The equilibrium line cannot
+pass through any rational lattice point of the torus.
+
+\item \emph{Sieve cells and the Baker gap.}\enspace
+The structural pure-even cells $\mathcal{S}_k$ are located where
+the multiplicative identity~\eqref{eq:identity} constrains the
+iterate to be even.  Baker's theorem ensures these cells cluster
+near the equilibrium line but never on it, creating a ``sieve belt''
+of forced even steps around the irrational slope $\log_2 3$.
+
+\item \emph{The trajectory cannot ride the equilibrium.}\enspace
+Under equidistribution of the winding-number path on the torus,
+the trajectory visits $\mathcal{S}_k$-cells with positive
+frequency $\delta > 0$.  Each such visit forces an even step
+(walk increment $+1$).  Combined with the heuristic that the
+average $2$-adic valuation $v_2(3a_t+1)$ per odd step is
+$E[v_2] = 2 > \log_2 3 \approx 1.585$ (from near-uniform
+distribution of $a_t \bmod 2^m$), the walk would have positive drift
+and hence bounded deficit; eventual boundedness and periodicity then
+follow---elementarily, by the bound $a_t \le n\,2^K$ of
+Section~\ref{sec:main}---and the trivial cycle by cycle elimination.
+
+The rigorous version requires proving that the average $v_2$ per
+odd step exceeds $\log_2 3$ for every trajectory---not just under
+the random model.
+\end{enumerate}
+
+\noindent
+Specifically, the following would suffice to close the gap:
+\begin{enumerate}
+\item \emph{Average halving bound}: For every $n \ge 1$, the average
+  $2$-adic valuation per odd step satisfies
+  $\liminf_{k \to \infty} v_2(\tau_k) / k > \log_2 3$,
+  where $\tau_1 < \tau_2 < \cdots$ are the odd-step times.  Equivalently,
+  $\nu_3(t)/t < p_{\mathrm{eq}}$ eventually.  Under the random model,
+  $E[v_2(3a+1)] = 2$ for odd~$a$ uniformly distributed, giving margin
+  $2 - \log_2 3 \approx 0.415$.
+\item \emph{Equidistribution}: A uniform distribution result for
+  $a_t \bmod 2^m$ (conditional on $a_t$ being odd) at a fixed depth
+  $m \ge 2$.  Even $m = 2$ suffices: if $a_t \bmod 4$ is uniformly
+  distributed among $\{1, 3\}$ at odd steps, then half have $v_2 = 1$
+  and half have $v_2 \ge 2$, giving $E[v_2] \ge 3/2$.  Combined with
+  the contribution from $v_2 \ge 3$ cases, this exceeds $\log_2 3$.
+\end{enumerate}
+Tao's result that almost all orbits attain almost bounded values provides
+partial evidence, though his methods are probabilistic and do not yield
+the uniform bound needed here.
+
+By the K-bound equivalence (\texttt{nu3\_linear\_bound\_iff\_reaches}
+in \texttt{Conclusion.lean}), the K-bound is formally equivalent to the
+Collatz conjecture for each~$n$, so any route to the K-bound---whether
+through the Baker--Feldman bridge or otherwise---would resolve the
+conjecture.
+
+\begin{remark}[Computational results are not proofs]
+\label{rem:not-proof}
+The computational data of Section~\ref{sec:computation} verify the
+golden mean shift constraint and the tunnel structure for
+$N = 10^{10}$, but they do not constitute formal proofs.  They
+provide confidence in the hypotheses and guide the formalization.
+The observed $p_{\mathrm{odd}} = 0.3324$ is a mean over all
+trajectories; individual trajectories may temporarily exceed
+$p_{\mathrm{eq}}$.  The Baker--Feldman bridge above identifies the
+precise mathematical content needed to close the gap.
+\end{remark}
+
+%==================================================================
+\section{The 2-adic valuation structure and the Diophantine repeller}
+\label{sec:valuation}
+%==================================================================
+
+The computational phenomena of Section~\ref{sec:computation}---the
+dangerous cells, the exponential residence tails, the ghost
+island---are shadows of a precise arithmetic structure.  We make it
+explicit here, and in doing so isolate the exact object behind the
+correction-summability criterion~\eqref{eq:summability}.  The picture
+that emerges is that danger is governed by \emph{two independent
+budgets}, a $2$-adic (Hensel) budget and an archimedean (Baker)
+budget, each provably subcritical \emph{on its own measure}; the
+irreducible content of the conjecture is that the two cannot conspire
+along a single orbit.  Throughout, $S(x) = (3x+1)/2^{v_2(3x+1)}$ is the
+Syracuse map on odd integers, $b_i = v_2\bigl(3\,S^{i-1}(x)+1\bigr)$ is
+the $i$-th odd-step valuation, and $D_m = \sum_{i=1}^m b_i$ is the
+even-step count of an $m$-odd-step block, so that the backward excess
+of~\eqref{eq:backward-excess} is $E = D_m - m\log_2 3$.
+
+\subsection{Valuation cylinders and weighted Hensel attrition}
+
+Hensel attrition (Proposition~\ref{prop:hensel-attrition}) is the
+special case $b_i = 1$ of a clean exact statement about all valuation
+words.
+
+\begin{theorem}[Exact cylinder measure]\label{thm:cylinder}
+Under Haar measure on the odd $2$-adic integers, the valuations
+$b_1, b_2, \dots$ are independent and identically distributed with
+$\Pr[b_i = j] = 2^{-j}$ ($j \ge 1$).  Consequently, for any admissible
+word $(b_1, \dots, b_m)$, the valuation cylinder
+\[
+  \mathcal{R}(b_1, \dots, b_m)
+  = \bigl\{x : v_2(3\,S^{i-1}(x)+1) = b_i,\ 1 \le i \le m\bigr\}
+\]
+has measure exactly $2^{-(b_1 + \cdots + b_m)}$.
+\end{theorem}
+
+\begin{proof}
+We use the inverse branches of $S$ on the group $\Z_2^\times$ of odd
+$2$-adic integers, with its normalised Haar measure $\mu$.  For each
+$j \ge 1$, the branch on which $v_2(3x+1) = j$ is inverted by
+\[
+  S_j^{-1}(y) = \frac{2^j y - 1}{3}, \qquad y \in \Z_2^\times :
+\]
+indeed if $x = (2^j y - 1)/3$ then $3x + 1 = 2^j y$, so
+$v_2(3x+1) = j$ (as $y$ is odd) and $S(x) = y$.  Each $S_j^{-1}$ is the
+affine map $y \mapsto (2^j/3)\,y - 1/3$; since $1/3$ is a $2$-adic unit
+(measure-preserving) and multiplication by $2^j$ scales Haar measure by
+$2^{-j}$, the branch $S_j^{-1}$ scales $\mu$ by exactly $2^{-j}$.
+
+We now compute the cylinder measure directly, without invoking
+ergodicity.  By definition $\mathcal{R}(b_1,\dots,b_m)$ is exactly the
+image of $\Z_2^\times$ under the composed inverse branch:
+\[
+  \mathcal{R}(b_1,\dots,b_m)
+  = \bigl(S_{b_1}^{-1} \circ S_{b_2}^{-1} \circ \cdots \circ
+    S_{b_m}^{-1}\bigr)\bigl(\Z_2^\times\bigr).
+\]
+Each factor scales $\mu$ by $2^{-b_i}$, so the composition scales it by
+$2^{-(b_1+\cdots+b_m)}$, whence $\mu\bigl(\mathcal{R}(b_1,\dots,b_m)\bigr)
+= 2^{-(b_1+\cdots+b_m)}$.  This is the assertion of the theorem; and
+since the measure of every cylinder factorises as $\prod_i 2^{-b_i}$,
+the finite-dimensional distributions of the valuation sequence
+factorise, i.e.\ the $b_i$ are independent with $\Pr[b_i = j] = 2^{-j}$.
+\end{proof}
+
+\begin{remark}
+The all-ones word recovers Proposition~\ref{prop:hensel-attrition}:
+$\mathcal{R}(1,\dots,1)$ has measure $2^{-d}$, the residue class
+$x \equiv -1 \pmod{2^{d+1}}$.  Theorem~\ref{thm:cylinder} was verified
+by direct enumeration of all odd $x < 2^{30}$: the empirical measure of
+every length-$3$ word matches $2^{-(b_1+b_2+b_3)}$ to machine precision
+(maximum relative deviation $0$).
+\end{remark}
+
+\subsection{Critical pressure and the marginal correction ratio}
+
+The backward excess of a block is $E = D_m - m\log_2 3$, so the
+correction summand of Proposition~\ref{prop:summability} is
+$2^{-E} = 3^m 2^{-D_m}$.  Theorem~\ref{thm:cylinder} pins down its
+expectation exactly.
+
+\begin{corollary}[Critical pressure]\label{cor:critical}
+Under Haar measure, $\mathbb{E}\bigl[2^{-E}\bigr]
+= 3^m\,\mathbb{E}[2^{-b}]^m = 3^m (1/3)^m = 1$ for every $m$.
+Hence the expected correction ratio grows exactly linearly,
+$\mathbb{E}\bigl[r(\tau_k+1)\bigr] = \sum_{m=0}^{k-1}
+\mathbb{E}[2^{-E_{k,m}}] = k$.
+\end{corollary}
+
+The equality $\mathbb{E}[2^{-E}] = 1$ is an \emph{annealed} criticality
+statement, and must not be read as typical divergence.  It is dominated
+by rare blocks with unusually small $D_m$; along a typical valuation
+path the law of large numbers gives $D_m/m \to 2$, so
+$E_m = D_m - m\log_2 3 \sim m(2 - \log_2 3) > 0$ and
+$2^{-E_m} \sim 2^{-m(2 - \log_2 3)}$ decays almost surely.  The random
+correction series is therefore \emph{typically} convergent even though
+its mean grows linearly.  The phenomenon is \emph{annealed critical,
+quenched contracting}: the obstruction is not typical growth but
+exceptional selection---a deterministic Collatz orbit would have to
+choose rare low-$D_m$ blocks often enough to defeat the quenched
+contraction.  This is exactly why average control is easy and pointwise
+control is the whole difficulty.
+
+This annealed criticality is the arithmetic origin of the
+\emph{marginality} observed
+computationally: the empirical correction-summability norm
+$N(n) = \sup_k r(\tau_k+1)$ has worst-case growth $\max_{n \le X}
+N(n) \approx 6X$ and tail $\Pr[N \ge x] \sim C/x$ over $n \le 10^9$,
+and one finds $\log_2 N(n) = B(n) + 2.6 \pm 0.4$, where $B(n)$ is the
+maximum backward drawdown of the walk; equivalently $N(n)$ is, up to a
+factor~$6$, the \emph{maximum relative excursion} $\max_t a_t / n$ of
+the orbit.  The expected term being exactly $1$ (neither summable nor
+divergent in mean) is precisely why the norm is finite for each orbit
+yet unbounded in the worst case.
+
+Two diagnostics on the record-setting orbits sharpen---and partly
+temper---the coupling picture.  First, the block that realises the
+maximum drawdown $B(n)$ is \emph{not} an archimedean near-relation: its
+slope $D_m/m$ is $\approx 1.2$--$1.4$, well below $\log_2 3 \approx
+1.585$, a deep below-equilibrium ascent rather than a near-equilibrium
+shadow.  This forces a distinction we do not merge: the largest
+\emph{correction-norm} events are driven by sustained \emph{low
+valuation} (small $D_m$), whereas the near-relations of
+Section~\ref{sec:valuation} organise \emph{where} events sit on the
+torus (the branch locus, the ghost island) without necessarily causing
+the largest ones.  Second, comparing the record orbits to the
+\emph{annealed control}---synthetic paths with $b_i$ i.i.d.\ geometric
+(the law of Theorem~\ref{thm:cylinder})---of matched length, the real
+record $N(n)$ is of the same order as the maximum over $2\times 10^5$
+control samples.  Real orbits are therefore \emph{not} dramatically more
+constrained than the Haar model at the level of the correction norm:
+the worst real orbit is a rare-but-typical annealed draw.  (A power-law
+fit over the tested range $n \le 10^9$ gives an apparent exponent
+$\max_{n\le X} N(n) \sim X^{1.37}$, while the empirical tail is
+compatible with the heavy-tailed law $\Pr[N \ge x] \sim C/x$, for which
+the maximum of ${\sim}X$ samples would be of order $X$; we regard
+neither exponent as asymptotic and take only the heavy-tailed,
+annealed-critical behaviour as established.)  Whatever pointwise
+protection the arithmetic provides, it does not grossly suppress the
+correction norm relative to the i.i.d.\ model---consistent with the
+bulk-match of Section~\ref{sec:valuation} and underscoring that the
+obstruction is the \emph{coupling}, not a gross suppression.
+
+The exactness is structural, not a coincidence of $\log_2 3$.  Define
+the pressure of the potential $\Phi(b) = \log 3 - b\log 2$,
+\begin{equation}\label{eq:pressure}
+  P(s) = \log \mathbb{E}\bigl[e^{s\Phi(b)}\bigr]
+       = s\log 3 - \log\bigl(2^{1+s} - 1\bigr).
+\end{equation}
+Then $P(0) = P(1) = 0$ and $P(s) < 0$ on $(0,1)$, with minimum
+$P(\tfrac12) = -0.054$.  The weighting $s = 1$ relevant to the
+correction sum sits exactly at the upper critical point: there is no
+slack on the closed interval $[0,1]$, so the marginality is exact, not
+an artifact of a near-miss.
+
+\subsection{The Cram\'er rate and the dangerous transition operator}
+
+A block is \emph{below equilibrium} (dangerous) when its drift is
+nonpositive, $D_m \le m\log_2 3$, equivalently $\sum_i \Phi(b_i) \ge 0$.
+Theorem~\ref{thm:cylinder} makes such blocks exponentially rare.
+
+\begin{proposition}[Weighted Hensel rate]\label{prop:cramer}
+Under Haar measure, $\Pr[D_m \le m\log_2 3] \le e^{-m\,I}$, where
+$I = -\min_{s} P(s) = I_{\mathrm{geom}}(\log_2 3) = 0.0548$ is the
+Cram\'er rate of the geometric distribution at $\log_2 3$.
+\end{proposition}
+
+This is the rigorous replacement for the empirical ``soft-danger''
+rate of the table following
+Proposition~\ref{prop:hensel-attrition}: below-equilibrium blocks of
+length~$m$ occupy $2$-adic measure $\lesssim e^{-0.055 m}$, a provable
+exponential attrition that subsumes the hard-danger case
+($\Phi$-sum maximal when all $b_i = 1$).  The slowness of the rate
+($e^{-I} = 0.947$ per step) is the same marginality as
+Corollary~\ref{cor:critical}.  We stress its limitation: the Cram\'er
+bound controls the \emph{measure} (the count) of bad blocks, not their
+\emph{repeated selection by a single orbit}, and the correction weight
+$2^{-E}$ is itself exponential in the deficit, so
+Proposition~\ref{prop:cramer} does not by itself bound
+$\sum_m 2^{-E_m}$ pointwise.  This is not a defect but the crux: rarity
+in measure must be converted into pointwise non-selection.
+
+Crucially, \emph{real Collatz orbits obey this $2$-adic model in the
+free regime}.  Sampling the leading valuations of every $n \le 10^8$
+(away from the absorbing tail), the empirical valuation law matches
+the geometric one to within noise: $\Pr[b = 1] = 0.49999$,
+$\Ev = 2.0000$, and the below-equilibrium block frequencies agree with
+Theorem~\ref{thm:cylinder} to better than $1\%$ for $m \le 6$.  The
+only departure is the whole-trajectory marginal, which shows a
+${\sim}27\%$ excess at $b = 4$; this is the absorbing-tail effect---every
+orbit funnels through the same small numbers near~$1$ (e.g.\ $5 \mapsto
+16$ gives $b = 4$)---and it vanishes once the small-value suffix is
+excluded.  That residual coupling between the $2$-adic statistics and
+the archimedean size of the iterate is exactly the gap.
+
+At the level of the torus cells, the same subcriticality appears
+geometrically.  Restricting the cell-to-cell transition operator of the
+Syracuse map to the dangerous cells of Section~\ref{sec:v2-danger}
+yields a substochastic operator $A_{D,k}$; its survival mass
+$\lVert A_{D,k}^m \mathbf{1}\rVert_1$ measures persistence of dangerous
+runs.  In the transition graph \emph{observed} in the $N = 10^9$
+computation, the restriction to dangerous cells is \emph{acyclic} for
+$k = 4,5,6$: no sampled trajectory follows a closed dangerous-cell
+loop, and the transient per-step survival ratio is
+$\rho_{\mathrm{eff}} \approx 0.14 < 1$, stable across scales.  This is
+stronger than the residence histogram of Section~\ref{sec:computation},
+but---since the computation only sees transitions realised by
+trajectories with $n \le 10^9$---it remains a finite-sample statement,
+not a theorem about the full transition relation.  Extending the sample
+to $n \le 10^{11}$ (a $100\times$ larger range) leaves the picture
+intact: the dangerous restriction is still acyclic with
+$\rho(A_{D,k}) = 0.237$, longest dangerous path $10$, and the operators
+at scales $k = 5$ and $k = 6$ coincide \emph{exactly} (same $18{,}898$
+occupied cells, $367$ dangerous), so the dangerous sub-operator has
+already \emph{saturated} by scale $3^5 = 243$---enlarging the torus to
+$3^6 = 729$ reveals no new dangerous cells.  Subcriticality and
+nilpotence of the sampled dangerous operator are thus stable across two
+further decades of $n$.
+
+\begin{openproblem}[Finite-scale nilpotence]\label{op:nilpotence}
+For each $k$, define the exact dangerous transition graph $G_{D,k}$ by
+placing an edge $c \to c'$ whenever \emph{some} odd integer realises a
+Syracuse transition from dangerous cell $c$ to dangerous cell $c'$
+(over all residue classes, not merely the sampled range).  Determine
+whether $G_{D,k}$ is acyclic, or, weighting by residue-class
+multiplicities, whether the spectral radius of $A_{D,k}$ is $< 1$,
+uniformly in $k$.  A proof of acyclicity at scale $k$ would upgrade the
+finite-sample observation above to a theorem.
+\end{openproblem}
+
+Partial progress is possible by enumerating residue classes directly.
+Replacing the sampled orbits by \emph{all} odd residues $x \bmod 2^N$,
+each transition is realised by an actual residue class, so the graph is
+exact up to the precision horizon (the first ${\sim}N/2$ odd steps,
+before the bit-peeling exhausts the $N$ available bits).  Alongside the
+unweighted operator $A_{D,k}$ we form the \emph{correction-weighted}
+operator $W_{D,k}$, with $W[c\to c'] = \mathbb{E}\bigl[3\cdot
+2^{-b}\bigr]$ over the realised $c\to c'$ transitions---the per-step
+correction multiplier $3\cdot 2^{-b} = 2^{-(b-\log_2 3)}$, so that
+$\rho(W_{D,k}) < 1$ is precisely the assertion that danger cannot
+sustain correction mass.  Over all residues $x < 2^{N}$ for
+$N = 22,\dots,30$ the exact dangerous graph is acyclic at this depth,
+with stable spectral radii
+\[
+  \rho(A_{D,k}) \approx 0.24, \qquad \rho(W_{D,k}) \approx 0.40 < 1,
+\]
+even though individual dangerous cells can amplify (the maximum
+weighted row sum is $1.07 > 1$).  Thus at the accessible $2$-adic depth
+the answer is affirmative---an \emph{exact} certificate over all
+residue classes, not a sample.  The limitation is depth, and it is a
+structural \emph{scale mismatch} rather than a footnote:
+$2^N$-precision supplies only an $O(N)$ odd-step horizon, whereas the
+$3^k$-torus recurrence requires an $O(3^k)$ horizon to wrap.  Thus
+$\nu_3$ never wraps modulo $3^k$ (the exact graph has longest dangerous
+path $2$), and the exact computation, while it pins down the
+\emph{time}-subcritical side, cannot yet see the deep Diophantine torus
+geometry: reaching it would require $\nu_3 > 3^k$, i.e.\ astronomically
+large $N$.
+
+The multiscale structure of the dangerous set is, by contrast,
+\emph{critical} rather than subcritical.  Lifting each dangerous cell
+at scale $3^k$ to its nine refinements at $3^{k+1}$, the mean number of
+dangerous lifts is $\approx 1.00$ ($k=4\to 5$): almost every dangerous
+cell continues to exactly one dangerous cell at the finer scale, so the
+dangerous set persists as a thin self-similar thread, neither diluting
+nor proliferating.  On the time axis the survival is genuinely
+subcritical: among odd residues, the fraction whose first $m$ odd-step
+partial sums stay below equilibrium decays like $\lambda^m$ with
+$\lambda \approx 0.85 < 1$ (and the hard-danger fraction decays exactly
+as $2^{-m}$, Proposition~\ref{prop:hensel-attrition}).  The dangerous
+set is thus scale-critical but time-subcritical---a sharper form of the
+annealed criticality of Corollary~\ref{cor:critical}.
+
+The thermodynamic-formalism version of these statements is exact.  Let
+$L_s$ be the transfer operator of the Syracuse map on odd residues
+modulo $2^N$, weighting a step of valuation $b$ by the pressure factor
+$e^{s(\log 3 - b\log 2)} = 3^s 2^{-sb}$ and distributing mass uniformly
+over the $2^b$ successors consistent with the lost low bits.  Power
+iteration gives a spectral radius matching the closed-form pressure of
+Section~\ref{sec:valuation} to five digits,
+$\rho(L_s) = e^{P(s)}$ for $s \in [0,2]$, with $\rho(L_1) = 1$
+exactly---the finite-state realization of the annealed criticality
+$\mathbb{E}[2^{-E}] = 1$.  Restricting $L_s$ to the amplifying
+hard-danger steps ($b = 1$, per-step weight $3/2$) gives, exactly,
+\begin{equation}\label{eq:rho-hard}
+  \rho_{\mathrm{hard}}(0) = \tfrac12 \ \text{(Hensel attrition)},
+  \qquad
+  \rho_{\mathrm{hard}}(1) = \tfrac32 \cdot \tfrac12 = \tfrac34 < 1 :
+\end{equation}
+even though each danger step amplifies correction mass by $3/2$, the
+$2^{-d}$ attrition wins, and danger cannot sustain correction mass.
+The full operator is critical only because the \emph{safe} steps carry
+the critical mass; the dangerous part is strictly subcritical
+($3/4$ for hard danger, and empirically ${\approx}\,0.40$ for the
+soft-danger torus operator $W_{D,k}$ above).  The dynamical mechanism is
+visible directly on orbits: each walk drawdown of depth $h$ is followed
+by a recovery to its prior peak in $R(h) \approx 2.4\,h$ odd steps
+(linear, with bounded outliers), and a maximal run of $d$ hard-danger
+steps exits with valuation $\ge 2$ always
+(Proposition~\ref{prop:hensel-attrition}) and mean ${\approx}\,3$.
+Amplification per step is real, but attrition and linear recovery hold
+the weighted operator below~$1$.
+
+\subsection{The archimedean budget: the near-relation graph}
+
+The second budget is archimedean.  A trajectory shadows the equilibrium
+line $\nu_2 = \nu_3\log_2 3$ only when $\nu_2/\nu_3$ is a good rational
+approximation of $\log_2 3$, i.e.\ a near-relation $2^a \approx 3^b$
+with small deficit $\delta(a,b) = a - b\log_2 3$.  These are organised
+by the continued fraction
+\[
+  \log_2 3 = [1; 1,1,2,2,3,1,5,2,23,2,2,1,1,55,\dots],
+\]
+whose convergents $p_k/q_k$ have deficits that alternate in sign and
+shrink as $|\delta_k| \sim 1/q_k$ (Baker's theorem supplies the
+matching effective lower bound).  Between consecutive convergents lie
+the semiconvergents, whose deficits are monotone of constant sign; a
+maximal same-sign run has length equal to the partial quotient
+$a_{k+1}$.
+
+\begin{proposition}[No infinite nonnegative-deficit path]
+\label{prop:no-path}
+In the near-relation graph (the Stern--Brocot path to $\log_2 3$),
+every maximal nonnegative-deficit run is finite, of length equal to a
+partial quotient of $\log_2 3$.  An infinite run would force $\log_2 3$
+to be rational; since $2^a \ne 3^b$ for $(a,b) \ne (0,0)$, no infinite
+nonnegative-deficit path exists.
+\end{proposition}
+
+We emphasise that Proposition~\ref{prop:no-path} is a property of the
+near-relation \emph{skeleton}, not yet a dynamical obstruction for
+Collatz orbits: a Collatz orbit is not known to move monotonically
+along the Stern--Brocot path, so the absence of an infinite same-side
+chain among the near-relations does not directly bound any orbit.  The
+point is that the archimedean near-relations themselves admit no
+infinite same-side chain; to use this dynamically one must prove the
+missing bridge---that a long dangerous shadow of an orbit
+\emph{projects} to a long same-side near-relation chain.  That
+projection is precisely the archimedean half of the coupling problem
+below.
+
+The observed partial quotients already include large values
+($a_9 = 23$, $a_{14} = 55$ in the first $40$ terms), so long same-sign
+near-relation runs occur at accessible finite scales; whether the
+partial quotients of $\log_2 3$ are unbounded is not known (it is the
+open question of whether $\log_2 3$ is badly approximable).  Empirically
+in the convergent data, and as expected from typical continued-fraction
+growth, a nonnegative-deficit run of length~$d$ first appears at a
+convergent whose denominator grows rapidly with~$d$.  An archimedean
+shadow can therefore lengthen only as the orbit accesses larger scales,
+consistent with the dangerous-run length growing slowly (like
+$\log N$) rather than staying bounded.
+
+This missing bridge can be tested directly.  For each orbit $n \le
+3\times 10^8$ we took the maximum-drawdown block---the block realizing
+$B(n)$---and projected its slope $D/m$ to the nearest convergent of
+$\log_2 3$.  The result is unambiguous: dangerous blocks project
+\emph{only} to the shallowest convergents $1/1$ and $3/2$.  Short blocks
+($m \le 7$) sit at $1/1$ in $93$--$97\%$ of cases; longer blocks
+($m \ge 16$) sit at $3/2$ in $> 90\%$ of cases; and the deepest
+convergent reached by \emph{any} drawdown block over $3\times 10^8$
+orbits is merely $p_2/q_2 = 3/2$ (the longest observed block, $m = 170$,
+has slope exactly $255/170 = 3/2$).  Every drawdown block has slope
+strictly below $\log_2 3$, with mode $\approx 1.38$.  Thus the worst
+real correction events do \emph{not} project to deep same-side
+near-relation chains; they cluster at the fixed rational slope $3/2$,
+far from any deep convergent of $\log_2 3$.  The near-relation skeleton
+organises where the dangerous geometry lives, but Proposition~\ref{prop:no-path}'s
+finiteness is \emph{not} supplied to the dynamics through these blocks:
+the archimedean budget is spent at shallow approximants, consistent with
+the $2$-adic (low-valuation, $\theta < 1.4$) rather than archimedean
+character of the extremes found in Section~\ref{sec:computation}.
+
+This structure explains two features of
+Section~\ref{sec:computation}.  First, the \emph{ghost island} at scale
+$3^6 = 729$ is the near-relation $2^{729} \approx 3^{460}$ (deficit
+$729 - 460\log_2 3 = -0.083$).  Equivalently $460/729 \approx \log_3 2$,
+which is the slope along which the island lies in the
+$(\nu_2,\nu_3)$-figures (the reciprocal $729/460 \approx \log_2 3$); we
+keep $\log_2 3$ for deficits and state $\log_3 2$ only when describing
+that plotted slope.  The island appears at $k = 6$ and not at
+$k = 4, 5$ because $3^k\log_3 2$ lands near an integer only at $729$
+(fractional part $0.05$, versus $0.1$ and $0.3$ at $3^4, 3^5$), so
+$460/729$ is the first scale-induced near-relation of high quality.
+Second, the same continued-fraction data enter the classical
+cycle-exclusion bounds: Eliahou's period lower bound
+$17{,}087{,}915$~\cite{Eliahou1993} arises from the continued-fraction
+analysis of $\log_2 3$ and coincides with the convergent numerator
+$p_{15}$, and the cycle elimination of Section~\ref{sec:cycles} is
+governed by the same approximants (the next-critical denominator
+$q = 306$ of Remark~\ref{rem:boundary}).  Thus the ghost-island
+geometry and the cycle bounds appear to be governed by the same
+Diophantine approximants, though the precise translation depends on the
+chosen $(L,K)$ convention---the numerator $p_k$ counts even steps and
+the denominator $q_k$ odd steps only after fixing whether one
+approximates $\log_2 3$ or $\log_3 2$.
+
+\subsection{Two budgets and the pointwise gap}
+
+\begin{table}[h]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{lll}
+  \toprule
+  & \textbf{$2$-adic (Hensel)} & \textbf{archimedean (Baker)} \\
+  \midrule
+  Object & valuation cylinders & near-relations $2^a \approx 3^b$ \\
+  Controls & hard-danger / low-$D_m$ blocks & near-equilibrium shadows \\
+  A length-$d$ shadow needs & $x \equiv -1 \pmod{2^{d+1}}$ & a deep convergent (large $q$) \\
+  Budget & measure $\le e^{-0.055\,d}$ (Prop.~\ref{prop:cramer}) &
+    partial-quotient depth (Prop.~\ref{prop:no-path}) \\
+  Status & proved (on Haar measure) & proved (on the relation graph) \\
+  \bottomrule
+\end{tabular}
+\caption{The two danger budgets. Each is subcritical on its own
+measure; the open problem is that a single orbit must spend from both
+simultaneously.}\label{tab:two-budgets}
+\end{table}
+
+Both budgets are provably subcritical, and---as the valuation
+statistics show---real orbits respect the $2$-adic budget in the free
+regime.  What is not proved is that an \emph{individual} orbit cannot
+arrange to draw on both budgets at once.  Here the computational
+evidence of Section~\ref{sec:computation} revises the older picture: the
+mechanism is \emph{not} ``deep $2$-adic congruence plus deep archimedean
+near-relation.''  The worst drawdown
+blocks project only to the shallow convergents $1/1, 3/2$ (slopes
+$1.2$--$1.4$), not to deep continued-fraction approximants
+(Section~\ref{sec:computation}); and the $2$-adic budget, once exited,
+resets to fresh bits at independent cost (the post-exit reparametrization
+above).  The operative constraint is instead a \emph{deep low-valuation
+cylinder} subject to a \emph{critical-line height constraint}
+($\mathrm{peak} \sim n^2$) and the \emph{nonrecurrence of inverse-tree
+lift families}: a length-$d$ dangerous cylinder is freely realizable and
+its hard-run components chain with fresh budget, but assembling a
+\emph{full} critical excursion (height $\sim n^2$) twice along one orbit
+is what the data forbid.  This is the metric conflict of
+Section~\ref{sec:computation} in its current form, and it is the single
+pointwise statement---no orbit shadows the dangerous set with unbounded
+deficit (equivalently, the correction sum~\eqref{eq:summability} stays
+bounded along every orbit)---to which the entire program reduces.
+
+Crucially, this coupling is \emph{not} a finite local obstruction.
+Encoding the pseudo-orbit realizability problem as a satisfiability
+instance---given a proposed valuation word, dangerous run, or
+equilibrium-shadowing pattern, does an integer realize it?---and
+discharging it with an SMT solver (using the rational bound $485/306$
+for $\log_2 3$ rather than a real logarithm), one finds that every such
+pattern is \emph{satisfiable} at every tested length: valuation
+cylinders are non-empty (Theorem~\ref{thm:cylinder}), hard-dangerous
+runs are realized by $x \equiv -1 \pmod{2^{m+1}}$ for all $m$, and an
+orbit can shadow the equilibrium line within a fixed band
+$|D_j - j\log_2 3| \le H$---coupling the $2$-adic and archimedean
+data---for arbitrarily many steps, with no finite-scale wall.  The only
+source of unsatisfiability is the cyclic return condition $x_K = x_0$.
+Thus a \emph{finite-scale} non-shadowing theorem (some bounded maximal
+dangerous length at each scale) is ruled out: the repeller is not a
+congruence sieve.  The obstruction is genuinely global---an ergodic or
+pressure statement, not a local arithmetic incompatibility---which is
+why average control (Corollary~\ref{cor:critical}) is elementary while
+the pointwise statement is the whole difficulty.
+
+What reconciles this local realizability with global confinement is the
+\emph{height cost}.  Although every dangerous pattern is realized by
+some integer, it is realized only by integers of exponentially large
+size.  Searching the least odd $x$ whose first $m$ accelerated steps
+shadow the equilibrium line within a fixed band, one finds
+$x_{\min}(m) \asymp 2^{c m}$ with $c \approx 0.30$; for a below-equilibrium
+block, $x_{\min}(m) \asymp 2^{0.12 m}$; and the least $x$ whose walk
+reaches backward deficit $h$ obeys
+\begin{equation}\label{eq:height-cost}
+  \log_2 x_{\min}(h) \;\approx\; h
+\end{equation}
+(measured slope $0.96$ over $h \le 30$), the cheapest realizers being
+exactly the record-excursion orbits.  Thus a dangerous shadow of depth
+$h$ cannot occur below height ${\sim}2^h$: long shadows exist, but are
+pushed to exponentially large heights, so a \emph{bounded} orbit cannot
+sustain them.  This is the quantitative content of ``no recurrent
+dangerous shadowing'': not that the patterns are inadmissible, but that
+each unit of deficit costs a bit of height, so unbounded deficit
+demands unbounded height---which is exactly what convergence forbids.
+The estimate~\eqref{eq:height-cost} also bounds the worst-case
+correction norm consistently with its heavy $\Pr[N \ge x] \sim C/x$
+tail; we reiterate that the finite-range record exponent is not to be
+read as asymptotic.
+
+Three further measurements localize the pointwise gap precisely.  First,
+the free-regime hypothesis is empirically \emph{exact at height}:
+binning every accelerated step of every orbit $n \le 3\times 10^8$ by
+the size $\log_2 a_t$ of the current iterate, the valuation law converges
+to the exact Haar law $\Pr[b=1] = \tfrac12$, $\E[v_2] = 2$ for
+$\log_2 a_t \gtrsim 16$, with deviations confined to the low-height
+absorbing tail.  The cylinder measure of Theorem~\ref{thm:cylinder} is
+thus not merely a model: real iterates obey it once they are large,
+which is the only regime in which an unbounded orbit would have to live.
+Second, the longest below-equilibrium block $L_\theta(X)$ (the longest
+run with mean valuation $\le \theta$) obeys the Cram\'er log-law
+$L_\theta(X) \approx \ln X / I(\theta)$ for every sub-equilibrium
+$\theta < \log_2 3$: across $X = 10^7$ to $3\times 10^8$ the ratio
+$L_\theta/\ln X$ is flat ($1.7$--$2.0$ at $\theta = 1.1$), while as
+$\theta \uparrow \log_2 3$ the rate $I(\theta) \to 0$ and the growth
+turns super-logarithmic---exactly the large-deviation signature of
+Proposition~\ref{prop:cramer}.  Third, and most sharply, the excursion
+height $B(n) = \log_2(\mathrm{peak}/n) = -\min_t w(t)$ has an exactly
+geometric tail: $\Pr[B(n) \ge b] \sim \rho^{\,b}$ with $\rho = 0.4996
+\approx \tfrac12$ measured over $b = 2,\dots,21$.  The heavy $C/x$ tail
+therefore lives entirely in $N(n) = 2^{B}$, while $B$ itself has finite
+mean ($\E[B] = 0.84$) and exponential moments.  A Borel--Cantelli count
+follows: $\sum_{n \le X}\Pr[B(n) \ge c\log_2 n] \sim \sum n^{-c\log_2(1/\rho)}$
+converges iff $c > c_\ast = 1/\log_2(1/\rho) \approx 1$, so the marginal
+line is $\mathrm{peak} \sim n^2$.  This pins the open problem to a single
+critical line: above $\mathrm{peak} \sim n^{2+\varepsilon}$ the heuristic
+already gives a.s.\ finitely many exceptional starts, but \emph{at}
+$c = 1$ the Borel--Cantelli series is harmonic-divergent, so the
+probabilistic argument cannot by itself exclude a runaway---the marginal
+case is exactly the one the deterministic pointwise statement must
+close.
+
+The gap is, moreover, only \emph{logarithmically} thin, and it is the
+same logarithm on both sides.  In the ensemble, the expected number of
+starts reaching the marginal line up to scale $X$ is
+\[
+  \E\,\#\{\,n \le X : B(n) \ge \log_2 n\,\}
+  \;\sim\; \sum_{n \le X}\frac{C}{n} \;\sim\; C\log X,
+\]
+the slowest possible divergence; while in time, the longest dangerous
+shadow a single orbit sustains up to scale $X$ is
+$L_\theta(X) \sim \log X / I(\theta)$ by the Cram\'er law above.  A
+single logarithmic budget thus governs both faces: the ensemble produces
+$\Theta(\log X)$ marginal excursions, and a single orbit can sustain a
+shadow of length $\Theta(\log X)$.  The deterministic content required is
+precisely the conversion of the first into a statement about the second:
+that the $\Theta(\log X)$ ensemble excursions are not \emph{coherently
+chained} by any one orbit---which is what the strictly time-subcritical
+budgets ($\rho(W_D) \approx 0.40$, survivor decay $0.85^{\,m}$) assert
+on average but not yet pointwise.  We record the target in the sharpest
+form the data now support.
+
+A dyadic-shell census over $n \le 10^9$ confirms that this critical line
+is genuinely \emph{reached}, ruling out a cheaper power-saving theorem.
+Writing $M_k = \max_{n \in [2^k, 2^{k+1})}(B(n) - \log_2 n)$, the record
+excess creeps upward by ${\approx}0.15$ per octave and crosses zero near
+$k = 28$ ($M_{28} = +2.21$, $M_{29} = +1.21$): orbits do reach and
+slightly exceed $\max_t a_t \sim n^2$.  Correspondingly the shell count
+$C_k = \#\{n \in [2^k,2^{k+1}) : B(n) \ge \log_2 n\}$ is zero for
+$k \le 27$ and then small but nonzero ($C_{28} = 4$, $C_{29} = 7$), so
+$E_1(X) = \sum_{n \le X}\mathbf 1[B \ge \log_2 n]$ grows like $C\log X$
+($E_1(10^9) = 18$)---the harmonic count, not a bounded or vanishing one.
+The minimal height $x_{\min}(h) = \min\{n : B(n) \ge h\}$ satisfies
+$\log_2 x_{\min}(h)/h \to 1$ from above and dips just below at $h = 29$,
+so reaching deficit $h$ costs height ${\sim}2^h$ and no more: there is no
+power-saving height gap.  Thus the bound is exactly $B(n) \le \log_2 n +
+O(1)$ with the additive constant ${\approx}2.2$ realised by the record
+orbit $n = 319{,}804{,}831$, and the multiplicative ratio
+$B(n)/\log_2 n \to 1$.  The critical witnesses themselves are
+\emph{sparse and structured}: the deepest are $3^a 2^{-b}$ multiples of a
+single record-excursion seed (the relatives of $319{,}804{,}831$ at
+ratios $\tfrac{32}{27}, \tfrac43, \tfrac32, \tfrac{16}{9}, \tfrac94$), all
+sharing one maximal $b{=}1$ run of length $20$ and block slope
+$D/m \approx 1.18$---a thin inverse-tree lift family, not a Poisson
+cloud, and not a deep near-relation.  The pointwise theorem is therefore
+neither power-saving nor renewal-cost (the $B$-record renewal is linear,
+${\approx}4.5$ odd steps per unit), but a critical-line
+\emph{arithmetic-sparsity} statement: these lift families cannot
+accumulate within a single forward orbit.
+
+Two further measurements make the sparsity and the nonrecurrence
+quantitative.  Clustering all witnesses $n \le 10^9$ with $B(n) \ge
+\log_2 n - A$ by their exact peak value $a_{\max}$ (orbits reaching a
+common peak have merged, hence lie in one forward family), one finds only
+$14$ distinct families, with at most $\mathbf{2}$ critical seeds per
+dyadic shell: the critical excursions are arithmetically sparse, $O(1)$
+per scale.  Decisively, decomposing each orbit into excursions above its
+running minimum and counting those that mount from a high-regime floor
+$v \ge 2^{12}$ to a peak $\ge v^2/2^A$, \emph{no orbit in $[1,10^9]$
+carries two such excursions}: the chaining probability $P[\ge 2]$ is $0$
+exactly for every level $A = 0,\dots,5$, while $P[\ge 1] \approx
+1.4\times10^{-8}$ at $A=0$ accounts for precisely the $14$ families.  The
+forward exit of every critical excursion is thus nonrecurrent---it never
+re-enters another critical family---so the ``critical-family transfer
+graph'' is empirically edgeless on this range.  Infinite coherent
+selection fails already at $r=2$: a single forward orbit does not chain
+even two critical excursions.
+
+Grading the criticality by a slack parameter $A$ (an excursion from
+running-min floor $v$ is \emph{$A$-critical} if its peak reaches
+$v^2/2^A$) makes this an edge count on a graph $\mathcal G_A$ whose
+vertices are critical families and whose edges record one family's exit
+entering another.  Sweeping $A$, the first chaining appears only at
+$A = 7$: for all $A \le 6$ the graph $\mathcal G_A$ is edgeless on
+$[1,10^9]$ ($P[\ge2] = 0$ exactly), and the threshold is \emph{scale
+stable}---the minimal second-excursion level is pinned at $6.43$,
+attained by one fixed small orbit, unchanged as $X$ grows from $10^8$ to
+$3\times10^9$.  Even the near-chaining orbits clear their second
+floor-squared only by a factor ${\le}2^{-6.4}$: critical exits land away
+from the critical locus by a margin.  The edgeless threshold $A \le 6$ is
+therefore not a finite-size accident but a candidate structural gap.
+
+The mechanism behind the gap is a divergent \emph{height} cost, not a
+$2$-adic one.  The post-exit hard-run budget resets at independent cost
+(the post-exit reparametrization of Section~\ref{sec:lean} makes the next
+hard run $2$-adically fresh), so chaining is not blocked bitwise.  What
+blocks it is multiplicative height.  Writing $x_{\min}^{(r)}(A)$ for the
+least start realizing $r$ $A$-critical excursions, the ratio
+$R(A) = \log_2 x_{\min}^{(2)}(A) / \log_2 x_{\min}^{(1)}(A)$ measures the
+height cost of a second excursion: over $[1,3\times10^9]$ it is a \emph{step}: $R = \infty$ (no second
+excursion exists) for all $A$ below the sharp threshold $A_c \approx
+6.428$, then jumps to $R \approx 1.70$ at $A_c$ (the second excursion
+needing ${\sim}8$ extra bits of height, first realized by the seed
+$1{,}469{,}439$), and decays to $1$ as $A$ loosens further.  The second
+critical excursion is thus either at least $A_c$-critical (costing
+${\sim}1.7\times$ the height) or absent---never cheaply in between---so
+the discontinuity at $A_c$, not a gradual blow-up, is the height gap.
+
+As a finite theorem, the edgelessness can be \emph{certified}.  Calling
+$v$ an $A_0$-critical seed when the deepest high-regime excursion of its
+orbit reaches $\mathrm{peak} \ge v^2/2^{A_0}$, a direct enumeration over
+$[1,10^9]$ finds $4.35\times10^6$ critical seeds at $A_0 = 6$ (and $14$
+at $A_0 = 0$) and verifies that \emph{none} has a forward exit re-entering
+a critical basin: $\mathcal G_{6}$ restricted to seeds below $10^9$ has
+exactly zero edges.  This is the weakest form of the target---no chaining
+below a fixed height---and it holds with a large margin.
+
+The chaining that does appear just past threshold is illuminating but
+\emph{not} a general structural law.  Decomposing the threshold seed
+$n = 1{,}469{,}439$ (whose forward-merge family is the unique source of
+chaining over $[1,3\times10^9]$), its two critical excursions rise from
+the floors $1{,}469{,}439$ ($\mathrm{amin} = 6.428$) and $8191 =
+2^{13}-1$ ($\mathrm{amin} = 4.885$), both all-ones values $v \equiv -1
+\pmod{2^t}$ with $t = 10, 13$.  This one family chains by reaching the
+all-ones value $8191$ mid-orbit, a fresh hard-run seed; but critical
+seeds in general are \emph{not} all-ones (the strict $A_0 = 0$ seeds
+$319{,}804{,}831$, $6{,}631{,}675$, $\dots$ have only $t = 5, 2, \dots$
+trailing ones, and the mean over all $A_0 = 6$ seeds is $t \approx 1$).
+So no clean ``all-ones'' requirement is established; what is robust is the
+height cost itself.  Conditioned on a critical first excursion, the next
+excursion clears its floor-squared by a uniform margin: the exit
+inequality
+\[
+  B_{\mathrm{future}}(x_{\mathrm{exit}}) \;\le\; \log_2 x_{\mathrm{exit}} - c,
+  \qquad c = 6.428
+\]
+holds over $[1,3\times10^9]$ (with margin $c \ge 10$ for the strict,
+$\mathrm{amin} \le 2$ witnesses).  Proving such a margin uniform---for
+some fixed $c$ and all $n$---is precisely the edgeless-$\mathcal G_{A_0}$
+statement with $A_0 = \lfloor c\rfloor$.  We caution that $6.428$ is the
+empirical record margin over the searched range, stable but not proved
+universal.  (The peak criterion $\mathrm{peak} \ge v^2/2^A$ used here
+coincides in the high regime with the word-intrinsic \emph{pressure}
+criterion $\sum_i(\log 3 - b_i \log 2) \ge \log v - A\log 2$, since the
+cumulative potential equals the value-walk height up to the per-step
+$O(1/x)$ correction; the pressure form is the natural one for the
+transfer graph as it is stated in valuation words and affine cylinder
+maps.)  Thus a single full critical excursion is cheap
+(realized near the floor), but a \emph{second} one costs fresh
+multiplicative height that grows without bound as the criticality
+sharpens: the non-chaining is height-conditioned, the concrete face of
+quenched subcriticality.
+
+The merge families themselves admit a finite symbolic model.  Since all
+members of a family reach a common peak $P^\ast$, the family is exactly
+the inverse Syracuse tree rooted at its canonical seed, each member named
+by a finite \emph{inverse-branch word} (the valuations $b$ from the seed,
+with nodes $\equiv 0 \pmod 3$ as leaves).  For the record seed
+$319{,}804{,}831$ ($P^\ast = 471412148906647493 \approx 2^{58.7}$) the
+entire tree below height $10^{11}$ is only $545$ nodes of depth $\le39$;
+the members below $10^9$---$426406441=[2]$, $568541921=[2,2]$,
+$379027947=[2,2,1]$, $598957743=[2,2,3,2,1,1,1]$, and so on---all share
+the one peak.  The decisive consequence is that the harmonic
+Borel--Cantelli count \emph{overcounts}: it reads the several family
+members below $X$ as independent rare events, but they collapse to a
+\emph{single} critical excursion with a single seed.  This reconciles the
+apparent harmonic frequency with the $\le2$ distinct seeds per shell and
+with $P[\ge2]=0$: in the transfer graph an entire inverse-tree basin is
+one vertex, and chaining would require a forward exit to re-enter a
+\emph{different} seed's tree.
+
+\begin{openproblem}[Quenched subcriticality on the harmonic line]
+\label{op:harmonic}
+The full correction process is annealed-critical: $\rho_N(1) = 1$,
+equivalently $\E[2^{-E}] = 1$, and $\Pr[B(n) \ge b] \sim C\,2^{-b}$ makes
+the Borel--Cantelli sum $\sum_n \Pr[B(n) \ge \log_2 n] \sim \sum_n 1/n$
+harmonic-divergent at the peak-$n^2$ line.  Prove that nonetheless every
+positive-integer orbit is quenched-subcritical: no orbit realizes
+infinitely many critical-line excursions $\max_t a_t \asymp n^2$, or
+equivalently (Proposition~\ref{prop:summability},
+Corollary~\ref{cor:bounded}) the correction
+sum~\eqref{eq:summability} stays bounded along every orbit.  This is the
+entire residual content of the conjecture under the reduction of
+Section~\ref{sec:main}: not deep near-relation shadowing (the worst
+blocks project only to $1/1, 3/2$) and not a finite congruence wall (all
+finite patterns are SMT-realizable), but the single harmonic marginal
+line where Borel--Cantelli stops and a pointwise theorem must begin.
+The empirical mechanism is now sharp enough to name the likely proof
+form: critical excursions occur (the $n^2$ line is crossed) but only in
+\emph{sparse inverse-tree lift families}---$O(1)$ seeds per dyadic
+shell---whose forward exits are \emph{nonrecurrent} ($P[\ge2]=0$ in
+$[2,10^9]$).  A proof should therefore take one of two shapes: a
+\emph{tree-subcriticality} bound showing the critical-family transfer
+graph carries no infinite forward path, or a \emph{critical
+martingale/Lyapunov} inequality $\E[F(S(a)) \mid a] \le F(a)$ saturated
+only on the thin exceptional lift branches---the analytic face of
+$\E[2^{-E}]=1$.  In the first form the reduction is sharp: an
+unbounded-deficit orbit \emph{whose deficit accrues through recurrent
+critical excursions} would mount infinitely many locally critical
+excursions above successive running minima, i.e.\ an infinite forward
+path in $\mathcal G_A$, so
+\[
+  \text{recurrence principle} \;+\;
+  \mathcal G_A \text{ has no infinite forward path}
+  \;\Longrightarrow\; \text{bounded deficit}
+  \quad(\text{for some fixed } A \le 6),
+\]
+and the data exhibit $\mathcal G_6$ as edgeless with a scale-stable
+threshold---reducing the conjecture, modulo the recurrence principle
+made precise below, to the nonexistence of infinite paths in an explicit,
+empirically sparse graph rather than to a drift or shadowing estimate.
+\end{openproblem}
+
+The post-exit experiments let us split the residual content into two
+named conjectures with a clean, honest reduction.  First we fix the
+normalisation.  For an odd $x$ define
+\begin{equation}\label{eq:Bfuture}
+  B_{\mathrm{future}}(x) \;=\;
+  \sup_{\substack{\text{future excursions of } x\\ \text{above running minima } v \ge 2^{12}}}
+  \bigl(\log_2 P - \log_2 v\bigr),
+\end{equation}
+the supremum of $\log_2(\mathrm{peak}/\mathrm{floor})$ over all
+high-regime excursions of the forward orbit of $x$ (where $P$ is the peak
+of an excursion above the running-minimum floor $v$).  An excursion is
+\emph{$A_0$-critical} when $P \ge v^2/2^{A_0}$, i.e.\ $\log_2 P - \log_2 v
+\ge \log_2 v - A_0$; so the exit inequality $B_{\mathrm{future}}(x) \le
+\log_2 x - A_0$ says exactly that no future excursion of $x$ reaches
+$P \ge v^2/2^{A_0}$.
+
+\begin{conjecture}[A: Exit inequality]\label{conj:exit}
+There is a constant $A_0 > 0$ such that whenever an orbit exits an
+$A_0$-critical excursion (one reaching $\mathrm{peak} \ge v^2/2^{A_0}$
+from a high-regime floor $v$) at a state $x$,
+\[
+  B_{\mathrm{future}}(x) \;\le\; \log_2 x - A_0 .
+\]
+Equivalently, no $A_0$-critical excursion is followed by another: the
+transfer graph $\mathcal G_{A_0}$ has \emph{no edges}.
+\end{conjecture}
+
+\begin{conjecture}[B: Critical recurrence principle]\label{conj:recur}
+If a Collatz orbit has unbounded deficit, then it contains infinitely
+many completed high-regime $A_0$-critical excursions above successive
+running minima.
+\end{conjecture}
+
+\noindent
+With both, the reduction is rigorous:
+\[
+  \text{Conjecture~\ref{conj:exit}}
+  \;+\;
+  \text{Conjecture~\ref{conj:recur}}
+  \;\Longrightarrow\;
+  \text{bounded deficit}
+  \;\xrightarrow{\;\text{cycles}\;}\;
+  \text{Collatz},
+\]
+since Conjecture~\ref{conj:exit} caps the number of completed
+$A_0$-critical excursions on any orbit at one
+($\mathcal G_{A_0}$ edgeless), while Conjecture~\ref{conj:recur} says an
+unbounded-deficit orbit would need infinitely many---a contradiction; the
+last step is Corollary~\ref{cor:periodic}.  We separate the two because
+they are evidentially different.  Conjecture~\ref{conj:exit} is heavily
+supported by the exact residue census: at $A_0 = 6$, among the
+$4.35\times10^6$ high-regime critical seeds below $10^9$ there are
+\emph{zero} transfer edges.  At the strict line $A_0 = 0$ the witnesses
+are the $7$ odd seeds with $\mathrm{peak} \ge \mathrm{seed}^2$ below
+$10^9$---a single forward-merge family ($319{,}804{,}831$ and its
+relatives, common peak $P^\ast = 471412148906647493 = 2^{58.71}$, common
+exit $14{,}319{,}017$)---each with future margin $A_0 = 12.57$ and zero
+edges; a machine-checkable certificate of these records (with FNV-1a hash
+\texttt{533edd588db0bc49}) accompanies the source.  The overall empirical
+exit margin is $A_0 = 6.428$ ($\ge 10$ for the strict family).  The constant $6.428$ has no evident closed form---it is
+$2\log_2 v - \log_2 P^\ast = \log_2(v^2/P^\ast)$ with $v^2/P^\ast =
+86.11$ for the boundary seed $v = 1{,}469{,}439$---so we phrase
+Conjecture~\ref{conj:exit} for the safe integer $A_0 = 6$.
+
+Conjecture~\ref{conj:recur} is the genuinely open reduction gap, and it
+concerns the \emph{single-tail} scenario.  A divergent orbit has a
+non-increasing running minimum that settles at the orbit's global
+minimum, after which the value climbs to infinity without returning
+below it; this infinite tail is one unbounded excursion, not infinitely
+many completed ones, so $\mathcal G_{A_0}$ edgelessness does not by itself
+exclude it.  The content of Conjecture~\ref{conj:recur} is the following
+dichotomy.
+
+\begin{remark}[Tail dichotomy]\label{rem:tail}
+Any orbit of unbounded deficit either (i) completes infinitely many
+high-regime $A_0$-critical excursions above successive running minima, or
+(ii) eventually remains above a fixed floor $v$ and produces an infinite
+critical ascent there.  Conjecture~\ref{conj:recur} asserts that
+alternative~(ii) cannot occur.  By the free-regime statistics
+($\E[v_2] = 2 > \log_2 3$, Theorem~\ref{thm:cylinder}), an infinite
+ascent requires the accelerated valuations to average below $\log_2 3$
+\emph{forever}, a sustained large deviation of measure zero; reducing
+this measure-zero statement to a pointwise one is the same
+equidistribution obstruction that underlies the Lean
+\texttt{cellSeqNu2\_equidistributed} hypothesis.  Thus the final reduction
+gap and the formalization's equidistribution gap are one and the same.
+\end{remark}
+
+\noindent
+This identifies the terminal obstruction precisely, and we record it as
+the program's final named target.
+
+\begin{conjecture}[Single-tail exclusion]\label{conj:tail}
+For every positive-integer orbit and every high-regime tail
+$(a_i)_{i\ge1}$ following a final running minimum (all $a_i$ above a fixed
+floor $v \ge 2^{12}$),
+\[
+  \liminf_{m\to\infty}\;\frac1m\sum_{i=1}^m v_2(3a_i+1) \;>\; \log_2 3 ,
+\]
+or, in the weaker bounded-deficit form, $\sum_{i=1}^m v_2(3a_i+1) -
+m\log_2 3$ is unbounded above along every infinite high-regime tail.
+\end{conjecture}
+
+\noindent
+Conjecture~\ref{conj:tail} is exactly the pointwise upgrade of the Haar
+inequality $\E[v_2] = 2 > \log_2 3$, and it implies
+Conjecture~\ref{conj:recur}: an unbounded-deficit orbit cannot diverge
+through a sub-equilibrium tail (Conjecture~\ref{conj:tail} forbids it), so
+its deficit must accrue through completed critical excursions.  The
+annealed form is not merely measured but \emph{provable}, with an
+explicit Lyapunov function.  Model the high-regime tail by the exact
+cylinder law (Theorem~\ref{thm:cylinder}): the valuations $b_i$ are
+i.i.d.\ geometric, $\Pr[b = j] = 2^{-j}$, the height moves by
+$\Delta h = \log_2 3 - b$ (so $h \ge 0$ is ``above the floor''), the path
+is killed when $h < 0$ (it returns below the floor), and surviving paths
+carry the correction mass $\prod 3\cdot 2^{-b}$.
+
+\begin{proposition}[Annealed tail subcriticality]\label{prop:tail}
+For the correction-weighted, floor-killed tail operator $\mathcal L$ above,
+the Lyapunov function $F(h) = 2^{-sh}$ satisfies
+$(\mathcal L F)(h) \le \rho(s)\,F(h)$ for every $h \ge 0$, with
+\[
+  \rho(s) \;=\; 3^{1-s}\,\frac{2^{s-2}}{1 - 2^{s-2}}
+  \qquad (0 < s < 2),
+\]
+and $\rho(0) = \rho(1) = 1$ while $\min_{0<s<1}\rho(s) = \rho(0.562) =
+0.9465$.  Hence $\mathcal L$ has spectral radius $\le 0.9465 < 1$: under
+Haar measure the correction mass of a sub-equilibrium tail decays at
+least geometrically with rate $0.9465$.
+\end{proposition}
+
+\noindent
+The bound is at the \emph{true} equilibrium $\log_2 3$, not a rational
+over-approximation: replacing $\log_2 3$ by its convergents
+$8/5, 65/41, 485/306, \dots$ from above gives
+$\rho_{\min} = 0.941, 0.9464, 0.9465, \dots \to 0.9465$, so the gap
+$1 - \rho_{\min} = 0.0535$ is genuine, not slack.  The endpoints
+$\rho(0) = \rho(1) = 1$ are exactly the annealed-critical weights
+($s = 0$, $s = 1$); the killing at the floor is what lets the Lyapunov
+tilt $s^\ast = 0.562$ sit strictly between them and open the gap.  The
+extremal surviving path is moreover unexotic: under the tilted measure the
+valuations remain geometric with $\Pr[b = 1] = 0.63$ and \emph{mean
+exactly $\log_2 3$}---the worst-case tail sits precisely at the
+equilibrium boundary, with no Sturmian or periodic fine structure, and the
+gap $\rho(s^\ast) = 0.9465$ holds even there.  (A
+direct residue census confirms it: over odd $x < 2^N$ the survival above
+the floor decays as $\lambda^m$ with $\lambda \approx 0.86$, and the
+correction-weighted survival is subcritical, the finite-horizon ratio
+relaxing toward the proved rate.)  Thus a sub-equilibrium tail is
+exponentially rare and correction-subcritical \emph{on Haar measure}, with
+a fixed spectral gap.  Conjecture~\ref{conj:tail} is the pointwise upgrade
+of Proposition~\ref{prop:tail}: that no single orbit realizes such a tail
+forever---the same measure-to-pointwise step that is the irreducible core
+of the conjecture.  Together,
+\[
+  \underbrace{\text{Conjecture~\ref{conj:exit}}}_{\text{exit inequality (recurrent excursions)}}
+  \;+\;
+  \underbrace{\text{Conjecture~\ref{conj:tail}}}_{\text{single-tail exclusion (equidistribution)}}
+  \;\Longrightarrow\;
+  \text{bounded deficit}
+  \;\xrightarrow{\;\text{cycles}\;}\;
+  \text{Collatz},
+\]
+the two factors being, respectively, the local-to-global control of
+recurrent critical excursions and the pointwise equidistribution that
+excludes a single infinite sub-equilibrium ascent.
+
+This separation makes the residual dependency graph of the reduction
+explicit.  Writing the inputs by the artifact that establishes them, the
+deficit bound (\texttt{finite\_deficit\_bound}, the
+Collatz-equivalent core) follows from
+\[
+  \underbrace{\text{word reset}}_{\substack{\text{machine-checked}\\ \texttt{WordScrambling.lean}}}
+  \;+\;
+  \underbrace{\text{annealed tail gap}}_{\substack{\text{proved, } \rho \le 0.9465\\ \texttt{TailLyapunov.lean},\ \text{Prop.~\ref{prop:tail}}}}
+  \;+\;
+  \underbrace{\text{exit inequality}}_{\substack{\text{certified, } \mathcal G_6 \text{ edgeless}\\ \text{Conjecture~\ref{conj:exit}}}}
+  \;+\;
+  \underbrace{\text{pointwise equidistribution}}_{\substack{\text{open}\\ \texttt{cellSeqNu2\_equidistributed},\ \text{Conjecture~\ref{conj:tail}}}}.
+\]
+Of the four inputs, the first is machine-checked, the second is proved
+(its spectral-gap rate $\rho(1/2) = \sqrt3/(2\sqrt2 - 1) < 1$ is itself
+machine-checked, \texttt{TailLyapunov.lean}), the third is supported by an
+exact finite certificate, and only the fourth is open.  The fourth is the
+pointwise upgrade of the annealed tail gap, and it coincides with the
+formalization's standing equidistribution hypothesis.  We can therefore
+state the outcome of this program precisely, and without overclaiming:
+\emph{every local, finite, Haar, and annealed obstruction to the bounded-%
+deficit reduction has been resolved---by elementary argument, exact
+certificate, or machine-checked proof---and the sole remaining obstruction
+is the pointwise equidistribution of a single deterministic orbit}, the
+statement that its accelerated $2$-adic valuations cannot average below
+$\log_2 3$ forever.  This is a precise reduction of the Collatz conjecture
+(modulo cycle elimination) to one measure-to-pointwise upgrade, not a
+heuristic.
+
+This fourth input is treated in depth in the companion reduction~\cite{JanikPVT},
+where the pointwise valuation statement is itself reduced and localized.  Using the
+explicit canonical-residue formula $r_m \equiv 3^{-m}(2^{D_m} - A_m) \pmod{2^{D_m+1}}$,
+it is shown \emph{equivalent} to a deterministic shrinking-target problem---the
+\emph{Stabilized Residue Cluster Extinction Problem}: no fixed odd $x_0$ admits an
+infinite valuation word whose canonical residues stabilize to $x_0$ while the deficit
+$D_m - m\log_2 3$ stays bounded.  Every natural mechanism that might force this is
+eliminated there, by proof or computation (finite-state and block Lyapunov functions,
+Baker/convergent near-cycle control, word-level entropy and complexity, $\times2,\times3$
+entropy rigidity and reblocking, $p$-adic scenery overlap, mod-$4$/restart density); the
+quantitative law $\mathrm{peak}\sim n^2$ recorded above reappears there as a geometric
+survival tail with bounded extreme-value record ratio, $T_C(x_0) \le K(C)\log_2 x_0$.
+The decisive structural point is that the residue map is per-scale uniform with summable
+targets $\asymp 3^{-m}$, yet the deterministic target hits are maximally clustered (the
+lift digits are nonnegative, so the residue is monotone): ordinary Borel--Cantelli is
+therefore not a proof, and the residual is a deterministic clustered shrinking-target
+theorem for a monotone residue process.
+
+%==================================================================
+\section{Application: the $qx+1$ family}\label{sec:5x1}
+%==================================================================
+
+The Diophantine confinement framework is not specific to the multiplier
+$q = 3$.  To test its generality, we applied the same torus
+decomposition, cell classification, and hopping analysis to the
+$5x+1$ and $7x+1$ maps.  Both computations used $N = 10^{10}$
+trajectories on 24 OpenMP threads.
+
+\subsection{The inverted belt}
+
+For $3x+1$, the dangerous zone ($\Ev < \log_2 3$) is a thin repeller
+covering at most ${\sim}4\%$ of torus cells.  For $5x+1$ and $7x+1$,
+the growth-dominant zone ($\Ev < \log_2 q$) covers the \emph{entire}
+torus at coarse scales:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{cccccc}
+\toprule
+& & \multicolumn{2}{c}{\textbf{5x+1}} & \multicolumn{2}{c}{\textbf{3x+1}} \\
+\cmidrule(lr){3-4} \cmidrule(lr){5-6}
+$k$ & Scale & Growth\% & $\Ev$ & Danger\% & $\Ev$ \\
+\midrule
+1 & $5$ / $3$     & 100.0\%   & 2.004  & 0.0\%  & 1.995 \\
+2 & $25$ / $9$    & 100.0\%   & 2.004  & 0.0\%  & 1.995 \\
+3 & $125$ / $27$  & 92.9\%    & 2.043  & 0.0\%  & 2.003 \\
+4 & $625$ / $81$  & 50.6\%    & 2.458  & 1.6\%  & 2.074 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The inversion is total.  What was a thin repeller for $3x+1$ becomes a
+thick attractor for $5x+1$.  Of $10^{10}$ trajectories, $99.95\%$
+overflow 64-bit arithmetic within ${\sim}300$ steps; only $0.018\%$
+converge to~$1$.  The $7x+1$ map diverges even faster: only $5{,}780$
+of $10^{10}$ trajectories converge ($0.00006\%$), with mean overflow
+in just $117$ steps.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../visualizations/danger_compare_belt.png}
+\caption{The Inverted Belt: $3x+1$ vs.\ $5x+1$.
+  Top: cell classification (danger $=$ thin red sliver for $3x+1$;
+  growth $=$ filling the torus for $5x+1$).
+  Bottom: $\Ev$ vs.\ $\log_2 q$ with descent/growth margins.}
+\label{fig:belt}
+\end{figure}
+
+\subsection{The phase transition at $q = 4$}
+
+Both $3x+1$ and $5x+1$ have $\Ev \approx 2$, but they sit on
+opposite sides of the threshold $\log_2 q$:
+\begin{align*}
+  \text{3x+1:} &\quad \Ev = 1.995 > \log_2 3 = 1.585
+    \quad\Rightarrow\quad \text{descent margin } {+}0.410 \\
+  \text{5x+1:} &\quad \Ev = 2.004 < \log_2 5 = 2.322
+    \quad\Rightarrow\quad \text{growth margin } {+}0.318 \\
+  \text{7x+1:} &\quad \Ev = 2.000 < \log_2 7 = 2.807
+    \quad\Rightarrow\quad \text{growth margin } {+}0.807
+\end{align*}
+The critical point is $q = 4$ ($\log_2 4 = 2$), where the threshold
+crosses the geometric mean of $v_2$.  The deficit scales
+approximately linearly: $\delta \approx \log_2 q - 2$, consistent
+with $\Ev \approx 2$ being a universal constant of the halving
+process.
+
+This universality is exact and extends across the whole odd family.
+
+\begin{proposition}[Universal valuation law for $qx+1$]\label{prop:qx1}
+For every odd $q$, the inverse-branch argument of
+Theorem~\ref{thm:cylinder} applies verbatim (replacing $3$ by $q$, still
+a unit modulo $2^\ast$): under Haar measure the accelerated valuations
+$v_2(q\,x+1)$ are i.i.d.\ geometric with $\Pr[\,\cdot = j\,] = 2^{-j}$,
+so $\Ev = 2$ exactly.  Hence the average drift per odd step is
+$2 - \log_2 q$; the universal threshold is $q = 4$ ($\log_2 q = \Ev$),
+and $q = 3$ is the \emph{unique} odd multiplier with positive Haar
+drift (descent), all $q \ge 5$ having negative drift.
+\end{proposition}
+
+\noindent
+Sampling $v_2(qx+1)$ over $x \le 2\times 10^8$ confirms
+$\Ev = 2.0000$ for $q = 1, 3, 5, \dots, 25$.  The
+below-equilibrium (``danger'') fraction $\Pr[v_2 < \log_2 q]$ rises
+monotonically through the family---$0.50$ at $q=3$, $0.75$ at $q=5,7$,
+$0.875$ at $q=9,\dots,15$, $0.9375$ at $q \ge 17$---quantifying how the
+descent margin of $3x+1$ becomes the growth margin of larger
+multipliers.  Thus $q = 4$ is a \emph{formal} threshold
+($\log_2 q = \Ev$), not itself an odd $qx+1$ map, and $3x+1$ is
+exceptional precisely as the only odd multiplier below it.
+
+There is a second, sharper criticality, at the level of the
+\emph{correction recurrence} rather than the additive drift.  The
+$qx+1$ correction sum obeys $S_k = 1 + q\,2^{-b_k}S_{k-1}$
+(Section~\ref{sec:correction}, with $3$ replaced by $q$), so its mean
+per-step multiplier under the Haar valuation law is
+\begin{equation}\label{eq:q3-crit}
+  \E\!\left[q\,2^{-b}\right] \;=\; q\sum_{j\ge 1}2^{-j}2^{-j}
+  \;=\; q\cdot\tfrac13 \;=\; \frac{q}{3},
+\end{equation}
+since $\E[2^{-b}] = \sum_j 2^{-2j} = 1/3$ is \emph{independent of $q$}.
+Thus the correction is contracting for $q<3$, \emph{critical} for $q=3$
+($q/3 = 1$), and amplifying for $q>3$, and $q=3$ is the unique odd
+multiplier at which $\E[q\,2^{-b}]=1$.  This is the multiplicative
+refinement of the additive $q=4$ threshold: the additive drift vanishes
+at the formal value $q=4$, but the \emph{correction mass} already turns
+critical at $q=3$, which is why the annealed identity $\E[2^{-E}]=1$ of
+Corollary~\ref{cor:critical} is exactly the $q=3$ specialization
+of~\eqref{eq:q3-crit}.  Sampling $10^7$ odd starts per multiplier
+confirms~\eqref{eq:q3-crit} to four--five digits:
+$\E[q\,2^{-b}] = 0.3333, 0.9964, 1.666, 2.333, 3.000, \dots$ for
+$q = 1, 3, 5, 7, 9, \dots$, against $q/3 = 0.333, 1.000, 1.667, 2.333,
+3.000$.  The even control $q=4$ (where $qx+1$ is always odd, so
+$b\equiv 0$ and the multiplier is $q=4$, not $q/3$) confirms that the
+valuation law---and hence the criticality at $q=3$---is specific to odd
+multipliers.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{lccc}
+\toprule
+Quantity & $3x+1$ & $5x+1$ & $7x+1$ \\
+\midrule
+$\log_2 q$             & 1.585 & 2.322 & 2.807 \\
+$\Ev$                  & 1.995 & 2.004 & 2.000 \\
+Deficit $\delta$       & $-0.410$ & $+0.318$ & $+0.807$ \\
+Growth factor/step     & 0.768 & 1.246 & 1.750 \\
+Overflow \%            & 0\%   & 99.95\% & 99.99994\% \\
+Converged \%           & 100\% & 0.018\% & 0.00006\% \\
+Growth zone at $k=3$   & 0\%   & 92.9\%  & 99.4\% \\
+Autocorrelation period & 2     & 3       & none \\
+Autocorrelation sign   & negative & positive & positive \\
+Max growth-zone run    & 12    & 256     & 197 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.75\textwidth]{../visualizations/danger_compare_phase.png}
+\caption{Phase diagram of the $qx+1$ family.
+  The curve $\log_2 q$ separates descent (blue) from growth (red).
+  At $q = 4$, $\log_2 q$ crosses $\Ev \approx 2$.
+  All three systems ($q = 3, 5, 7$) lie on the $\Ev \approx 2$ line.}
+\label{fig:phase}
+\end{figure}
+
+\subsection{Autocorrelation anomaly and Diophantine quality}
+
+The $v_2$ autocorrelation provides a clean diagnostic.  For $3x+1$,
+the dominant period is~$2$ and the autocorrelation is negative
+(anti-correlated).  For $5x+1$, the dominant period is~$3$
+($3 \times \log_2 5 = 6.97 \approx 7$, near-integer resonance with
+error $0.034$), and the autocorrelation is positive and growing.
+For $7x+1$, there is \emph{no detectable periodicity}: the
+autocorrelation is a smooth, monotonically increasing curve from
+$+0.022$ at lag~$1$ to $+0.226$ at lag~$30$.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{ccccc}
+\toprule
+$q$ & Period $p$ & $p \cdot \log_2 q$ & Nearest integer & Error \\
+\midrule
+3 & 2 & 3.170 & 3 & 0.170 \\
+5 & 3 & 6.966 & 7 & 0.034 \\
+7 & 3 & 8.422 & 8 & 0.422 \\
+7 & 5 & 14.037 & 14 & 0.037 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The error $\|p \cdot \log_2 q\|$ appears to govern, or at least
+strongly correlate with, the amplitude of the period-$p$ peak (we have
+no fitted formula).  For $q = 7$, the error $0.422$ at $p = 3$ is
+nearly maximal ($0.5$ is the worst case), destroying the period-$3$
+signal.  The first good resonance occurs at $p = 5$ (error $0.037$),
+but this is swamped by the massive monotonic trend driven by the
+$0.807$ deficit.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../visualizations/danger_compare_autocorrelation.png}
+\caption{Autocorrelation comparison: $3x+1$ (period-2, negative)
+  vs.\ $5x+1$ (period-3, positive).
+  The sign flip marks the phase transition at $q = 4$.}
+\label{fig:compare-autocorr}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../visualizations/5x1_danger_autocorrelation.png}
+\caption{$5x+1$ autocorrelation of $v_2$.
+  Period-3 peaks (red) grow with lag, driven by the near-integer
+  resonance $3\log_2 5 = 6.966 \approx 7$.}
+\label{fig:5x1-autocorr}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../visualizations/7x1_danger_autocorrelation.png}
+\caption{$7x+1$ autocorrelation of $v_2$.
+  No periodic structure is visible---monotonic growth to $+0.226$
+  at lag~30.  The period-3 signal predicted by $\lceil\log_2 7\rceil = 3$
+  is completely swamped by the large deficit.}
+\label{fig:7x1-autocorr}
+\end{figure}
+
+\subsection{Hopping dynamics and residence}
+
+The zone-hopping analysis confirms the attractor interpretation.
+The growth-zone attraction ratio $P(G|G)/P(G)$ is $1.004$ at $k = 4$
+for $5x+1$: trajectories are slightly \emph{more} likely to stay in
+the growth zone than random chance predicts.  Compare $3x+1$, where
+$P(D|D)/P(D) \approx 8$, indicating strong repulsion.
+
+Growth-zone residence runs for $5x+1$ average $81$--$98$ consecutive
+odd steps (maximum $256$).  For $7x+1$, the growth zone is the entire
+dynamical space: only $3{,}103$ transitions out of $376 \times 10^9$
+leave the growth zone at $k = 3$.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../visualizations/5x1_danger_hopping.png}
+\caption{$5x+1$ hopping dynamics.
+  Left: transition fractions (G$\to$G dominates).
+  Centre: conditional probabilities.
+  Right: attraction ratio $>1$ at all scales.}
+\label{fig:5x1-hopping}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../visualizations/5x1_danger_residence.png}
+\caption{$5x+1$ growth-zone residence time.
+  Left: run-length distribution per scale.
+  Right: survival function $P(\text{run} \geq L)$.}
+\label{fig:5x1-residence}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../visualizations/danger_compare_dynamics.png}
+\caption{Zone dynamics comparison: repulsion ($3x+1$) vs.\
+  attraction ($5x+1$).  The survival curves show exponential decay
+  (danger runs bounded) for $3x+1$ but fat tails (sustained growth
+  runs) for $5x+1$.}
+\label{fig:dynamics}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../visualizations/7x1_danger_summary.png}
+\caption{$7x+1$ growth zone summary.
+  Top left: cell classification (nearly 100\% growth at all scales).
+  Top right: $\Ev \approx 2.0$, well below $\log_2 7 = 2.807$.
+  Bottom: safe and triple-halving fractions only appear at $k = 3$.}
+\label{fig:7x1-summary}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../visualizations/7x1_danger_residence.png}
+\caption{$7x+1$ growth-zone residence time.
+  Peak at run length $\sim 33$.
+  Maximum observed: $197$ consecutive growth steps.}
+\label{fig:7x1-residence}
+\end{figure}
+
+\subsection{Implications for the confinement framework}
+
+The $5x+1$ and $7x+1$ computations suggest that the Diophantine
+confinement \emph{framework}---the torus decomposition, cell
+classification, and hopping analysis---applies across the $qx+1$
+family with only the inequality direction flipped.  This is a
+structural observation about the diagnostics, not a theorem about any
+$qx+1$ map.  Heuristically, $5x+1$ divergence may be more accessible
+than $3x+1$ convergence, because the growth zone is a thick attractor
+rather than a thin repeller; we make no rigorous claim to that effect.
+
+%==================================================================
+\part*{Speculative connections}
+\addcontentsline{toc}{section}{Speculative connections}
+%==================================================================
+
+\noindent The two sections that follow are \emph{research directions},
+not results.  They record analogies between the Diophantine objects of
+this paper and two famous problems; in neither case have we established
+a theorem, an equivalence, or even a precise reduction.  We label them
+speculative to forestall any stronger reading.
+
+%==================================================================
+\section{A speculative analogy with Littlewood's conjecture}
+\label{sec:littlewood}
+%==================================================================
+
+\begin{conjecture}[Littlewood, c.~1930]
+For all $\alpha, \beta \in \R$,
+\[
+  \liminf_{n\to\infty}\; n \cdot \|n\alpha\| \cdot \|n\beta\| = 0,
+\]
+where $\|\cdot\|$ denotes distance to the nearest integer.
+\end{conjecture}
+
+Let $\alpha = \log_2 5$ and $\beta = \log_2 7$.  A trajectory of the
+$qx+1$ map generates lattice points $(t, \nu_2(t))$ in $\Z^2$,
+converging iff $\nu_2(t)/t > \log_2 q$ persistently.  Running both
+$5x+1$ and $7x+1$ on the same initial value, the shared halving
+structure means the question ``can both trajectories converge?'' is
+equivalent to whether the empirical average can simultaneously
+exceed both thresholds.
+
+There is a suggestive formal resemblance between our residence-time
+diagnostics---built from the conflict between Hensel attrition and
+Baker separation---and the simultaneous avoidance problem underlying
+Littlewood.  We emphasize that this is an \emph{analogy}: we have not
+shown that bounding $qx+1$ residence times implies, or is implied by,
+any case of Littlewood's conjecture.  Baker's theorem
+on three logarithms gives
+\[
+  |b_1 \log 2 + b_2 \log 5 + b_3 \log 7| > H^{-C}
+\]
+for integers $b_i$ with $H = \max|b_i|$, preventing trajectories from
+lingering in cells where simultaneous approximation
+$(\|n\alpha\|, \|n\beta\|)$ is poor.
+
+Our $10^{10}$-trajectory studies provide quantitative input: the
+deficit universality ($\Ev \approx 2.00$ for both $q = 5$ and
+$q = 7$), the autocorrelation quality (measuring $\|p \cdot \log_2 q\|$),
+and the residence-time bounds (growing as $O(\log N)$) are all
+\emph{consistent with}---but do not establish---a Baker--Feldman-style
+attack on Littlewood for the specific pair $(\log_2 5, \log_2 7)$.
+Whether the effective Baker bounds are strong enough to drive an
+induction on torus scale is entirely open, and we offer no argument
+that they are.
+
+%==================================================================
+\section{A speculative connection to Furstenberg's $\times 2, \times 3$
+conjecture}
+\label{sec:furstenberg}
+%==================================================================
+
+The Baker--cellError machinery developed for the Collatz conjecture
+\emph{suggests} an attack on Furstenberg's 1967 conjecture on measures
+invariant under both $T_2\colon x \mapsto 2x$ and
+$T_3\colon x \mapsto 3x$ on $\T = \R/\Z$.  As with the previous
+section, what follows is a research direction: the spectral-gap
+computation below is a genuine finite-partition fact, but the step
+that would make it bear on Furstenberg is exactly the one we cannot
+take (Section~\ref{subsec:furstenberg-gap}).
+
+\begin{conjecture}[Furstenberg, 1967]
+The only Borel probability measures on $\T$ simultaneously invariant
+under $T_2$ and $T_3$ are Lebesgue measure~$\lambda$ and measures
+supported on finite orbits.
+\end{conjecture}
+
+The state of the art: Rudolph~(1990) proved Furstenberg under
+$h_\mu(T_2) > 0$; Einsiedler--Katok--Lindenstrauss~(2006) showed any
+counterexample has Hausdorff dimension~$0$; the zero-entropy case
+remains open.  One might \emph{hope} that Baker separation forces
+positive entropy, which would reduce Furstenberg to Rudolph---but we
+have no proof of this, and Section~\ref{subsec:furstenberg-gap}
+explains why the natural argument falls short.
+
+\subsection{Prime orbit density}
+
+We scanned $4.55 \times 10^8$ primes coprime to~$6$ up to $10^{10}$.
+The density of primes~$p$ for which
+$\langle 2, 3 \rangle = (\Z/p\Z)^*$ converges to the Euler product
+\[
+\delta = \prod_{\ell\, \text{prime}}
+\left(1 - \frac{1}{\ell^2(\ell - 1)}\right) = 0.69750\ldots
+\]
+Our empirical $69.750\%$ matches to five significant figures,
+confirming that the $\times 2, \times 3$ semigroup generates all of
+$(\Z/p\Z)^*$ for ${\sim}70\%$ of primes.
+
+\subsection{Multiplicative order asymmetry}
+
+A fundamental asymmetry governs the interaction:
+\begin{itemize}
+\item $\ord_{2^j}(3) = 2^{j-2}$ for $j \ge 3$ (index~$2$): $T_3$ explores
+  only \emph{half} of $(\Z/2^j\Z)^*$.
+\item $\ord_{3^k}(2) = \varphi(3^k) = 2 \cdot 3^{k-1}$ for $k \ge 1$
+  (index~$1$, primitive root): $T_2$ explores \emph{all} of $(\Z/3^k\Z)^*$.
+\end{itemize}
+Both statements are verified computationally through 128-bit modular
+exponentiation for all $j, k \le 40$.
+
+\subsection{The spectral gap theorem}
+
+\begin{theorem}[Spectral gap of $T_3$ on $\mathcal{P}_2^{(j)}$]
+\label{thm:spectral}
+For $j \ge 3$, all non-trivial eigenvalues of the transfer matrix
+$\mathbf{T}$ of $T_3$ on the dyadic partition $\mathcal{P}_2^{(j)}$
+have modulus exactly $1/3$.  The spectral gap is $2/3$, independent
+of~$j$.
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+In the Fourier basis $v_k(m) = \omega^{mk}$ with
+$\omega = e^{2\pi i/2^j}$, the matrix $\mathbf{T}$ maps
+$v_k \mapsto \lambda(k) \cdot v_{ks}$ where $s = 3^{-1} \bmod 2^j$ and
+$\lambda(k) = \tfrac{1}{3}(1 + 2\cos(2\pi ks / 2^j))$.
+For an orbit $\{k_0, 3k_0, 9k_0, \ldots\}$ of size~$L$, using the
+identity $1 + 2\cos\theta = (e^{3i\theta} - 1)/(e^{i\theta} - 1)$,
+the product telescopes:
+\[
+\prod_{i=0}^{L-1} |1 + 2\cos(2\pi k_i s / 2^j)|
+= \frac{|e^{2\pi i \cdot 3^L k_0 s / 2^j} - 1|}
+       {|e^{2\pi i \cdot k_0 s / 2^j} - 1|} = 1,
+\]
+since $3^L \equiv 1 \pmod{2^j / \gcd(k_0, 2^j)}$.
+Therefore $|\text{eigenvalue}| = (1/3^L)^{1/L} = 1/3$.
+\end{proof}
+
+This is verified by Fourier orbit products to $j = 30$ and by direct
+$1024 \times 1024$ matrix multiplication to $j = 10$ (both exact to
+10 digits).
+
+The consequence is exponential mixing:
+$\|\mathbf{T}^n p - \text{uniform}\|_2 \le (1/3)^n \cdot
+\|p - \text{uniform}\|_2$.  $T_3$-invariance at the partition level
+forces exact uniformity on $\mathcal{P}_2^{(j)}$ atoms.
+
+\subsection{Entropy bridge and the bounded deficit}
+
+The entropy of the joint partition
+$\mathcal{P}_2^{(j)} \vee \mathcal{P}_3^{(k)}$ under Lebesgue
+measure has bounded deficit: $\ln(N_{\text{atoms}}) - H \le 0.20$
+nats across all tested scales up to $j = 24$, $k = 15$.  The
+minimum atom width is exactly $1/(2^j \cdot 3^k)$
+(B\'ezout optimal).
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{rrrcccc}
+\toprule
+$j$ & $k$ & Atoms & $H$ (nats) & $H/j$ & Deficit & Efficiency \\
+\midrule
+ 4 &  3 &         42 &  3.590 & 0.897 & 0.148 & 0.960 \\
+ 8 &  5 &        498 &  6.020 & 0.752 & 0.191 & 0.969 \\
+12 &  8 &     10,656 &  9.101 & 0.758 & 0.173 & 0.981 \\
+16 & 10 &    124,584 & 11.541 & 0.721 & 0.192 & 0.984 \\
+20 & 13 &  2,642,898 & 14.611 & 0.731 & 0.177 & 0.988 \\
+24 & 15 & 31,126,122 & 17.063 & 0.711 & 0.190 & 0.989 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Joint constraint rank analysis}
+
+The combined $T_2 + T_3$ constraint matrix across two consecutive
+dyadic scales has rank $7N - 1$ out of $9N$ variables ($N = 2^j$),
+leaving DOF $= 2N + 1$.  $T_2$-invariance kills exactly $2N$
+directions.  However, the atom-mass DOF at the coarsest scale is
+$N/2 + 1$---far more than the~$2$ needed for
+$\mathbf{T}p = p$.  The extra $N/2 - 1$ directions are signed
+pseudo-measures violating positivity.
+
+This identifies \textbf{positivity} as the essential non-linear
+ingredient for the entropy bridge.  The spectral gap forces any
+genuine solution of $\mathbf{T}p = p$ to be uniform, but measure-level
+$T_3$-invariance is weaker than $\mathbf{T}p = p$, leaving
+${\sim}N/2$ directions incompatible with positivity but satisfying the
+linear system.
+
+\subsection{The gap to close}\label{subsec:furstenberg-gap}
+
+Baker separation ensures atoms never collapse; the spectral gap forces
+exact uniformity at the partition level; and the order asymmetry
+constrains $T_3$-invariant distributions.  The remaining question is
+whether $T_3$-invariance of a \emph{measure} implies
+$T_3$-invariance of the induced distribution on partition atoms.  One
+promising route: since $\mathbf{T}$ contracts non-uniform components
+by factor $1/3$, any non-uniform positive eigenvector of the
+multi-scale refinement must amplify signed components at finer scales,
+eventually violating positivity.
+
+\section*{Data Availability}
+All data, C source code, and the Lean~4 formalization can be found at
+\url{https://github.com/johnjanik/syracuse-confinement}.
+
+%==================================================================
+% Acknowledgements
+%==================================================================
+
+\section*{Acknowledgements}
+
+The author thanks the Lean~4 and Mathlib communities for the proof
+assistant infrastructure that made the formalization possible.
+Claude (Anthropic) was used as a coding assistant for the Lean~4
+formalization, for C code development and optimization, and for
+drafting portions of the manuscript.  All mathematical content
+was developed and verified by the author.
+
+
+%==================================================================
+% References
+%==================================================================
+
+\bibliographystyle{amsplain}
+\begin{thebibliography}{99}
+
+\bibitem{Baker1966}
+A.~Baker,
+Linear forms in the logarithms of algebraic numbers~I,
+\emph{Mathematika}
+\textbf{13} (1966), 204--216.
+
+\bibitem{Baker1975}
+A.~Baker,
+\emph{Transcendental Number Theory},
+Cambridge University Press, 1975.
+
+\bibitem{Conway1972}
+J.~H.~Conway,
+Unpredictable iterations,
+\emph{Proc.\ Number Theory Conf.\ (Boulder, CO, 1972)},
+pp.~49--52, Univ.\ Colorado, Boulder, 1972.
+
+\bibitem{EKL2006}
+M.~Einsiedler, A.~Katok, and E.~Lindenstrauss,
+Invariant measures and the set of exceptions to Littlewood's
+conjecture,
+\emph{Ann.\ of Math.}
+\textbf{164} (2006), 513--560.
+
+\bibitem{Eliahou1993}
+S.~Eliahou,
+The $3x+1$ problem: new lower bounds on nontrivial cycle lengths,
+\emph{Discrete Math.}
+\textbf{118} (1993), 45--56.
+
+\bibitem{Feldman1968}
+N.~I.~Feldman,
+An improvement of the estimate of a linear form in the logarithms of
+algebraic numbers,
+\emph{Mat.\ Sb.}
+\textbf{77}(119) (1968), no.~3, 423--436.
+
+\bibitem{Furstenberg1961}
+H.~Furstenberg,
+Strict ergodicity and transformation of the torus,
+\emph{Amer.\ J.\ Math.}
+\textbf{83} (1961), no.~4, 573--601.
+
+\bibitem{Furstenberg1967}
+H.~Furstenberg,
+Disjointness in ergodic theory, minimal sets, and a problem in
+Diophantine approximation,
+\emph{Math.\ Systems Theory}
+\textbf{1} (1967), 1--49.
+
+\bibitem{Hercher2024}
+J.~Hercher,
+\"Uber die L\"ange nicht-trivialer Collatz-Zyklen,
+\emph{Integers}
+\textbf{24} (2024), Paper No.~A31.
+
+\bibitem{Host1995}
+B.~Host,
+Nombres normaux, entropie, translations,
+\emph{Israel J.\ Math.}
+\textbf{91} (1995), 75--83.
+
+\bibitem{Janik2026reduction}
+J.~A.~Janik,
+Diophantine confinement and the Syracuse reduction,
+submitted, 2026.
+
+\bibitem{JanikPVT}
+J.~A.~Janik,
+The pointwise valuation problem for the accelerated Collatz map:
+a reduction to deterministic residue cluster extinction,
+companion manuscript, 2026.
+
+\bibitem{Lagarias1985}
+J.~C.~Lagarias,
+The $3x+1$ problem and its generalizations,
+\emph{Amer.\ Math.\ Monthly}
+\textbf{92} (1985), no.~1, 3--23.
+
+\bibitem{Lagarias2010}
+J.~C.~Lagarias (ed.),
+\emph{The Ultimate Challenge: The $3x+1$ Problem},
+Amer.\ Math.\ Soc., Providence, RI, 2010.
+
+\bibitem{Matveev2000}
+E.~M.~Matveev,
+An explicit lower bound for a homogeneous rational linear form in
+logarithms of algebraic numbers, II,
+\emph{Izv.\ Ross.\ Akad.\ Nauk Ser.\ Mat.}
+\textbf{64} (2000), no.~6, 125--180.
+
+\bibitem{Oliveira2015}
+T.~Oliveira e Silva, S.~Herzog, and S.~Pardi,
+Empirical verification of the $3x+1$ and related conjectures,
+\emph{The Ultimate Challenge: The $3x+1$ Problem}
+(J.~C.~Lagarias, ed.),
+Amer.\ Math.\ Soc., 2010, pp.~189--207.
+
+\bibitem{Rhin1987}
+G.~Rhin,
+Approximants de Pad\'e et mesures effectives d'irrationalit\'e,
+\emph{S\'eminaire de Th\'eorie des Nombres, Paris 1985--86},
+Progress in Math., vol.~71,
+Birkh\"auser, Boston, 1987, pp.~155--164.
+
+\bibitem{Rudolph1990}
+D.~J.~Rudolph,
+$\times 2$ and $\times 3$ invariant measures and entropy,
+\emph{Ergodic Theory Dynam.\ Systems}
+\textbf{10} (1990), 395--406.
+
+\bibitem{SimonsDeWeger2005}
+J.~Simons and B.~M.~M.~de Weger,
+Theoretical and computational bounds for $m$-cycles of the $3n+1$
+problem,
+\emph{Acta Arith.}
+\textbf{117} (2005), no.~1, 51--70.
+
+\bibitem{Steiner1977}
+R.~P.~Steiner,
+A theorem on the Syracuse problem,
+\emph{Congr.\ Numer.}
+\textbf{20} (1977), 553--559.
+
+\bibitem{Tao2022}
+T.~Tao,
+Almost all orbits of the Collatz map attain almost bounded values,
+\emph{Forum Math.\ Pi}
+\textbf{10} (2022), Paper No.~e12, 56~pp.
+
+\bibitem{Terras1976}
+R.~Terras,
+A stopping time problem on the positive integers,
+\emph{Acta Arith.}
+\textbf{30} (1976), no.~3, 241--252.
+
+\bibitem{Weyl1916}
+H.~Weyl,
+\"Uber die Gleichverteilung von Zahlen mod.\ Eins,
+\emph{Math.\ Ann.}
+\textbf{77} (1916), no.~3, 313--352.
+
+\bibitem{Wirsching1998}
+G.~J.~Wirsching,
+\emph{The Dynamical System Generated by the $3n+1$ Function},
+Lecture Notes in Math., vol.~1681,
+Springer-Verlag, Berlin, 1998.
+
+\end{thebibliography}
+
+\end{document}

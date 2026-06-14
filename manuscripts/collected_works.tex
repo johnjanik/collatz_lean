@@ -1,0 +1,51 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{pdfpages}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\title{A Reduction Program for the Collatz Conjecture\\[4pt]
+  \large Collected manuscripts, with a named obstruction}
+\author{John Janik}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\noindent
+This volume collects the manuscripts of a program whose aim was \emph{not} to prove the Collatz
+conjecture but to reduce it---by honest, one-directional, individually-tracked implications---to a
+single analytic statement, and then to name that statement and certify the boundary around it.  No
+claim of a proof is made anywhere in this work.  The pieces are arranged in reading order below; each
+was written and compiled independently, and the cross-references within a piece are internal to it.
+
+\begin{enumerate}
+  \item \textbf{Introduction: The Way is Shut.}  The capstone overview: the posture, the convergence
+  of five lines of attack onto one object, the precise naming of the residual obstruction
+  (quenched equidistribution / deterministic normality of the valuation cocycle), and why it is
+  genuinely irreducible.
+  \item \textbf{Master Dependency Document.}  The single source of truth: the conditional chain, the
+  node-by-node status (proved / numerical / imported / open), the four open inputs, and the central
+  Unified Sparse-Target Equidistribution Conjecture.
+  \item \textbf{Diophantine Confinement and the Syracuse Reduction.}  Collatz $\iff$ bounded deficit
+  $+$ cycle elimination; owner of the Exit Inequality and the height-cocycle reformulation.
+  \item \textbf{The Pointwise Valuation Problem.}  Weak PVT $\iff$ Stabilized Residue Cluster
+  Extinction; the equivalence manuscript.
+  \item \textbf{Stabilized Residue Cluster Extinction.}  The operator/H23a manuscript: finite
+  certificate, Perron--Frobenius/Wielandt assembly, killed-critical-BRW depth, the QSD tail.
+  \item \textbf{A Sparse-Target Inverse-Theorem Pivot.}  The research note that follows the
+  obstruction to its current endpoint: the height cocycle, the large-deviation level set, and the
+  post-exit taboo.
+\end{enumerate}
+
+\tableofcontents
+\clearpage
+
+\includepdf[pages=-,addtotoc={1,section,1,Introduction: The Way is Shut,p-intro}]{introduction.pdf}
+\includepdf[pages=-,addtotoc={1,section,1,Master Dependency Document,p-master}]{master_dependencies.pdf}
+\includepdf[pages=-,addtotoc={1,section,1,Diophantine Confinement and the Syracuse Reduction,p-dioph}]{diophantine_confinement.pdf}
+\includepdf[pages=-,addtotoc={1,section,1,The Pointwise Valuation Problem,p-pvt}]{pointwise_valuation.pdf}
+\includepdf[pages=-,addtotoc={1,section,1,Stabilized Residue Cluster Extinction,p-srce}]{stabilized_residue_extinction.pdf}
+\includepdf[pages=-,addtotoc={1,section,1,A Sparse-Target Inverse-Theorem Pivot,p-astit}]{sparse_target_inverse_theorem.pdf}
+
+\end{document}

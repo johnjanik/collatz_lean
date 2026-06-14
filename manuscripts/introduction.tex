@@ -1,0 +1,198 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{mathrsfs}
+
+\newcommand{\Z}{\mathbb{Z}}
+
+\title{The Way is Shut\\[2pt]
+  \large An introduction to a reduction program for the Collatz conjecture,\\
+  and the obstruction it names}
+\author{John Janik}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{center}
+\begin{minipage}{0.82\linewidth}
+\itshape
+``The way is shut. It was made by those who are Dead, and the Dead keep it, until the time comes.
+The way is shut.''
+\par\vspace{2pt}
+\raggedleft\upshape\small --- J.R.R. Tolkien, \emph{The Return of the King}
+\end{minipage}
+\end{center}
+\vspace{1.2em}
+
+\noindent
+This document introduces a body of work---three manuscripts, a Lean~4 formalization, and roughly
+seventy reproducible computations---whose purpose was \emph{not} to prove the Collatz conjecture.
+Its purpose was to find out, as precisely as possible, \emph{what a proof would require}: to reduce
+the conjecture, by honest one-directional implications, until it rested on a single statement, and
+then to identify that statement, certify the boundary around it, and name it.  The conclusion is that
+the way is indeed shut, and---this is the content---we can now say exactly what shuts it.
+
+\section{The posture: reduction, not assault}
+
+The accelerated (Syracuse) map sends an odd integer $x$ to $S(x)=(3x+1)/2^{v_2(3x+1)}$.  Writing
+$b_i=v_2(3x_i{+}1)$ and $D_m=\sum_{i<m}b_i$, a short computation shows that Collatz, modulo the
+elimination of nontrivial cycles, is equivalent to a \emph{bounded-deficit} statement: along every
+orbit the cumulative valuation tracks the equilibrium slope $\log_2 3$ with bounded error,
+\begin{equation}\label{eq:bounded}
+  D_m \;=\; m\log_2 3 \;+\; O(1),
+  \qquad\text{equivalently}\qquad
+  E_m := D_m - m\log_2 3 \ \text{stays bounded.}
+\end{equation}
+The program never attacked Collatz frontally.  It treated~\eqref{eq:bounded} as the target and asked,
+repeatedly and from different directions, what kind of theorem could establish it.  Every honest step
+was logged with its status---proved, numerical, imported, or open---and the standing rule was never
+to write ``Collatz follows,'' only ``Collatz follows conditionally on the named inputs.''  No claim of
+a proof is made anywhere in this work.
+
+\section{What was reduced}
+
+The one-directional conditional chain that survived scrutiny is
+\[
+  \text{H23a} \ \Longrightarrow\ \text{SRCE} \quad\text{and}\quad
+  \text{SRCE} + \text{Exit Inequality} + \text{cycle elimination} \ \Longrightarrow\ \text{Collatz},
+\]
+where SRCE is the Stabilized Residue Cluster Extinction problem (the per-peak finiteness of a killed
+critical branching tree of confined ascents), H23a is an exact residue-mode spectral gap for the
+killed inverse-Syracuse operator, and the Exit Inequality forbids completed high-regime excursions
+from chaining indefinitely.  The companion documents record each arrow's exact status.  Two of the
+inputs were, in the course of the work, discharged to finite and checkable form: the operator
+stabilization H2 became a finite admissible-block verification, passing at every modulus on the grid;
+and the killed-spine depth scale, once mis-read as linear, was settled at the diffusive
+$O((\log P)^2)$---finite, which is all the reduction needs.  What did not yield is the subject of this
+introduction.
+
+\section{Convergence: five roads, one gate}
+
+The most important empirical fact about the program is not any single computation but the
+\emph{shape} of the whole.  Five lines of attack, pursued with different machinery and at different
+times---a $2$-adic residue analysis of the pointwise valuation problem; a killed branching-random-walk
+model of the confined ascent trees; a Perron--Frobenius/Wielandt operator analysis (H23a); the Exit
+transfer-graph and its sparse target $C_6$; and the Route-A cycle-elimination argument---each
+bottomed out on the \emph{same} statement.  The pivotal moment came when the deepest confined ascent,
+the branching walk's velocity-zero spine, the equilibrium-hovering orbit, and the original
+pointwise-valuation obstruction were all shown to be one object in different languages.  A Lean~4
+formalization, built independently, isolated its own central open lemma at exactly the same place
+(\texttt{equidistribution\_implies\_deficit\_bounded}).
+
+This is convergence, not fragmentation.  Five roads do not meet at one gate by accident.
+
+\section{The gate, named}
+
+Behind every layer is a single object: the forward height cocycle of the map.  Its increment is
+$\Delta_b=\log_2 3-b$ with the geometric valuation law $\Pr[b{=}k]=2^{-k}$, and its base-$2$ pressure
+is
+\[
+  M(s)=\sum_{b\ge1}2^{-b}\,2^{s(\log_2 3-b)}=\frac{3^s}{2^{1+s}-1},
+  \qquad M(s^\ast)=1 \ \text{at}\ s^\ast=1.
+\]
+The Cram\'er root $s^\ast=1$ gives the height-tail law $\Pr[h\ge H]\sim2^{-H}$, and from it everything
+follows: the $O(1)$-per-octave sparsity of the critical set, its conditioned $2$-adic entropy
+dimension $H_2(3/4)\approx0.811$, the post-exit taboo.  Under the Haar measure on the $2$-adic free
+parameter---the \emph{annealed} law---all of this is elementary: the cocycle is critical, the rare
+events are summable, and almost every orbit obeys~\eqref{eq:bounded}.
+
+The gate is the gap between that annealed law and its realization on one deterministic integer orbit.
+Stated plainly:
+
+\begin{quote}\itshape
+For every positive integer, the deterministic valuation sequence of its accelerated orbit must
+equidistribute against the $\log_2 3$ rotation strongly enough to shadow the equilibrium line with
+bounded fluctuation---never sustaining the rare large-deviation excursions that a summable-rate
+Borel--Cantelli count says are negligible.
+\end{quote}
+
+\noindent
+This is a \textbf{deterministic (quenched) equidistribution / large-deviation Borel--Cantelli
+statement}---equivalently a \textbf{single-orbit normality} statement---for the accelerated map's
+valuation cocycle.  Annealed: trivial.  Quenched: the conjecture.
+
+\section{Why the way is shut}
+
+The statement is not merely unproved by us; it falls in a gap where each theory that could close it
+fails a structural hypothesis.
+
+\begin{enumerate}[leftmargin=2em,itemsep=3pt]
+\item \emph{Dynamical Borel--Cantelli} (Chernov--Kleinbock; Dolgopyat--Fayad--Liu) needs mixing or
+decay of correlations with respect to an invariant measure, and delivers an \emph{almost-everywhere}
+conclusion.  We have no proven mixing for the deterministic map, and we need \emph{every} orbit.  The
+program tested the soft routes directly: the generic-sampling Borel--Cantelli hypothesis and the
+post-exit pressure-deficit hypothesis were each \emph{refuted} by measurement.
+\item \emph{Measure rigidity} (Furstenberg $\times2,\times3$; Rudolph--Johnson; Lindenstrauss;
+Einsiedler--Katok--Lindenstrauss) needs two independent positive-entropy commuting actions.  The
+decisive structural finding of the program is that the cocycle is \emph{$\times2$-rich but rank-one,
+rigid, in the $\times3$ direction}---one factor of $3$ per step, no independent $\times3$-entropy.  The
+rigidity machinery has nothing to grip, and in any case produces measure statements, not every-orbit
+ones.
+\item \emph{Homogeneous nondivergence and effective equidistribution} (Kleinbock--Margulis;
+Einsiedler--Margulis--Venkatesh; Bourgain--Lindenstrauss--Michel--Venkatesh) would apply to an
+$S$-arithmetic homogeneous-space encoding of the orbit and target.  No such encoding exists here.  It
+is an analogy, not a tool.
+\end{enumerate}
+
+\noindent
+The obstruction thus has the \emph{form} of all three theories and the \emph{hypotheses} of none.
+That is why, again and again, the program's local certificates succeeded and the global statement did
+not---and why a long list of tempting shortcuts (a finite-state obstruction, a local valuation
+algebra, a finite-character coboundary, a monotone transfer-graph rank, a martingale contraction, an
+operator spectral gap, a bounded-modulus Fourier obstruction, a low-dimensional $2$-adic fractal
+target) were each, in turn, eliminated.  The negative space is the shape of the answer.
+
+\section{The barrier it belongs to}
+
+At bottom this is an instance of the \textbf{deterministic-versus-random barrier}: the phenomenon that
+a \emph{specific} deterministic sequence realizes the statistics its generating dynamics predicts.  It
+is the same \emph{type} of statement as ``the digits of $\pi$ are equidistributed,'' ``$\sqrt2$ is
+normal,'' ``this algebraic number's expansion is pseudorandom''---all believed, all trivial in the
+annealed sense, none provable by current methods in the quenched sense.  Tao's 2022 theorem marks the
+exact frontier: it establishes the \emph{average} statement (almost all orbits attain almost bounded
+values) through a quantitative $\Z/3^n$ Fourier estimate, and it cannot, by its method, reach the
+pointwise statement.  The pointwise statement is our gate.
+
+So the way is shut, and it is the \emph{deterministic} structure of the orbit---not randomness, not
+chaos, not a missing modular trick---that keeps it shut.  It will open when there is a theory of
+deterministic equidistribution for noninvertible arithmetic cocycles without mixing: when the time
+comes.
+
+\section{What was actually achieved}
+
+Honestly stated, the achievement is a map, not a proof.
+
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+\item A reduction of Collatz, conditional on named and individually-tracked inputs, to a single
+analytic statement, with two of the four inputs discharged to finite checkable form and the depth
+scale corrected and settled.
+\item A precise naming of the residual obstruction---quenched equidistribution / deterministic
+normality of the valuation cocycle---together with the structural reason ($\times2$-entropy,
+$\times3$-rank-one) that the standard rigidity and Borel--Cantelli theories cannot reach it.
+\item A certified \emph{negative space}: roughly two dozen plausible shortcut mechanisms, each
+tried and refuted, several by decisive measurement after a clean-looking conjecture was proposed.
+This collectively rules out every local, finite, or soft-probabilistic route, and is itself the
+strongest evidence that the obstruction is genuinely irreducible.
+\item A machine-checked arithmetic core: the local congruence facts underpinning H23a and the
+post-exit scrambling are formalized in Lean~4, sorry-free and on the standard axioms; the global gap
+is isolated as a single, named, open lemma.
+\end{itemize}
+
+\noindent
+What is \emph{not} claimed: a proof of Collatz; an equivalence of Collatz to any single one of the
+named inputs; or that the obstruction is closeable by any technique now in the literature.  The
+companion documents---the master dependency document, the three manuscripts
+(\texttt{stabilized\_residue\_extinction}, \texttt{diophantine\_confinement},
+\texttt{pointwise\_valuation}), the knowledge-graph synthesis, the certificate manifest, and the Lean
+status---contain the details, the constants, and the exact status of every arrow.
+
+\bigskip
+\noindent
+The way is shut.  We have walked up to the gate, read the inscription, and written down what it says.
+Until the time comes, that is the honest end of this part of the work.
+
+\end{document}

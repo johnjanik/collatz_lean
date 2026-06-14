@@ -1,0 +1,13 @@
+# Lean build artifacts
+lean/.lake/
+lean/build/
+*.olean
+# LaTeX build cruft
+*.aux
+*.log
+*.out
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+*.bbl
+*.blg

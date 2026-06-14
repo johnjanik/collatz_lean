@@ -1,0 +1,1193 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{problem}[theorem]{Problem}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\vv}{v_2}
+\DeclareMathOperator{\liminff}{\underline{lim}}
+
+\title{The Pointwise Valuation Problem for the Accelerated Collatz Map:\\
+a reduction to deterministic residue cluster extinction}
+\author{John Janik}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The accelerated (Syracuse) Collatz map on odd integers is
+$S(x) = (3x+1)/2^{\vv(3x+1)}$, with accelerated valuation $b(x) = \vv(3x+1)$.  Under
+the natural Haar law on the $2$-adic integers the valuations are independent,
+identically distributed (i.i.d.)\ geometric with mean $\E[b] = 2 > \log_2 3$, so a
+typical orbit descends; the Collatz difficulty is the upgrade of this
+measure-theoretic statement to a single deterministic orbit.  We isolate that upgrade
+as a standalone dynamical statement---the weak \emph{Pointwise Valuation Theorem}
+(PVT), the sole pointwise input to a bounded-deficit reduction of the Collatz
+conjecture modulo cycle elimination---and prove its \emph{annealed} version with an
+explicit, machine-checked Lyapunov function (a correction-weighted, floor-killed
+transfer operator of spectral radius $\le \sqrt3/(2\sqrt2-1) < 1$).  Our main
+contribution is a reduction and localization: using an explicit canonical-residue
+formula $r_m \equiv 3^{-m}(2^{D_m}-A_m)\pmod{2^{D_m+1}}$ we show the weak PVT is
+\emph{equivalent} to a deterministic shrinking-target statement, which we isolate as
+the \emph{Stabilized Residue Cluster Extinction Problem}: no fixed odd $x_0$ admits an
+infinite valuation word whose canonical residues stabilize to $x_0$ while the
+deficit stays confined, $D_m - m\log_2 3 \le C$.  We then eliminate, by proof or by
+computation, every natural mechanism that might force this---finite-state and block
+Lyapunov functions, Baker/convergent near-cycle control, word-level entropy and
+complexity, $\times2,\times3$ entropy rigidity and reblocking, $p$-adic scenery
+overlap, and mod-$4$/restart-density arguments---and explain precisely why the
+probabilistic heuristic is not a proof: the confined counterexample word is
+symbolically generic (indistinguishable from a confined renewal word in all word
+statistics), the residue map is per-scale uniform with summable targets $\asymp
+3^{-m}$, but the deterministic target hits are maximally clustered, because the lift
+digits are nonnegative and the residue is monotone.  The confined-run length has a
+geometric survival law ($\rho \approx 0.93$) and a bounded extreme-value record ratio,
+giving the quantitative form $T_C(x_0) \le K(C)\log_2 x_0$.  The terminal problem is
+thus a deterministic clustered shrinking-target theorem for a monotone residue
+process---a system with no mixing or Gibbs measure to invoke.
+\end{abstract}
+
+\section{The map and the valuation sum}
+
+Let $\mathcal O = \{1,3,5,\dots\}$ be the odd positive integers.  The
+\emph{accelerated Collatz} (Syracuse) map $S:\mathcal O \to \mathcal O$ is
+\begin{equation}\label{eq:S}
+  S(x) = \frac{3x+1}{2^{\,b(x)}}, \qquad b(x) := \vv(3x+1),
+\end{equation}
+where $\vv$ is the $2$-adic valuation; $b(x)\ge 1$ always (since $3x+1$ is even for
+odd $x$).  For a forward orbit $x_0, x_1 = S(x_0), x_2 = S(x_1),\dots$ write
+$b_i = b(x_i)$ and the partial valuation sum
+\begin{equation}\label{eq:Dm}
+  D_m = \sum_{i=0}^{m-1} b_i .
+\end{equation}
+Telescoping \eqref{eq:S} gives the exact multiplier identity
+\begin{equation}\label{eq:mult}
+  x_m = \frac{3^m x_0 + A_m}{2^{D_m}},
+  \qquad A_m \in \Z_{>0},
+\end{equation}
+so that $\log_2 x_m - \log_2 x_0 = m\log_2 3 - D_m + \varepsilon_m$ with
+$0 \le \varepsilon_m = \sum_{i<m}\log_2(1 + 3^{-1}x_i^{-1}) \le \sum_{i<m} x_i^{-1}$,
+a bounded correction in the \emph{high regime} $x_i \ge 2^{12}$ (say).  Thus the
+quantity
+\begin{equation}\label{eq:deficit}
+  \delta_m := m\log_2 3 - D_m
+\end{equation}
+is, up to the bounded $\varepsilon_m$, the logarithmic height $\log_2(x_m/x_0)$ of
+the orbit above its start.  We call $\delta_m > 0$ \emph{sub-equilibrium}
+(the orbit has risen), $\delta_m < 0$ \emph{super-equilibrium} (it has fallen).
+
+\paragraph{The Haar law.}  Identifying $\mathcal O$ with its closure
+$\Z_2^\times \cap (2\Z_2 - 1)$ and taking Haar measure, the accelerated valuations
+$b_i$ are i.i.d.\ with
+\begin{equation}\label{eq:haar}
+  \Pr[b = j] = 2^{-j}\quad (j \ge 1),
+  \qquad \E[b] = 2 > \log_2 3 = 1.58496\ldots
+\end{equation}
+(the exact cylinder law).  Hence under Haar measure $\delta_m \to -\infty$ almost
+surely: a typical orbit descends, and $D_m/m \to 2$.  The Collatz difficulty is the
+gap between this measure-theoretic statement and the corresponding pointwise one
+for a single deterministic orbit.
+
+\section{The pointwise valuation problem}
+
+Fix a high floor $v \ge 2^{12}$.  An \emph{infinite high-regime tail} is an orbit
+$(x_i)_{i\ge0}$ of $S$ with $x_i \ge v$ for all $i$.  Recall
+$\delta_m = m\log_2 3 - D_m$, which by \eqref{eq:mult} equals the logarithmic height
+$\log_2(x_m/x_0)$ up to the bounded high-regime correction $\varepsilon_m$.  A
+\emph{single-tail counterexample} is an infinite high-regime tail along which the
+valuation excess $D_m - m\log_2 3$ is \emph{bounded above}---equivalently
+\begin{equation}\label{eq:subeq}
+  \delta_m = m\log_2 3 - D_m \ge -C\quad\text{for all }m,
+  \qquad\text{i.e.}\qquad D_m \le m\log_2 3 + C ,
+\end{equation}
+so the orbit's height never falls more than $C$ below its start: it ascends or
+hovers above the floor forever, never accumulating enough valuation excess to be
+pulled back below it.
+
+\begin{conjecture}[Pointwise valuation theorem, weak form]\label{conj:pvt}
+No single-tail counterexample exists.  Equivalently, along every infinite
+high-regime tail,
+\[
+  \sup_m\bigl(D_m - m\log_2 3\bigr) = +\infty ,
+\]
+that is, $\delta_m = m\log_2 3 - D_m$ is unbounded \emph{below}.
+\end{conjecture}
+
+This is the form the reduction requires (\S4): it asserts only that the valuation
+excess cannot stay bounded above, equivalently that every high-regime tail
+eventually accumulates excess $D_m - m\log_2 3 \to +\infty$ forcing a descent.  A
+\emph{stronger} statement, which would suffice but is \emph{not} equivalent, is the
+asymptotic-density form
+\[
+  \textbf{PVT}_{\mathrm{strong}}:\qquad
+  \liminf_{m\to\infty}\frac1m\sum_{i=0}^{m-1}\vv(3x_i+1) > \log_2 3 .
+\]
+The two differ genuinely: a tail with $D_m = m\log_2 3 + \sqrt m$ has
+$\sup_m(D_m - m\log_2 3) = +\infty$ (consistent with the weak conclusion) yet
+$D_m/m \to \log_2 3$ (violating the strong one).  The strong form is moreover
+misaligned with the extremal survivor of \S3, whose tilted valuation law has mean
+exactly $\log_2 3$; we therefore take the weak form as the conjecture and treat the
+strong form as one possible route.
+
+\begin{remark}[On the sign]
+A single-tail counterexample has height bounded \emph{below}, not above: it never
+returns far below its start.  A genuinely divergent tail has height unbounded
+\emph{above}, which Conjecture~\ref{conj:pvt} does not exclude---what it excludes is
+a tail that fails to fall back.  The quantity forced to $+\infty$ is the valuation
+excess $D_m - m\log_2 3 = -\delta_m$.
+\end{remark}
+
+\section{Residue stabilization reformulation}\label{sec:residue}
+
+The pointwise content can be restated as a purely arithmetic condition on the
+$2$-adic residues of the orbit, which is sharper than equidistribution and isolates
+exactly the suffix-versus-fresh distinction.
+
+By the exact cylinder law, a length-$m$ valuation word $(b_0,\dots,b_{m-1})$ with
+$D_m = \sum_{i<m} b_i$ is realized precisely by one residue class modulo
+$2^{D_m+1}$; for the orbit of a start $x_0$ this canonical residue is
+\begin{equation}\label{eq:canres}
+  r_m \;=\; x_0 \bmod 2^{D_m+1}.
+\end{equation}
+Extending the word by one step adds $b_m$ to the modulus exponent, so the residues
+\emph{lift},
+\begin{equation}\label{eq:lift}
+  r_{m+1} \;=\; r_m + k_m\, 2^{D_m+1}, \qquad 0 \le k_m < 2^{b_m},
+\end{equation}
+where the \emph{lift digit} $k_m$ reads off bits $D_m+1,\dots,D_m+b_m$ of $x_0$.
+
+The canonical residue has an explicit closed form in the affine data of the word.
+Writing $A_0 = 0$, $A_{m+1} = 3A_m + 2^{D_m}$ (so $A_m = \sum_{j<m} 3^{m-1-j}2^{D_j}$),
+the realization condition is $v_2(3^j x + A_j) = D_j$ for all $j$, whose step-$m$
+instance $3^m x + A_m \equiv 2^{D_m}\pmod{2^{D_m+1}}$ inverts to
+\begin{equation}\label{eq:resclosed}
+  r_m \;\equiv\; 3^{-m}\,\bigl(2^{D_m} - A_m\bigr) \pmod{2^{D_m+1}}.
+\end{equation}
+(Equivalently \eqref{eq:resclosed} is the assertion that $x_m = (3^m x_0+A_m)/2^{D_m}$
+is odd; it is verified directly against the orbit for every test integer, including the
+record ascent.)  For a \emph{generic} confined word $A_m$ is a sum of positive $S$-units
+of size $\asymp 2^{D_m}$, so \eqref{eq:resclosed} returns a residue $r_m \asymp 2^{D_m}
+\asymp 3^m$ filling the cylinder; the lift digit $k_m$ is then nonzero with the rate
+below.  For a fixed integer $x_0$ the same expression collapses to $x_0$, and
+$k_m = 0$ precisely once $2^{D_m+1} > x_0$: stabilization is nothing but the finiteness
+of $x_0$, and the lift arithmetic itself carries no further obstruction---the content is
+the coexistence of stabilization with confinement.
+
+\begin{proposition}[Integer realization $=$ residue stabilization]\label{prop:stab}
+A positive integer $x_0$ realizes the infinite valuation word $(b_i)_{i\ge0}$ if and
+only if its canonical residues stabilize, i.e.\ $r_m = x_0$ for all $m$ with
+$2^{D_m+1} > x_0$; equivalently $k_m = 0$ for all sufficiently large $m$.
+\end{proposition}
+
+\begin{proof}
+If $x_0 \in \N$ then $D_m \to \infty$, so eventually $2^{D_m+1} > x_0$, whence
+$r_m = x_0 \bmod 2^{D_m+1} = x_0$ by \eqref{eq:canres}; then \eqref{eq:lift} forces
+$k_m = 0$.  Conversely, $k_m = 0$ for $m \ge M$ means $r_m$ is constant
+$= r_M =: x_0 < 2^{D_M+1}$, an ordinary integer realizing the word.
+\end{proof}
+
+Thus the (weak) pointwise valuation theorem is equivalent to:
+\begin{equation}\label{eq:pvtres}
+  \boxed{\;\text{no infinite sub-equilibrium survivor word has eventually-zero lift
+  digits}\;}
+\end{equation}
+equivalently, no such word's nested $2$-adic cylinders stabilize to an ordinary
+positive integer.  This sharpens the open point: a Haar-typical survivor word
+defines a genuine (non-eventually-zero) $2$-adic integer, and the question is
+whether any survivor word instead has an eventually-zero $2$-adic tail---a positive
+integer.
+
+The lift digits make the measure structure explicit and the gap concrete.  For a
+Haar start the high bits are uniform, so $\Pr[k_m = 0 \mid b_m] = 2^{-b_m}$ and
+$\Pr[k_m = 0] = \E[2^{-b}] = 1/3$; conditioned on sub-equilibrium survival the rate
+is $\Pr[k_m = 0 \mid \text{survival}] \approx 0.28$ empirically (and $\le 1/2$
+since $b \ge 1$).  Either way it is bounded away from $1$, so eventual
+stabilization---an unbroken run $k_m = 0$ for all $m \ge M$---has probability zero,
+with an explicit per-step rate.  The open content is precisely that this measure-zero
+event is the set of \emph{integers}: fresh realization below $X$ asks $r_m \le X$
+(gated by the $3^m$ height bound of \S5), whereas suffix realization
+asks only $r_m = x_0$ eventually, which pays no fresh height.  Excluding an
+eventually-zero-lift sub-equilibrium survivor is the missing bridge.
+
+\section{The annealed theorem}
+
+The measure-theoretic version of Conjecture~\ref{conj:pvt} is provable, with an
+explicit Lyapunov function.  Model the high-regime tail by the Haar law
+\eqref{eq:haar}: $b_i$ i.i.d.\ geometric, with height increment
+$\Delta h = \log_2 3 - b$, the path \emph{killed} when the cumulative height $h$
+drops below $0$ (it returns below the floor), and surviving paths weighted by the
+\emph{correction mass} $\prod 3\cdot 2^{-b}$.  Let $\mathcal L$ be the resulting
+correction-weighted, floor-killed transfer operator on heights.
+
+\begin{proposition}[Annealed valuation theorem]\label{prop:annealed}
+The function $F(h) = 2^{-sh}$ satisfies $(\mathcal L F)(h) \le \rho(s)\,F(h)$ for
+every $h \ge 0$ and $0 < s < 2$, where
+\begin{equation}\label{eq:rho}
+  \rho(s) = 3^{\,1-s}\,\frac{2^{\,s-2}}{1 - 2^{\,s-2}}, \qquad \rho(0) = \rho(1) = 1 .
+\end{equation}
+At $s = \tfrac12$ this has the closed form
+\[
+  \rho(\tfrac12) = \frac{\sqrt3}{2\sqrt2 - 1} < 1 .
+\]
+Consequently $\mathcal L$ has spectral radius $\le \sqrt3/(2\sqrt2-1) = 0.9473 < 1$:
+under Haar measure the correction mass of a sub-equilibrium tail decays at least
+geometrically.
+\end{proposition}
+
+\begin{proof}
+With $\Pr[b=j]=2^{-j}$ and weight $3\cdot 2^{-b}$, and $F(h+\Delta h)/F(h) =
+2^{-s(\log_2 3 - b)}$, killing only removes nonnegative terms, so
+\[
+  \frac{(\mathcal L F)(h)}{F(h)}
+  \le \sum_{b\ge1} 2^{-b}\,(3\cdot 2^{-b})\,2^{-s(\log_2 3 - b)}
+  = 3\cdot 3^{-s}\sum_{b\ge1} 2^{(s-2)b}
+  = 3^{1-s}\frac{2^{s-2}}{1-2^{s-2}} = \rho(s),
+\]
+using $2^{-s\log_2 3} = 3^{-s}$ and the geometric sum (convergent for $s<2$).  The
+endpoints are $\rho(0) = 3\cdot\tfrac14/(1-\tfrac14) = 1$ and
+$\rho(1) = 1\cdot\tfrac12/(1-\tfrac12) = 1$.  At $s = \tfrac12$,
+$\rho(\tfrac12) = \sqrt3\,\tfrac{1}{2\sqrt2}\big/\bigl(1 - \tfrac{1}{2\sqrt2}\bigr)
+= \sqrt3/(2\sqrt2 - 1)$, and $\sqrt3/(2\sqrt2-1) < 1 \iff \sqrt3 < 2\sqrt2 - 1$,
+which on squaring twice reduces to $3 < 4$.  The Collatz--Wielandt bound then gives
+spectral radius $\le \rho(\tfrac12) < 1$.
+\end{proof}
+
+\begin{remark}[Optimal tilt]
+The minimum of $\rho$ on $(0,1)$ is attained numerically at $s^\ast \approx 0.562$,
+with $\rho(s^\ast) \approx 0.9465$, a marginally better constant
+($\tfrac{d}{ds}\log\rho|_{0} = -\log 3 + \tfrac43\log 2 < 0$ since $16 < 27$ forces
+the minimum into the interior).  We state Proposition~\ref{prop:annealed} at
+$s = \tfrac12$ because $\rho(\tfrac12) = \sqrt3/(2\sqrt2-1)$ is a clean closed form
+whose strict inequality $< 1$ is machine-checked in \texttt{TailLyapunov.lean}
+(reducing to $3 < 4$).
+\end{remark}
+
+\begin{remark}[The gap is genuine]
+Replacing $\log_2 3$ by its convergents from above ($8/5, 65/41, 485/306,\dots$)
+gives $\rho_{\min} = 0.941, 0.9464, 0.9465,\dots \to 0.9465$: the gap
+$1-\rho_{\min} = 0.0535$ does not collapse at the true equilibrium, but is a fixed
+spectral gap.  The endpoints $\rho(0)=\rho(1)=1$ are the annealed-critical weights;
+the floor-killing is what lets the optimal tilt sit strictly between them.
+\end{remark}
+
+\begin{remark}[The extremal survivor is unexotic]
+The worst surviving path is the Lyapunov-tilted measure
+$\Pr_{\mathrm{tilt}}[b]\propto 2^{(s^\ast-2)b}$, geometric with $\Pr[b{=}1]=0.63$
+and \emph{mean exactly $\log_2 3$}: the extremal sub-equilibrium tail sits precisely
+at the equilibrium boundary, with no Sturmian or periodic fine structure.  The
+pointwise theorem therefore need not contend with pathological symbolic dynamics,
+only with this single equilibrium tilted-geometric process.
+\end{remark}
+
+\section{Why this is the whole problem}
+
+Conjecture~\ref{conj:pvt} is the sole open input to a bounded-deficit reduction of
+the Collatz conjecture.  Briefly (full details in the companion
+manuscript~\cite{companion}): the reduction proceeds through two statements.
+
+\begin{description}
+\item[Exit inequality.] Completed high-regime excursions (an orbit rising to
+  $\mathrm{peak} \ge v^2/2^{A_0}$ above a running-minimum floor $v$ and returning)
+  do not chain: the transfer graph $\mathcal G_{A_0}$ has no edges.  This is
+  supported by an exact certificate ($A_0 = 6$: among $4.35\times10^6$ critical
+  seeds below $10^9$, zero edges).
+\item[Single-tail exclusion.] An orbit cannot \emph{avoid} completing excursions by
+  ascending forever above a final floor.  This is precisely
+  Conjecture~\ref{conj:pvt}.
+\end{description}
+
+\noindent
+Together they bound the deficit: an unbounded-deficit orbit either chains
+infinitely many completed critical excursions (excluded by the exit inequality) or
+ascends in a single sub-equilibrium tail (excluded by Conjecture~\ref{conj:pvt}).
+Bounded deficit yields the Collatz conjecture modulo elimination of cycles with
+$\ge 92$ odd steps~\cite{companion}.  The companion's other inputs are settled: the
+$2$-adic word budget resets exactly after every valuation word---the accelerated
+map relabels the free parameter by the unit $3^{|w|}$ (machine-checked,
+\texttt{WordScrambling.lean})---and the annealed tail gap is
+Proposition~\ref{prop:annealed} (rate machine-checked,
+\texttt{TailLyapunov.lean}).  Thus
+\[
+  \underbrace{\text{word reset}}_{\text{checked}}
+  + \underbrace{\text{annealed tail gap}}_{\text{proved}}
+  + \underbrace{\text{exit inequality}}_{\text{certified}}
+  + \underbrace{\text{Conjecture~\ref{conj:pvt}}}_{\text{open}}
+  \;\Longrightarrow\;
+  \text{bounded deficit}
+  \;\Longrightarrow\;
+  \text{Collatz (mod cycles)} .
+\]
+Conjecture~\ref{conj:pvt} is the pointwise upgrade of
+Proposition~\ref{prop:annealed} and coincides with the formalization's
+equidistribution hypothesis \texttt{cellSeqNu2\_equidistributed}.
+
+\section{Localization: elimination of the natural mechanisms}\label{sec:approaches}
+
+This section is the technical core of the reduction.  We examine, in increasing
+abstraction, every natural mechanism that might force the weak PVT, and show by proof or
+by computation that each fails---not arbitrarily, but for a structural reason that
+sharpens the location of the obstruction.  The cumulative effect is to drive the
+problem to the single deterministic statement of \S\ref{sec:terminal}: the confined
+counterexample word is symbolically and statistically generic, so growth obstructions,
+deterministic and finite-state Lyapunov functions, well-foundedness by counting, Baker
+and $S$-unit near-cycle control, word-level entropy and complexity, $\times2,\times3$
+entropy rigidity, and $p$-adic scenery overlap each fall short, and the residual content
+is purely the arithmetic realizability of the word by a fixed integer.  The negative
+results are therefore not a list of failures but the proof that the reduction is
+correctly localized.
+
+\subsection{Growth obstruction (contrapositive)}
+Suppose \eqref{eq:subeq} holds along an infinite high-regime tail.  By
+\eqref{eq:mult} the multiplier $3^m/2^{D_m} \ge 2^{-C}$ is bounded below, so the
+orbit does not contract; with the positive affine terms $A_m$ it tends to grow.
+The aim is to show that sustained growth forces $2$-adic configurations
+incompatible with low future valuations:
+\[
+  \text{sub-equilibrium average}
+  \;\Rightarrow\; \text{growth}
+  \;\Rightarrow\; \text{forced large or fresh valuations}
+  \;\Rightarrow\; \text{contradiction.}
+\]
+Here the word-reset theorem is the lever: realizing any valuation word consumes its
+low bits and re-exposes the free parameter through the $2$-adic unit $3^{|w|}$, so
+no finite word can store hidden future low valuations for free.
+
+\subsection{A deterministic Lyapunov inequality}
+Proposition~\ref{prop:annealed} uses the annealed Lyapunov $F(h) = 2^{-sh}$.  A
+pointwise proof would follow from a deterministic potential carrying residue
+information,
+\[
+  \Phi(x,h) = 2^{-sh}\,G(x \bmod 2^r)
+  \quad\text{or}\quad
+  \Phi(x,h) = 2^{-sh}\,G(x \bmod 2^r,\; x \bmod 3^q),
+\]
+satisfying a finite-state sub-eigenvector inequality
+$\Phi(Sx, h + \log_2 3 - b) \le \rho\,\Phi(x,h)$ with $\rho < 1$ on the high-regime
+states.  A direct search resolves the existence but exposes the obstruction.
+Building the residue-resolved, correction-weighted, $s^\ast$-tilted transfer
+operator $M_r$ on odd residues modulo $2^r$, its Perron eigenvalue is
+\emph{stable},
+\[
+  \rho(M_r) = 0.94650 \quad\text{for } r = 6,8,10,12,
+\]
+matching the annealed bound of Proposition~\ref{prop:annealed} with a uniform gap
+$1 - \rho = 0.0535$, and the Perron eigenvector $G_r$ is an exact finite-state
+Lyapunov function ($M_r G_r = \rho\,G_r$).  However $G_r$ does \emph{not} stabilize:
+its dynamic range grows geometrically, $\max G_r / \min G_r \approx (\sqrt3)^{\,r}$
+($14.6, 43, 125, 360$ at $r = 6,8,10,12$).  Thus a finite-state Lyapunov function
+exists at every resolution with a uniform spectral gap, but no \emph{single
+bounded} $G$ suffices; the unbounded range is precisely the obstruction to passing
+from the annealed inequality to a deterministic one---it is the measure-to-pointwise
+gap in concrete form.
+
+\subsection{Well-foundedness of the survivor tree}\label{sec:tree}
+Equivalently, prove that the height-conditioned survivor tree---the tree of
+$2$-adic cylinders realizing a length-$m$ sub-equilibrium prefix above the
+floor---admits no infinite branch carried by a single positive integer.  Here the
+gating is by \emph{height}, not by count: the survivor tree is count-supercritical
+(the number of length-$m$ sub-equilibrium valuation words grows like $3^m$,
+branching $\beta \to 3$), but a length-$m$ word has cylinder modulus
+$2^{D_m+1} \approx 3^m$, so its least positive representative is $\approx 3^m$.
+Consequently, among integers below $X$ only survivor branches of depth
+$\lesssim \log_3 X$ are realized---the longest sub-equilibrium high-regime tail
+observed over $n \le 10^8$ has depth $240 \sim \log X$, every integer's tail being
+finite with only logarithmically growing supremum.  By
+Proposition~\ref{prop:annealed} the tree is also measure-subcritical.  The
+remaining content is the suffix-versus-fresh distinction: the height bound $3^m$
+gates \emph{fresh} realization of a prescribed tail, but a tail occurring as a
+\emph{suffix} of an already-high divergent orbit pays no fresh height.  In the
+language of \S\ref{sec:residue}, a suffix of a fixed positive integer corresponds
+to eventual stabilization of the nested $2$-adic cylinders (lift digits $k_m = 0$
+eventually); the open problem is to exclude such eventual stabilization inside the
+sub-equilibrium survivor tree.
+
+A natural attack is a \emph{zero-lift compensation} mechanism: that a run of zero
+lift digits (a stretch where the orbit consumes no fresh initial bits) forces the
+local valuation average above $\log_2 3$, contradicting sub-equilibrium.  This
+mechanism does \emph{not} hold in any cheap form.  Since $k_m = 0$ has probability
+$2^{-b_m}$, conditioning on it \emph{selects} low valuations: $\E[b_m \mid k_m = 0]
+= \sum_b b\,4^{-b} / \sum_b 4^{-b} = 4/3 < \log_2 3$ under Haar, and $\approx 1.57$
+conditioned also on survival---a downward, not upward, bias.  Empirically the zero
+lifts are moreover \emph{positively} correlated
+($\Pr[k_{m+1} = 0 \mid k_m = 0] = 0.31 > 0.28 = \Pr[k_{m+1} = 0]$), and the longest
+zero-lift sub-equilibrium suffix grows like $\log X$, not bounded.  Thus the
+zero-lift subtree carries no deterministic valuation compensation: it is the
+integer-orbit case, where the only force toward descent is the per-orbit average
+$\E[v_2] = 2 > \log_2 3$ itself---i.e.\ exactly the open pointwise statement.  This
+is one more closed shortcut.
+
+\subsection{Adversarial realizability}
+The extremal annealed survivor is the equilibrium tilted-geometric process.  One
+may search for valuation words $w$ with that statistics and test (i) $2$-adic
+realizability (expected: yes), (ii) the least positive representative
+$n_{\min}(w)$, (iii) whether the actual orbit stays above the floor, (iv) whether
+such words concatenate, and (v) whether $n_{\min}$ of a concatenation grows too fast
+to be realized by a single orbit.  A height-impossibility at step (v)---admissible
+words whose least representatives outrun any single orbit---would be a direct
+pointwise obstruction.
+
+\subsection{Endpoint transference and the Baker route}\label{sec:baker}
+The only route that engages the orbit's global arithmetic rather than a finite-state
+or measure model is Diophantine.  Over a subblock $i < j$ the affine identity gives
+$2^{D_{i,j}} x_j = 3^{j-i} x_i + A_{i,j}$, hence
+\[
+  \Lambda_{i,j} := D_{i,j}\log 2 - (j-i)\log 3 - \log(x_j/x_i)
+  = -\log\!\Bigl(1 + \tfrac{A_{i,j}}{3^{j-i} x_i}\Bigr),
+\]
+which is automatically tiny: the moving endpoint $\log(x_j/x_i)$ absorbs the linear
+form, so Baker's theorem does not directly bound $D_{i,j}\log 2 - (j-i)\log 3$.  It
+bites only on \emph{endpoint-comparable} subblocks, $x_j/x_i \in [2^{-B}, 2^B]$,
+where the near-relation $N_{i,j} = |D_{i,j} - (j-i)\log_2 3|$ is forced large by
+Baker's effective lower bound.  This suggests:
+\begin{conjecture}[Sub-equilibrium tail transference]\label{conj:transfer}
+An infinite high-regime sub-equilibrium tail must either \textup{(I)} contain
+infinitely many endpoint-comparable subblocks, producing near-relations
+$2^{D_{i,j}} \approx 3^{j-i}$ of Baker quality forbidden beyond a bounded depth; or
+\textup{(II)} grow persistently, its residues modulo $2^r$ equidistributing often
+enough to force $\limsup_m(D_m - m\log_2 3) = +\infty$.
+\end{conjecture}
+
+A census over $X = 3\times10^8$ settles which case is operative.  Among the maximal
+sub-equilibrium tails (length $\ge 40$), \textbf{$99.8\%$ are growing}, not hovering:
+the record tail ($n = 279{,}070{,}689$, length $255$) rises through a value range of
+$\delta \in [-2.83, 19.91]$, a factor $7\times10^6$.  So the operative case is
+\textup{(II)}, pure equidistribution---the long sub-equilibrium tails are growing
+ascents, not near-cycles.  The Baker structure of case \textup{(I)} is nonetheless
+\emph{present as local subblocks}: within the record tail the near-equilibrium
+endpoint-comparable subblocks cluster exactly at the convergents of $\log_2 3$
+($8/5, 19/12, 65/41, 84/53, 485/306$), with minimal near-relation
+$N = 0.003$ at the convergent $84/53$.  Thus Baker governs the hovering substructure,
+but the dominant obstruction is the equidistribution of the growing ascent, exactly
+as the bottom-line diagnosis predicts.
+
+This fixes the role of Baker: not a proof of mixing, but a \emph{detector} of the
+structured (Diophantine) mode of equidistribution failure, leaving only the
+unstructured growing mode.  In the strongest shape:
+
+\begin{conjecture}[Transference, conditional form]\label{conj:transcond}
+An infinite high-regime sub-equilibrium tail either \textup{(I)} contains infinitely
+many endpoint-comparable subblocks whose pairs $(D_{i,j}, j-i)$ lie in Baker-quality
+convergent strips of $\log_2 3$, or \textup{(II)} has $\log x_t \to +\infty$ with no
+recurrent endpoint-comparable subblocks---a genuine growing-orbit equidistribution
+problem.  The companion's near-relation bound excludes \textup{(I)}; only
+\textup{(II)} remains, and it is not a Baker problem.
+\end{conjecture}
+
+Decomposing the record ascent ($R = 19.9$ over $99$ odd steps, mean $b = 1.38$) into
+hovering blocks (height range $\le 1.5$) and rising steps, the ascent is a
+\emph{staircase}: $88.5\%$ of the rise is carried by ${\sim}20$ near-equilibrium
+hovering blocks (mean $b = 1.36$) at successively higher levels, not by large jumps.
+Each hovering block is a Baker near-relation, but they sit at distinct heights.
+Indeed the $2178$ endpoint-comparable near-relation subblocks have mid-heights
+spanning the entire ascent, $[-1.56, 19.86]$.  This is the lifted/braid picture: the
+torus $(\nu_2, \nu_3) \bmod q$ \emph{projection} shows the orbit repeatedly visiting
+the near-relation skeleton, but the retained height coordinate
+$\log_2(x_m/x_0) \approx m\log_2 3 - D_m$ separates those visits into different
+strands, so the growing orbit winds \emph{past} the skeleton without chaining it into
+a near-cycle.  Baker bounds each strand; the height separation prevents their
+composition---which is precisely why a growing ascent escapes the cycle-style
+argument.  Finally, the equidistribution failure that does occur is
+\emph{unstructured}: the valuation concentration along the ascent is fully captured
+at modulus $4$ ($\Pr[x \equiv 3 \bmod 4] = 0.66$ versus Haar $0.5$, giving
+$\E_\mu[v_2] = 1.60$), and is identical at moduli $4, 16, 64$---a flat
+$x \equiv 3 \pmod 4$ bias with no finer Diophantine lock.  The remaining theorem is
+therefore exactly: a growing deterministic orbit cannot sustain this $x \equiv 3
+\pmod 4$ over-visiting forever.
+
+Resolving the architecture of that over-visiting pins the obstruction precisely.
+Along the sub-equilibrium ascents, $\Pr[x \equiv 3 \bmod 4] = 0.70$ is sustained not
+by long runs but by \emph{biased transitions}: the induced two-state chain on
+$x \bmod 4$ has $\Pr[3 \to 3] = 0.67$ and $\Pr[1 \to 3] = 0.71$, both far above the
+Haar value $\tfrac12$, with stationary mass $0.68$ on the $3$-class.  The
+$3 \bmod 4$ runs themselves (the hard runs) are \emph{short}---mean length $3$,
+maximum $28$---so the bias is \emph{not} a long-hard-run phenomenon, and is not
+bounded by the hard-run subcriticality of the companion.  Since $x \to 3 \bmod 4$ is
+decided by a single bit of $x$, the over-visiting is exactly a bit-level
+equidistribution statement: the minimal obstruction is whether a growing orbit can
+hold $\Pr[3 \to 3]$ above $\tfrac12$ forever.  This is sharper than equidistribution
+of all residues and is the cleanest current form of the pointwise gap:
+\[
+  \boxed{\;\text{No growing positive orbit visits } 3 \bmod 4 \text{ with asymptotic
+  frequency high enough to keep } \overline{v_2} < \log_2 3.\;}
+\]
+
+We summarise the resulting geometry, which is consistent and defensible without any
+formal knot theory.  The torus remains the natural quotient for the winding
+variables $(\nu_2, \nu_3)$, but the dynamically relevant object is its height lift.
+In that lift the apparent recurrent visits to the Baker near-relation skeleton
+separate into height-ordered strands; the projection behaves like a torus diagram of
+a braid, in which crossings are not intersections.  Baker controls each strand
+(eliminating the structured, near-cyclic mode); the height ordering prevents their
+composition; and what survives is a flat, bit-level $3 \bmod 4$ over-visitation along
+a growing ascent---the irreducible pointwise equidistribution of $v_2$, with no
+structured arithmetic explanation remaining.
+
+One final reduction shows that even the mod-$4$ statement cannot be closed by
+finite-state reasoning, and locates the irreducibility exactly.  Unconditionally---over
+all odd residues $x < 2^N$---the induced mod-$4$ transitions are \emph{exactly} Haar:
+$\Pr[y \equiv 3 \bmod 4 \mid x \equiv a \bmod 4,\, b] = \tfrac12$ for every state $a$
+and every valuation $b$ (the accelerated map preserves Haar measure).  Thus the ascent
+biases $0.67, 0.71$ are pure \emph{selection}, an artifact of conditioning on the rare
+growing tails, not a small-modulus mechanism.  Moreover a \emph{free} two-state Markov
+chain carrying those biased transitions sustains $\overline{v_2} < \log_2 3$ forever
+with only bounded (geometric, mean ${\approx}3$) runs.  So no contradiction can be
+extracted from the mod-$4$ frequency or the run architecture alone: a hypothetical
+sub-equilibrium tail is consistent with every finite-state, Markov, and low-modulus
+model.  The contradiction can come only from the fact that an actual orbit's
+transitions are \emph{not} free---they are forced by the deterministic map, and a
+single deterministic orbit must equidistribute its valuations to $\E[v_2] = 2$.  This
+is the precise sense in which the pointwise valuation theorem is irreducible: it is
+equivalent to the equidistribution of $v_2$ along one deterministic orbit, a statement
+for which no method is currently known, and to which---this manuscript shows---every
+structured, finite, measure-level, and Diophantine approximation reduces without
+closing.
+
+\subsection{The \texorpdfstring{$S$}{S}-unit identity}\label{sec:sunit}
+The one route that sees the $2$-adic and archimedean sides at once is the explicit
+correction identity.  Unrolling the accelerated map gives
+\begin{equation}\label{eq:sunit}
+  2^{D_m} x_m - 3^m x_0 \;=\; A_m \;=\; \sum_{j=0}^{m-1} 3^{m-1-j}\, 2^{D_j},
+\end{equation}
+a sum of $S$-units over $S = \{2,3\}$, with \emph{all terms positive}.  Each term has
+$\log_2 T_j = (m-1)\log_2 3 - \delta_j$ with $\delta_j = j\log_2 3 - D_j =
+\log_2(x_j/x_0)$, so $A_m$ is dominated by the orbit's \emph{lowest} points.  This
+suggests:
+\begin{conjecture}[$S$-unit transference]\label{conj:sunit}
+For an infinite high-regime sub-equilibrium tail, the exponent polygon
+$\{(D_j, j)\}$ of \eqref{eq:sunit} contains infinitely many endpoint-comparable
+near-relation edges whose slopes are Baker-quality convergents of $\log_2 3$; since
+the companion machinery forbids an infinite chain of such edges, the tail cannot
+exist.
+\end{conjecture}
+Computed on the record ascent, the dominance structure is informative but does not by
+itself confirm Conjecture~\ref{conj:sunit}.  $A_m$ is dominated by a \emph{few}
+low-$\delta$ terms ($4$ within one bit of the maximum, near the middle of the
+ascent), the $\delta$-path dips $28$ times over $99$ steps (genuine local structure,
+though positivity precludes true cancellation), and the convergent/Baker edges appear
+only in the \emph{local} block densities---not in the coarse convex hull, whose two
+edges sit at slope ${\approx}1.38$, off the convergents.  Thus the $S$-unit view
+recovers the same split as the geometric one---low-point domination, local Baker
+strands, height-separated rises---and converts the obstruction into the geometry of
+exponent polygons, but it does not compose the local strands into a forbidden chain.
+Because $A_m > 0$ admits no cancellation, the Subspace-Theorem mechanism does not
+apply directly; the relevant tool would be a convex-geometric domination bound, and
+whether such a bound forces the hull edges onto Baker-controlled convergent slopes is
+exactly Conjecture~\ref{conj:sunit}---open, and of the same irreducible character as
+the equidistribution statement it would replace.
+
+\subsection{Symbolic complexity and the rigidity dichotomy}\label{sec:complexity}
+The $p$-adic Littlewood programme of Badziahin--Bugeaud--Einsiedler--Kleinbock
+\cite{bbek} establishes, for a mixed real/$p$-adic Diophantine problem of exactly our
+type, a \emph{complexity dichotomy}: a putative counterexample word can be neither too
+simple (subexponential symbolic complexity, or recurrent, forces the desired
+conclusion) nor genuinely random (high complexity forces equidistribution). The
+homogeneous-dynamics equidistribution architecture of Einsiedler--Margulis--Venkatesh
+\cite{emv} and Lindenstrauss--Mohammadi--Wang--Yang \cite{lmwy}---most points generic
+$\Rightarrow$ extra invariance from nearby generic points $\Rightarrow$ either Haar or
+a closed orbit of small volume---is the proof shape this entire programme imitates
+abstractly. Neither is a transferable tool: Collatz is not a unipotent flow on a
+homogeneous space, so it carries no spectral gap, no Ratner theorem, and no classified
+intermediate subgroups. What they supply is the precise form the residual obstruction
+must take:
+\begin{conjecture}[PVT complexity--rigidity dichotomy]\label{conj:complexity}
+Let $b_i = v_2(3x_i+1)$ be an infinite high-regime sub-equilibrium valuation word.
+If the word is not equidistributed with the Haar (geometric) law, then either
+\begin{enumerate}
+\item[(1)] it has low or recurrent symbolic complexity, forcing repeated
+endpoint-comparable near-relation blocks (the Baker case of
+Conjecture~\ref{conj:transfer}); or
+\item[(2)] it has positive entropy rate, which forces enough residue spreading to
+recover valuation equidistribution (the measure-rigidity case).
+\end{enumerate}
+\end{conjecture}
+The complexity of the actual sub-equilibrium words is therefore the deciding
+measurement, and it is unambiguous. Over all maximal high-regime sub-equilibrium
+ascents of length $\ge 80$ for $n \le 3\times10^8$, the ascent valuation word has
+marginal, pair-conditional, and triple-conditional entropies
+\[
+  H_0 = 0.859,\quad H_1 = 0.844,\quad H_2 = 0.857\ \text{nats},
+\]
+essentially flat under conditioning (the word is close to a product measure, not a
+low-order Markov chain), at $0.618$ of the Haar geometric entropy $2\ln 2 = 1.386$.
+The block-complexity counts $p(n) = 8, 47, 200, 679, 1925, 4763$ for $n = 1,\dots,6$
+give $\log p(n)/n = 2.08, 1.93, 1.77, 1.63, 1.51, 1.41$: exponential block growth,
+declining toward but staying well above the measure entropy. The sub-equilibrium
+words are thus firmly in case~(2)---\emph{high complexity, positive entropy rate}---not
+the low-complexity Baker case~(1). This is the favourable side of the dichotomy: the
+hypothetical infinite counterexample would be a positive-entropy word, exactly the
+regime in which the measure-classification template (\cite{emv,lmwy}, and in the pure
+$\times 2,\times 3$ setting Rudolph's theorem: positive entropy $\Rightarrow$
+Lebesgue) concludes equidistribution. The selection bias of sub-equilibrium survival
+lowers the entropy from Haar but does not collapse it to a structured low-complexity
+word. The obstruction is therefore sharpened from ``deterministic equidistribution of
+one orbit'' to ``positive-entropy measure rigidity for the Collatz valuation
+subshift''---a statement of the same irreducible character, but now located in the
+precise family ($\times 2,\times 3$ entropy rigidity, the companion's Furstenberg
+programme) where the only known unconditional theorems live, and where the missing
+ingredient is the homogeneous structure those theorems require rather than a vague
+appeal to randomness.
+
+Three further measurements confirm that the positive entropy is a genuine,
+per-orbit, scale-persistent property of the obstruction and not an artifact of
+pooling many short ascents.
+
+\emph{(i) The complexity is per-ascent, not aggregated.}  Averaged over individual
+maximal ascents, the fraction of distinct length-$n$ blocks within a \emph{single}
+ascent rises with $n$ as $0.05, 0.13, 0.26, 0.42, 0.58, 0.74$ ($n=1,\dots,6$): short
+blocks repeat (the alphabet is small) but $74\%$ of length-$6$ windows in one ascent
+are already distinct, with an average of $63$ distinct length-$6$ blocks per ascent.
+Each long ascent is individually high-complexity; the entropy does not come from
+superimposing many simple words.
+
+\emph{(ii) The empirical law is the maximum-entropy product measure at its mean.}  The
+ascent valuation law has $\Pr(b{=}1)=0.668$, $\Pr(b{=}2)=0.231$, mean $\bar b =
+1.471$ (below $\log_2 3$, the sub-equilibrium signature) and marginal entropy
+$H_0 = 0.921$ nats.  The geometric (maximum-entropy) law with the \emph{same} mean has
+entropy $0.923$ nats: the empirical measure sits within $0.002$ nats of the
+Gibbs/maximum-entropy measure at its own mean.  The obstruction is thus not a
+structured deviation from genericity but the generic product object itself, merely
+re-centred to the sub-equilibrium mean---which is exactly why the
+positive-entropy-forces-equidistribution heuristic is the relevant one, and why no
+finite-state or convergent-strip mechanism reaches it.
+
+\emph{(iii) Entropy persists across the braid strands.}  Stratifying by height
+$h_i = \log_2(x_i/x_{i_0})$ in unit-bit bands, the marginal entropy stays in
+$[0.67, 1.04]$ nats on every populated strand, rising from $0.72$ at the lowest band
+(where survival forces $b=1$ most strongly) to ${\approx}1.0$ in the bulk.  The lifted
+braid is therefore not concealing a low-complexity skeleton on individual strands:
+each height strand is itself positive-entropy, so the Baker/convergent machinery,
+which controls the low-complexity strandwise case, does not engage.  Recurrence is
+correspondingly loose---$53\%$ of length-$3$ blocks recur within their ascent at a
+mean return gap of $9.6$ steps, the loose recurrence of a product process, not the
+tight return times of a Baker-recurrent word.
+
+These measurements pin the terminal problem to its sharpest form.
+\begin{conjecture}[Collatz valuation entropy rigidity]\label{conj:entropyrig}
+Let $(b_i)_{i\ge0}$, $b_i = v_2(3x_i+1)$, be the valuation word of an infinite
+high-regime accelerated Collatz tail, and suppose the valuation subshift it generates
+has positive symbolic entropy.  Then the tail equidistributes:
+$\limsup_{m\to\infty}\frac1m\sum_{i<m} b_i > \log_2 3$ (indeed
+$\Pr(b{=}j)\to 2^{-j}$).
+\end{conjecture}
+Together with the low-complexity case---zero entropy or recurrence forces repeated
+endpoint-comparable near-relations, hence the Baker exclusion of
+Conjecture~\ref{conj:transfer}---this is the clean dichotomy the programme reduces to:
+\[
+  \text{zero entropy} \;\Rightarrow\; \text{Baker case},
+  \qquad
+  \text{positive entropy} \;\Rightarrow\; \text{entropy-rigidity case
+  (Conjecture~\ref{conj:entropyrig})},
+\]
+and the measurements above place the actual obstruction squarely in the second,
+generic, positive-entropy case---a Collatz analogue of $\times2,\times3$ entropy
+rigidity rather than a normality problem for one special orbit.
+
+\subsection{The rigidity dichotomy: available theorems and the missing one}\label{sec:rigidity}
+It is worth stating precisely where Conjecture~\ref{conj:entropyrig} sits relative to
+known mathematics, because the positive-entropy side is exactly the regime in which
+strong rigidity theorems \emph{are} available---in algebraic settings.  The lineage
+begins with Furstenberg's $\times2,\times3$ problem \cite{furstenberg}: the only
+closed infinite $t_a,t_b$-invariant subset of $\mathbb R/\mathbb Z$ ($a,b$
+multiplicatively independent) is the whole circle, with the measure-rigidity analogue
+left as a conjecture.  Rudolph \cite{rudolph} and Johnson \cite{johnson} resolved the
+positive-entropy case: a $t_a,t_b$-invariant ergodic measure with positive entropy is
+Lebesgue.  The higher-rank diagonalizable analogue---positive entropy plus a
+higher-rank algebraic action forces rigidity---is the Einsiedler--Katok--Lindenstrauss
+classification \cite{ekl}, with the effective semisimple and rank-$2$ equidistribution
+of \cite{emv,lmwy} carrying the same architecture (genericity, extra invariance from
+nearby generic points, or a small structured obstruction).
+
+Two of these are quantitatively closer to what a Collatz proof would need.  The
+effective Rudolph--Johnson theorem of Bourgain--Lindenstrauss--Michel--Venkatesh
+\cite{blmv} is the sharpest template: if a probability measure $\mu$ on
+$\mathbb R/\mathbb Z$ satisfies an \emph{entropy lower bound at a finite scale},
+$H_\mu(\mathcal P_N)\ge\rho\log N$, then some multiplicative translate $a^s b^t$ pushes
+$\mu$ quantitatively toward Lebesgue.  This is exactly the shape of statement our
+finite-$X$ entropy measurements ($H_0\approx0.92$, a definite fraction of the maximum)
+would feed, were the empirical valuation measure $t_a,t_b$-invariant.  And because our
+obstruction is now seen to be a symbolic/fractal positive-entropy object rather than a
+homogeneous-space one, the methodologically nearest tools may be the fractal-entropy
+methods of Hochman--Shmerkin \cite{hochmanshmerkin}, which prove Furstenberg- and
+Rudolph--Johnson-type rigidity through local entropy averages and projection theorems
+without passing through a Lie group.
+
+The honest statement is therefore:
+\begin{quote}
+The remaining obstruction lies on the positive-entropy side of the standard rigidity
+dichotomy.  In algebraic settings this is precisely where rigidity is available:
+Rudolph--Johnson \cite{rudolph,johnson} for $\times a,\times b$ invariant measures on
+the circle, and Einsiedler--Katok--Lindenstrauss \cite{ekl} and the effective theory
+\cite{emv,lmwy,blmv} for higher-rank homogeneous dynamics.  The Collatz valuation
+subshift, however, is not presently realized as an invariant measure for a homogeneous
+or algebraic action.  These theorems thus supply the correct template but not a proof.
+\end{quote}
+The closest precedent for the dichotomy itself---a counterexample word forced to be
+neither too simple nor too random---is the $p$-adic Littlewood complexity theorem of
+Badziahin--Bugeaud--Einsiedler--Kleinbock \cite{bbek}, which is structurally the model
+for Conjecture~\ref{conj:complexity}.  Realizing the Collatz valuation subshift as
+(or embedding it into) a system carrying a genuine $\times a,\times b$ or fractal
+self-similar structure---so that one of these positive-entropy rigidity theorems could
+bite---is the concrete form the remaining work now takes.
+
+\subsection{Which carrier: ultrametric obstruction and the Archimedean phase}\label{sec:carrier}
+There are two candidate carriers for such a realization, and a direct computation
+decides between them.  The first is the $2$-adic valuation-cylinder scenery: a
+valuation word $w$ of length $L$ with $D_w=\sum b_i$ pins its realizers in a residue
+class $r_w \bmod 2^{D_w+1}$, and a Hochman-style inverse theorem would seek
+\emph{near-overlaps}---distinct words whose canonical residues agree to anomalously high
+$2$-adic precision $v_2(r_w-r_{w'})$---forced by the scenery's entropy or dimension
+drop.  The sub-equilibrium scenery does have a genuine drop: its entropy dimension
+(symbol entropy divided by valuation scale) is $0.87$, against $0.99$ for the generic
+high-regime scenery.  But the census of $v_2(r_w-r_{w'})$ over distinct equal-$D$ words
+returns the \emph{opposite} of the overlap prediction.  The dimension-dropped
+sub-equilibrium words are nearly geometric in residue spacing (fine-scale excess
+$1.7\times$), \emph{less} clustered than the full-dimensional generic words
+($7.9\times$); and the high-$v_2$ tail is in any case only the trivial common-prefix
+length.  The reason is structural: the $2$-adic cylinder tree is \emph{ultrametric}, so
+two cylinders are nested or disjoint and can \emph{never} partially overlap.  The
+self-similar-overlap mechanism, which lives on the Archimedean coincidences of distinct
+affine images, has no home in the $2$-adic scenery; the dimension drop there manifests
+as a \emph{thinner tree}, not as overlaps.
+
+The carrier must therefore be Archimedean.  The natural object---pvt's
+$\theta_m = D_m\log 2 - m\log 3 \pmod 1$, the angle of $2^{D_m}/3^m$ on the circle,
+equal to $-\delta_m \bmod 1$---is exactly the $\times2,\times3$ phase on which BLMV's
+effective Rudolph--Johnson \cite{blmv} operates, and it is also precisely the
+exponent-polygon/height variable in which the Baker near-relations of
+\S\ref{sec:baker}--\S\ref{sec:sunit} were already found to be local and
+height-separated.  Measured along the sub-equilibrium ascents, the empirical phase
+measure $\mu_M = \frac1M\sum_{m<M}\delta_{\theta_m}$ equidistributes at coarse scale
+(binned entropy deficit $0.01$ bits at $8$ bins, $L^\infty$ discrepancy
+$\approx 0.02$ at every scale), carrying exactly the finite-scale entropy lower bound
+BLMV's hypothesis requires, while its fine-scale structure is the deterministic
+three-distance pattern of a low-discrepancy sequence rather than randomness.
+
+This unifies the two views of the obstruction.  On the $2$-adic side it is an
+ultrametric tree with an entropy-dimension deficit but, necessarily, no overlaps; on
+the Archimedean side it is an equidistributing $\times2,\times3$ phase whose only
+near-coincidences are the local, non-chaining Baker relations of the braid.  The
+Hochman--Shmerkin overlap route is thus blocked by ultrametricity, and the live bridge
+is the BLMV one: the remaining task is to upgrade the empirical equidistribution of
+$\theta_m$ to an \emph{approximate $\times2,\times3$ equivariance with controlled
+error}, so that the effective Rudolph--Johnson mechanism can convert its finite-scale
+entropy into the valuation excess $\E[b]>\log_2 3$ of Conjecture~\ref{conj:entropyrig}.
+
+Two further measurements of the phase process locate this missing equivariance
+precisely.  Writing the natural-log phase $\theta_m = D_m\ln 2 - m\ln 3 \pmod 1$, the
+transition is a skew rotation driven by the valuation word,
+\begin{equation}\label{eq:skew}
+  \theta_{m+1} = \theta_m + b_m\ln 2 - \ln 3 = \theta_m + \ln\!\big(2^{b_m}/3\big)
+  \pmod 1 .
+\end{equation}
+First, the valuation is \emph{independent of the phase}: the mutual information
+$I(b_m;\theta_m)$ is $0.0006$ bits at $8$ phase bins (rising only to $0.006$ at $64$,
+against $H(b)=1.24$ bits), and the conditional mean $\E[b\mid\theta\in I]$ is flat
+across bins ($[1.41,1.44]$ at $8$ bins).  There is no phase-dependent selection rule;
+$\theta_m$ is a genuine entropy-spreading rotation, the favourable case.  Second, and
+decisively, \eqref{eq:skew} exposes the exact obstruction.  Each Syracuse step advances
+the $\times 2$ coordinate by $b_m\ln 2$---carrying the full word entropy $H(b)=1.24$
+bits---but advances the $\times 3$ coordinate by \emph{exactly} $\ln 3$, deterministically,
+once per step (the factor $3$ of $3x+1$ is applied in lockstep).  The phase process is
+therefore $\times 2$-rich and $\times 3$-rigid: a rank-one entropy source inside the
+$\times 2,\times 3$ circle.  Its empirical measure is not a $\times 2,\times 3$-invariant
+measure---it carries no entropy transverse to the $\times 3$ direction---and it is
+exactly that transverse $\times 3$ invariance that Rudolph--Johnson and the effective
+theory \cite{rudolph,johnson,blmv} require.  The obstruction to closing the argument is
+thus sharpened from ``no homogeneous structure'' to the specific statement that the
+$\times 3$ direction of the Collatz phase is deterministic lockstep, supplying no
+$\times 3$ entropy for a measure-rigidity hypothesis to consume.
+\begin{conjecture}[Approximate phase equivariance]\label{conj:phaseequiv}
+Let $\mu_M = \frac1M\sum_{m<M}\delta_{\theta_m}$ be the empirical phase measure of a
+high-regime sub-equilibrium ascent of length $M$.  Then for a controlled finite family
+of pairs $(s,t)$ the translates $R_{s,t*}\mu_M$, $R_{s,t}(\theta)=\theta+s\ln2-t\ln3$,
+spread the finite-scale entropy of $\mu_M$ as the $\times2,\times3$ orbit family does in
+effective Rudolph--Johnson theory, up to $o(1)$ error at the relevant scale; whence
+$\mu_M$ equidistributes and the ascent cannot remain sub-equilibrium.
+\end{conjecture}
+Conjecture~\ref{conj:phaseequiv} is the single bridge that remains to be built, and the
+rank-one structure above is precisely the difficulty: the construction must manufacture
+$\times 3$ spreading that the deterministic Syracuse step does not natively provide.
+
+The most natural way to attempt that manufacture is reparametrization---variable-length
+blocks or a stopping-time clock, replacing the per-step pair $(b_m,1)$ by block
+exponents $(D_{m,L},L)$ so that the $\times 3$ coordinate $L$ acquires variation.  A
+direct measurement shows this cannot succeed, for an intrinsic reason.  Over the block
+cloud $\{(D_{m,L},L): 1\le L\le L_{\max}\}$ of the sub-equilibrium ascents, the
+conditional length variance grows \emph{sub}-linearly: $\Var(L\mid D)/D$ falls from
+$0.16$ to $0.10$ across $D=10,\dots,40$, sitting at or below the renewal constant
+$\sigma_b^2/\mu_b^3\approx0.17$ of a phase-randomized (shuffled-word) control with the
+same valuation marginal, with $H(L\mid D)$ equal for the two ($2.44$ vs $2.55$ bits).
+The conditional length is thus pinned to a band a few units wide---renewal
+fluctuation---so the $(\times2,\times3)$ exponent cloud is a thin strip of slope $\mu_b$
+with $2$-dimensional entropy \emph{rate} zero.  This is forced by the Diophantine
+confinement that defines the regime: a sub-equilibrium path keeps $(D_m,m)$ in a strip
+$m\log_2 3 - h_m \le D_m \le m\log_2 3$ whose width $h_m$ grows sub-linearly, so the
+exponent path is a one-dimensional curve at \emph{every} clock.  Reparametrization
+merely exchanges which coordinate looks deterministic; it cannot create transverse
+entropy that confinement forbids.  The rank-one obstruction of
+Conjecture~\ref{conj:phaseequiv} is therefore reparametrization-invariant and coincides
+with the confinement itself: the second multiplicative entropy direction that effective
+$\times2,\times3$ rigidity requires is geometrically absent, not merely hidden by a
+poor choice of time.
+
+\subsection{What separates an orbit from a confined word}\label{sec:realizability}
+Since every reparametrization route folds back onto the confinement, it is worth asking
+directly which statistic, if any, distinguishes an actual positive-integer orbit from a
+purely symbolic confined word.  We compare the maximal sub-equilibrium ascents against a
+matched control: i.i.d.\ renewal words drawn from the empirical valuation marginal and
+conditioned on the same confinement $\delta_j = j\log_2 3 - D_j \ge -C$.  Every
+\emph{word-level} functional agrees: the restart density $\Pr(b{=}1)$ is $0.668$ versus
+$0.681$, the mean valuation $1.470$ versus $1.443$, and the normalized correction sum
+$A_m/3^m = \tfrac13\sum_{j<m}2^{-\delta_j}$ is $O(1)$ for both ($7.6$ versus $4.6$; the
+boundedness is exactly the confinement, since an \emph{unconfined} renewal word lets
+$\delta_j$ dip and $A_m/3^m$ explode).  The confined positive-entropy word is thus
+symbolically indistinguishable from a renewal control, and no functional of the
+valuation word alone---correction-sum growth, restart density, or block grammar---can
+witness the difference.
+
+The one statistic that separates them is arithmetic realizability.  For a confined
+synthetic word the canonical least realizer fills its cylinder,
+$\log_2 r_w / D_m = 0.99$, i.e.\ $r_w \asymp 2^{D_m} = 3^{m}$---the survivor-tree
+least representative of \S\ref{sec:tree}.  For an actual orbit the residue is pinned to
+the fixed bounded integer $x_0$: the ratio $\log_2 x_0 / D_m$ decays from
+$\approx 1$ to $0.11$ as $D_m$ grows from $20$ to $220$, and the residue freezes
+($r_m = x_0$) after only $19\%$ of the ascent, so the remaining $81\%$ is a pure
+\emph{suffix} carried by an already-stabilized integer.  An actual bounded orbit is
+therefore a $2^{-(D_m-\log_2 x_0)}\approx 3^{-m}$ large-deviation subset of the
+positive-entropy confined ensemble---the same $3^{m}$ that counts the survivor tree and
+gates fresh realization.  The obstruction is consequently \emph{purely} the
+residue-stabilization statement of \S\ref{sec:residue}: an infinite confined
+positive-entropy word cannot have eventually-zero lift digits (a stabilized
+bounded-integer residue).  No symbolic or statistical property distinguishes the
+counterexample word from a renewal control; only its impossible arithmetic realization
+does, which is why every measure-theoretic and symbolic route reduces to, but does not
+close, Conjecture~\ref{conj:pvt}.
+
+This pins the problem to a well-foundedness statement above each fixed integer.
+\begin{conjecture}[Stabilized residue extinction]\label{conj:extinction}
+For every odd $x_0 \in \N$ and every $C$ there is no infinite valuation word $(b_m)$ with
+$r_m = x_0$ eventually and $D_m - m\log_2 3 \le C$ for all $m$; equivalently every
+fixed-integer branch eventually exits the confined survivor tree.
+\end{conjecture}
+Conjecture~\ref{conj:extinction} is Conjecture~\ref{conj:pvt} stated as the extinction of
+infinite confined Hensel branches with eventually fixed residue.  Two computational facts
+delimit it.  First, extinction is empirically universal and size-gated: over all odd
+$x_0 \le 3\times10^8$ the longest confined run is finite, with mean length
+$\approx 1.8\log_2 x_0$ and the record holders concentrated at the largest available
+$x_0$ (depth $191$ at $x_0 = 235{,}169{,}215$).  Whether the ratio
+$T(x_0)/\log_2 x_0$ is \emph{uniformly} bounded is itself the quantitative form of the
+conjecture.  Second---and bearing on which machinery could prove it---the deepest
+branches are entropically generic, not Baker-structured: the fraction of near-equilibrium
+(convergent-slope, Baker) blocks among the twelve deepest orbits is $0.37$, statistically
+identical to the typical confined value $0.35$ (the single deepest is lower, $0.29$).
+Deep confinement is therefore achieved by generic high-entropy words rather than by
+recurrent convergent structure, so extinction does \emph{not} proceed through the Baker
+case; the obstruction is the generic-entropy realizability gap throughout, even in the
+extreme tail.
+
+Quantitatively, the extinction follows a clean extreme-value law.  The length $T_C(x_0)$
+of the confined run has a geometric survival tail: $\Pr(T_C \ge t)$ decays as $\rho^t$
+with $\rho \approx 0.930$ (a per-step death rate $\approx 0.07$, of which $85\%$ is the
+orbit descending below its floor and $15\%$ leaving the high regime).  A dyadic shell
+$[2^k,2^{k+1})$ supplies $\approx 2^k$ roughly independent confined runs, so the record
+depth obeys the Gumbel scaling $T_{\max}(k)\sim \frac{\ln 2}{-\ln\rho}\,k$, i.e.\ the
+record ratio $R_C = T_C/\log_2 x_0$ should approach the bounded constant
+$\ln 2/(-\ln\rho)\approx 9.5$.  This is what is observed: across shells $k=5,\dots,28$
+the mean of $R_C$ is stable at $\approx 0.73$ and its maximum rises from $\approx 2.8$
+toward $\approx 9.3$ at $k=28$ (record depth $255$ at $x_0=279{,}070{,}689$), tracking the
+predicted ceiling rather than drifting without bound.  Extinction is thus the generic
+extreme value of a geometric-tailed survival process, and the data support the
+quantitative form of Conjecture~\ref{conj:extinction}:
+\begin{equation}\label{eq:qextinction}
+  T_C(x_0)\;\le\; K(C)\,\log_2 x_0, \qquad K(C)\approx \frac{\ln 2}{-\ln \rho}\approx 9.5 .
+\end{equation}
+Because $\sum_m \rho^m < \infty$, \eqref{eq:qextinction} is the Borel--Cantelli shadow of
+a shrinking-target statement: the canonical residue $r_m$ fills its $\asymp 3^m$ cylinder
+(\S\ref{sec:realizability}), so a fixed target $r_m = x_0$ is hit with summable
+probability $\asymp 2^{-D_m}$, and no infinite confined branch survives.  The terminal
+problem is consequently a shrinking-target/well-foundedness theorem for the residue map
+$w_m \mapsto r_m$---not a statement about word statistics or Baker structure, both of
+which the generic confined ensemble already reproduces.
+
+This is enough to state the missing step as a clean conditional theorem.  Let
+$\mathcal L_C(m)$ be the confined words of length $m$ ($D_j - j\log_2 3 \le C$ for
+$j\le m$) and $r_m$ their canonical residue \eqref{eq:resclosed}.
+\begin{proposition}[Deterministic residue Borel--Cantelli criterion]\label{prop:detbc}
+Suppose that for every $C$ and every odd $x_0$ the confined hit set
+$\{\,m : r_m = x_0,\ w_m \in \mathcal L_C(m)\,\}$ is finite.  Then
+Conjecture~\ref{conj:extinction}, hence the weak pointwise valuation theorem, holds.
+\end{proposition}
+\begin{proof}
+For a fixed integer $x_0$ the orbit's residues satisfy $r_m = x_0$ for all
+$m \ge M_0$ (Proposition~\ref{prop:stab}); a confined infinite branch would also make
+$w_m \in \mathcal L_C(m)$ for every $m$, so the hit set would contain $[M_0,\infty)$,
+contradicting finiteness.  Hence every fixed-integer branch exits the confined tree,
+which is Conjecture~\ref{conj:extinction}.
+\end{proof}
+The content is therefore the hypothesis of Proposition~\ref{prop:detbc}: a
+\emph{deterministic} strong Borel--Cantelli/shrinking-target estimate for the residue
+map, with exponentially shrinking targets $\asymp 3^{-m}$ and a fixed starting residue.
+The random model supplies it---$\Pr(r_m = x_0)\asymp 2^{-D_m}$ is summable---and the
+empirical residue map is uniform to within a bounded factor: over confined words
+$\Pr(r_m < 2^k)$ matches the random value $2^{k-D_m-1}$ up to $2$--$4\times$, with no
+order-of-magnitude sticky residues.  The obstruction is the one the extreme-value
+literature flags: the deterministic hits are \emph{clustered}.  Because the lift digits
+are nonnegative, $r_m$ is monotone nondecreasing, so the hits of a fixed small target
+form a single initial cluster that escapes permanently at the first nonzero high lift
+digit (mean escape depth $\approx 8$ for target $2^{10}$, geometric tail); the
+measure-zero actual integers are the all-zero-lift exceptions whose cluster is infinite.
+The correct count is thus not the number of hits but the cluster length, governed by an
+extremal index $\theta \approx \Pr(k_m \ne 0)\approx 0.62$, and the cluster length is
+exactly the confined-run survival of \eqref{eq:qextinction}.  The dynamical
+Borel--Cantelli and extreme-value-with-clustering frameworks
+\cite{chernovkleinbock,haydn,freitastoddevt,hollanddichotomy,galatolo,beresnevich} are
+written for systems with decay of correlations or a Gibbs/mixing measure; the Collatz
+residue map has neither, and supplying the clustered shrinking-target estimate for its
+deterministic sequence is the precise remaining theorem.
+
+The natural way to prove cluster extinction directly would be a block Lyapunov
+functional: a $Q_m$ with a uniform positive drift $Q_{m+L} - Q_m \ge \eta$ throughout a
+stabilized confined cluster, yet bounded above, so that confinement forces a
+contradiction.  A search over the natural candidates closes this route for a structural
+reason.  Writing $A_m/3^m = \tfrac13\sum_{j<m} 2^{-(j\log_2 3 - D_j)}$, the candidates
+reduce to $Q^{(1)}_m = D_m - m\log_2 3$, $Q^{(2)}_m = \ln(x_0 + A_m/3^m)$,
+$Q^{(3)}_m = \ln\!\big(A_m/(3^m x_0)\big)$, and $Q^{(4)}_m = Q^{(3)}_m + \theta_m$.
+Measured over confined runs: $Q^{(1)}$ is bounded above by $C$ but drifts flat-to-down
+($-0.15$ per $32$-block), so it never forces termination; $Q^{(2)}$ increases at every
+block but its run-maximum grows without bound with the run length ($16 \to 19$ across
+length shells) because $x_m$ itself grows; and $Q^{(3)}$ has only a transient positive
+drift (the partial sum $A_m/3^m$ converging) before saturating at $\approx -\ln x_0$,
+with no permanent finite ceiling.  No combination has the required shape, and the
+underlying obstruction is intrinsic: confinement bounds the deficit only \emph{below}
+($D_m - m\log_2 3 \le C$), never the orbit \emph{above}, so any functional that drifts
+up during confinement is itself unbounded above---there is no ceiling to contradict.
+Consistently, the block cluster escape inequality is empirically false: sub-equilibrium
+blocks ($\sum_{i<L} b_{m+i} \le L\log_2 3$) that do not breach the height floor make up
+$52$--$57\%$ of all blocks at every length $L \in \{8,16,32,48,64\}$.  An infinite
+confined climbing branch is therefore locally consistent at every block scale; the
+cluster extinction lemma is irreducibly global, and the missing upper bound on the orbit
+is exactly the extinction statement itself.
+
+\section{The terminal problem}\label{sec:terminal}
+
+The reduction and localization of \S\S\ref{sec:residue}--\ref{sec:realizability}
+converge on a single statement, which we isolate as a named problem, stated without
+reference to Collatz so that it can be addressed by the dynamical Borel--Cantelli,
+shrinking-target, and arithmetic-dynamics communities directly.
+
+\begin{problem}[Stabilized Residue Cluster Extinction]\label{prob:src}
+Let $b_0,b_1,\dots \in \N$, $D_m = \sum_{i<m} b_i$, $A_0 = 0$,
+$A_{m+1} = 3A_m + 2^{D_m}$, and let
+$r_m \equiv 3^{-m}(2^{D_m}-A_m) \pmod{2^{D_m+1}}$ be the canonical residue.  Prove that
+for every odd $x_0 \in \N$ and every $C \ge 0$ there is no infinite sequence $(b_m)$
+with
+\[
+  r_m = x_0 \ \text{ for all large } m
+  \qquad\text{and}\qquad
+  D_m - m\log_2 3 \le C \ \text{ for all } m .
+\]
+Quantitatively: there is $K(C) < \infty$ with $T_C(x_0) \le K(C)\log_2 x_0$, where
+$T_C(x_0)$ is the length of the longest confined run, and empirically
+$K(C) \approx \log 2/(-\log\rho) \approx 9.5$ with $\rho \approx 0.93$.
+\end{problem}
+
+By Propositions~\ref{prop:stab} and~\ref{prop:detbc}, Problem~\ref{prob:src} is
+equivalent to the weak PVT and hence, modulo cycle elimination, implies the Collatz
+conjecture.  What makes it genuinely new mathematics rather than a packaging of the old
+difficulty is everything established above: the confined counterexample word is
+symbolically generic, so the problem cannot be solved by any word statistic; the
+residue map is per-scale uniform with summable targets, so a random model predicts
+extinction; but the deterministic hits are maximally clustered by monotonicity of the
+lift, so ordinary (independence-based) Borel--Cantelli does not apply, and every local,
+finite-state, block-Lyapunov, and Baker mechanism provably fails.  The required theorem
+is therefore a \emph{deterministic anti-clustering / escape-time estimate for a monotone
+nested-target process without a mixing or Gibbs structure}.
+
+Three independent lines seem worth pursuing, none of which is closed by the negative
+results of \S5.  (A) \emph{Monotone shrinking-target theory}: develop escape-time
+(rather than return-count) estimates for the nested cluster
+$r_{m+1} = r_m + k_m 2^{D_m+1}$, $k_m \ge 0$, where per-scale uniformity and geometric
+generic escape replace mixing.  (B) \emph{Tree well-foundedness}: treat
+$\mathcal T_C(x_0)$ as a Hensel branch and seek a global (non-local) ordinal or
+record-minimum rank, possibly via inverse-Collatz predecessors.  (C) \emph{Global
+descent recurrence}: prove that every confined stabilized branch must return below its
+starting floor---a hypothesis-strengthened, and so possibly more approachable, cousin of
+the Collatz statement itself, consistent with the empirical finding that
+$\approx 85\%$ of cluster deaths are height-floor breaches rather than local triggers.
+
+\section{Status}
+
+Every measure-level, finite, local, and annealed component of the reduction has
+been resolved by elementary argument, exact certificate, or machine-checked proof.
+In particular the annealed weak valuation theorem is proved with a fixed spectral
+gap (Proposition~\ref{prop:annealed}).  The new negative knowledge of \S5 is equally
+important: the obvious shortcuts to the pointwise statement are closed.  The
+residue-resolved Lyapunov operators are subcritical at every scale
+($\rho_r = 0.9465$, uniform), but their eigenvectors do not compactify (dynamic
+range $\sim(\sqrt3)^r$), so no bounded finite-state Lyapunov function survives the
+limit; the survivor tree is count-supercritical (growth $3^m$, $\beta\to3$), so
+well-foundedness cannot come from count-subcriticality---only from height, which
+gates fresh realization but not orbit suffixes; and the zero-lift subtree (the
+integer suffixes) carries no deterministic valuation compensation, since
+conditioning on $k_m = 0$ \emph{lowers} the valuation ($\E[b \mid k = 0] = 4/3$ Haar)
+rather than raising it.  Finally the symbolic-complexity measurement of
+\S\ref{sec:complexity} places the obstruction on the favourable side of the
+complexity--rigidity dichotomy: the sub-equilibrium words carry a positive entropy
+rate ($0.857$ nats, $62\%$ of Haar, flat under conditioning), so the residual is not
+a low-complexity Baker word but a positive-entropy one---indeed the maximum-entropy
+product measure at its own (sub-equilibrium) mean, scale-persistent and per-ascent
+(\S\ref{sec:complexity})---the regime in which measure-rigidity theorems conclude
+equidistribution, and which has no transferable proof only because Collatz lacks the
+homogeneous structure those theorems require.  The terminal problem is therefore
+Conjecture~\ref{conj:entropyrig}: positive-entropy rigidity for the Collatz valuation
+subshift, the clean positive-entropy half of a dichotomy whose zero-entropy half is the
+Baker case.
+
+The realization of that rigidity through the live Archimedean bridge has itself been
+narrowed to a single intrinsic obstruction.  Variable-length reblocking and
+stopping-time reclocking do not promote the Collatz phase process to a rank-two
+$\times2,\times3$ entropy source (\S\ref{sec:carrier}).  The block exponent cloud
+remains a one-dimensional renewal strip, because the sub-equilibrium hypothesis itself
+confines $(D_m, m)$ to a sublinear-width neighbourhood of the line $D = m\log_2 3$.
+Thus the $\times3$-rigidity obstruction is reparametrization-invariant and coincides
+with the Diophantine confinement of the companion reduction: the missing second
+multiplicative entropy direction cannot be produced by any choice of clock, only by
+breaking the confinement strip---which is itself the assertion
+$\sup_m(D_m - m\log_2 3) = +\infty$.  Every bookkeeping route therefore folds back onto
+the theorem rather than bypassing it, and the problem reaches its cleanest form:
+\[
+  \boxed{\text{rank-one confinement cannot persist indefinitely for a positive Collatz
+  orbit.}}
+\]
+This is Conjecture~\ref{conj:pvt} restated as a single geometric impossibility, with
+every structured shortcut to it now closed.
+
+Thus the situation is sharp on both sides:
+\[
+  \boxed{\text{annealed weak PVT is proved (spectral gap),}}
+  \quad
+  \boxed{\text{pointwise weak PVT is open, with no finite-state shortcut.}}
+\]
+The sole remaining problem is Conjecture~\ref{conj:pvt}, in the sharp form
+\eqref{eq:pvtres}: the deterministic selection of a sub-equilibrium survivor path
+whose nested $2$-adic cylinders stabilize to an ordinary positive integer (lift
+digits eventually zero).  Proving (a) a deterministic Lyapunov inequality, (b)
+well-foundedness of the survivor tree, or (c) an arithmetic obstruction to
+eventually-zero lift digits in the sub-equilibrium tree would each settle it---and,
+modulo cycle elimination, the Collatz conjecture.
+
+In its most precise form (\S\ref{sec:realizability}--\ref{sec:terminal},
+Proposition~\ref{prop:detbc}, Problem~\ref{prob:src}) the same statement reads:
+\[
+  \boxed{\text{the weak PVT is a deterministic clustered shrinking-target theorem for a
+  monotone residue process.}}
+\]
+The residue map behaves randomly enough that the target probabilities
+$\asymp 3^{-m}$ are summable, and the measured record process follows the
+Gumbel/extreme-value law of the random model; but the deterministic hits are maximally
+clustered, so all local and symbolic mechanisms fail and the obstruction is globally
+clustered.  We therefore freeze the pointwise programme at this point: the contribution
+is a reduction and localization, carrying the Collatz pointwise input to the single
+deterministic shrinking-target statement of Problem~\ref{prob:src}, together with a
+proof that none of the natural mechanisms can supply it.  The next advance must be a
+global well-foundedness or deterministic anti-clustering theorem (\S\ref{sec:terminal},
+directions A--C), not a finer local inequality---the computations show that route is
+false.
+
+\begin{thebibliography}{99}
+\bibitem{companion}
+J.~Janik,
+\emph{Diophantine confinement and a machine-checked reduction of the Collatz
+conjecture}, companion manuscript, 2026.
+\bibitem{lean}
+J.~Janik,
+\texttt{CollatzLean} (Lean~4 formalization): \texttt{WordScrambling.lean},
+\texttt{ExitScrambling.lean}, \texttt{HardRunBudget.lean},
+\texttt{TailLyapunov.lean}, 2026.
+\bibitem{furstenberg}
+H.~Furstenberg,
+\emph{Disjointness in ergodic theory, minimal sets, and a problem in Diophantine
+approximation}, Math.\ Systems Theory \textbf{1} (1967), 1--49.
+\bibitem{rudolph}
+D.~J.~Rudolph,
+\emph{$\times 2$ and $\times 3$ invariant measures and entropy}, Ergodic Theory
+Dynam.\ Systems \textbf{10} (1990), 395--406.
+\bibitem{johnson}
+A.~S.~A.~Johnson,
+\emph{Measures on the circle invariant under multiplication by a nonlacunary
+subsemigroup of the integers}, Israel J.\ Math.\ \textbf{77} (1992), 211--240.
+\bibitem{blmv}
+J.~Bourgain, E.~Lindenstrauss, P.~Michel, A.~Venkatesh,
+\emph{Some effective results for $\times a\,\times b$}, Ergodic Theory Dynam.\
+Systems \textbf{29} (2009), 1705--1722.
+\bibitem{hochmanshmerkin}
+M.~Hochman, P.~Shmerkin,
+\emph{Local entropy averages and projections of fractal measures}, Ann.\ of Math.\
+\textbf{175} (2012), 1001--1059; and
+\emph{Equidistribution from fractals}, Invent.\ Math.\ \textbf{202} (2015), 427--479.
+\bibitem{bbek}
+D.~Badziahin, Y.~Bugeaud, M.~Einsiedler, D.~Kleinbock,
+\emph{On the complexity of a putative counterexample to the $p$-adic Littlewood
+conjecture}, Compositio Math.\ \textbf{151} (2015), 1647--1662.
+\bibitem{ekl}
+M.~Einsiedler, A.~Katok, E.~Lindenstrauss,
+\emph{Invariant measures and the set of exceptions to Littlewood's conjecture},
+Ann.\ of Math.\ \textbf{164} (2006), 513--560.
+\bibitem{emv}
+M.~Einsiedler, G.~Margulis, A.~Venkatesh,
+\emph{Effective equidistribution for closed orbits of semisimple groups on
+homogeneous spaces}, Invent.\ Math.\ \textbf{177} (2009), 137--212.
+\bibitem{lmwy}
+E.~Lindenstrauss, A.~Mohammadi, Z.~Wang, L.~Yang,
+\emph{Effective equidistribution in rank~2 homogeneous spaces and values of
+quadratic forms}, preprint, arXiv:2503.21064, 2025.
+\bibitem{kss}
+D.~Kleinbock, N.~Shah, A.~Starkov,
+\emph{Dynamics of subgroup actions on homogeneous spaces of Lie groups and
+applications to number theory}, in: Handbook of Dynamical Systems, Vol.~1A,
+Elsevier, 2002, pp.~813--930.
+\bibitem{chernovkleinbock}
+N.~Chernov, D.~Kleinbock,
+\emph{Dynamical Borel--Cantelli lemmas for Gibbs measures}, Israel J.\ Math.\
+\textbf{122} (2001), 1--27.
+\bibitem{haydn}
+N.~Haydn, M.~Nicol, T.~Persson, S.~Vaienti,
+\emph{A note on Borel--Cantelli lemmas for non-uniformly hyperbolic dynamical
+systems}, Ergodic Theory Dynam.\ Systems \textbf{33} (2013), 475--498.
+\bibitem{freitastoddevt}
+A.~C.~M.~Freitas, J.~M.~Freitas, M.~Todd,
+\emph{Hitting time statistics and extreme value theory}, Probab.\ Theory Related
+Fields \textbf{147} (2010), 675--710.
+\bibitem{hollanddichotomy}
+M.~Holland, M.~Kirsebom, P.~Kunde, T.~Persson,
+\emph{Dichotomy results for eventually always hitting time statistics and almost sure
+growth of extremes}, Trans.\ Amer.\ Math.\ Soc.\ (2024), doi:10.1090/tran/9102.
+\bibitem{galatolo}
+S.~Galatolo,
+\emph{Dimension and hitting time in rapidly mixing systems}, Math.\ Res.\ Lett.\
+\textbf{14} (2007), 797--805.
+\bibitem{beresnevich}
+V.~Beresnevich, S.~Datta, A.~Ghosh, B.~Ward,
+\emph{Rectangular shrinking targets for $\mathbb Z^m$ actions on tori: well and badly
+approximable systems}, preprint, arXiv:2307.10122, 2023.
+\end{thebibliography}
+
+\end{document}

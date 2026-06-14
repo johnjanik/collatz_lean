@@ -1,0 +1,425 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{openinput}{Open Input}
+
+\newcommand{\PROVED}{\textsf{[PROVED]}}
+\newcommand{\SKETCH}{\textsf{[SKETCH]}}
+\newcommand{\NUM}{\textsf{[NUMERICAL]}}
+\newcommand{\IMP}{\textsf{[IMPORTED]}}
+\newcommand{\OPEN}{\textbf{\textsf{[OPEN]}}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Ldet}{\mathscr L^{\det}}
+\usepackage{mathrsfs}
+
+\title{Master Dependency Document for the Collatz Program\\
+  \large Three manuscripts, one conditional chain, four open inputs}
+\author{John Janik}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This is the single source of truth for the logical status of the Collatz program across its three
+manuscripts.  Its purpose is to prevent overclaiming: it states exactly what is proved, what is a
+proof sketch, what is numerical evidence, what is imported, and what is open.  \textbf{The headline
+correction:} the program has \emph{not} reduced Collatz to a single problem.  Collatz is currently
+\emph{not} known to be equivalent to SRCE.  The honest statement is the one-directional conditional
+reduction
+\[
+  \mathrm{SRCE}\ +\ \text{Exit Inequality}\ +\ \text{cycle elimination}\ \Longrightarrow\ \text{Collatz},
+\]
+which decomposes into the four open inputs catalogued below.  After two of those inputs were
+discharged to finite, checkable form (H2 became a finite admissible-block verification; the depth
+scale R3 was settled at the diffusive $O((\log P)^2)$, i.e.\ finite), the remaining \emph{analytic}
+content collapses to a single statement---the \textbf{Unified Sparse-Target Equidistribution
+Conjecture} (\S\ref{sec:unified})---which is this program's true endpoint and a candidate piece of
+new mathematics.  No claim of a proof of the Collatz conjecture is made anywhere in this program;
+the contribution is to have located, sharply stated, and reduced Collatz to that conjecture modulo
+the catalogued proved/numerical/imported inputs.
+\end{abstract}
+
+\section{The master conditional theorem}
+
+\begin{theorem}[Master conditional reduction]\label{thm:master}
+Assume the following four inputs.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item \textbf{H23a:} the exact killed inverse-Syracuse operator $\Ldet_{Q,L}$ has, for each fixed
+$Q=2^r3^s$, an $L$-uniform nontrivial-character spectral gap
+$\rho(\Ldet_{\chi,L})\le(1-\kappa_Q)\rho(\Ldet_{0,L})$, $\kappa_Q>0$.
+\item \textbf{Reduction arrows:} H23a $\Rightarrow$ joint equidistribution \textup{(E)};
+\textup{(E)} $\Rightarrow$ quasi-stationary pinning \textup{(P)}; \textup{(P)} $\Rightarrow$ the
+per-peak depth bound $\operatorname{depth}\mathcal T_C(P)\le K\log_2 P$; the depth bound
+$\Rightarrow$ SRCE.
+\item \textbf{Exit Inequality:} completed high-regime excursions cannot chain indefinitely while
+preserving the bounded-deficit obstruction (so that weak PVT/SRCE upgrades to bounded deficit).
+\item \textbf{Cycle elimination:} the accelerated odd map has no nontrivial positive cycle.
+\end{enumerate}
+Then every positive integer reaches $1$ under the Collatz map.
+\end{theorem}
+
+This is the strongest statement the program currently supports.  Each hypothesis is dissected
+below; none is proved.
+
+\section{The dependency diagram with node status}
+
+Status legend: \PROVED\ (complete proof); \SKETCH\ (proof sketch, constants/details unwritten);
+\NUM\ (computational evidence only); \IMP\ (classical, cited); \OPEN.
+
+\[
+\renewcommand{\arraystretch}{1.25}
+\begin{array}{ll}
+\textbf{Operator manuscript (\texttt{stabilized\_residue\_extinction.tex}):} & \\[2pt]
+\quad\text{finite all-}Q\text{ certificate }(\mathcal C_Q\text{ primitive, unique, }\kappa_Q\ge0.99) & \NUM \\
+\quad+\ \text{exact-cocycle perturbation (H1)} & \PROVED \\
+\quad+\ \text{stabilisation }\mathcal C_{Q,L}=\mathcal C_Q\ \text{(H2)} & \SKETCH \\
+\quad+\ \text{Wielandt accessibility }M_Q\ \text{(H3)} & \PROVED\ (\text{finite, given H2}) \\
+\quad+\ \text{non-coboundary character gap (H4)} & \SKETCH\ (\text{arith.\ core }\PROVED) \\
+\quad+\ \text{uniform QSD tail} & \IMP\ (\text{Cram\'er/renewal; constants }\OPEN) \\
+\hline
+\quad\Longrightarrow\ \textbf{H23a} & \OPEN \\
+\quad\Downarrow\ \text{R1} & \SKETCH \\
+\quad(E)\ \text{joint residue--}\delta\text{ equidistribution} & \\
+\quad\Downarrow\ \text{R2} & \SKETCH \\
+\quad(P)\ \text{QSD pinning} & \\
+\quad\Downarrow\ \text{R3} & \SKETCH\ \textbf{(may hide a gap)} \\
+\quad\operatorname{depth}\mathcal T_C(P)\le K\log_2 P & \\
+\quad\Downarrow\ \text{R4} & \SKETCH \\
+\quad\textbf{SRCE} & \\[4pt]
+\textbf{Equivalence manuscript (\texttt{pointwise\_valuation.tex}):} & \\[2pt]
+\quad\text{SRCE}\ \Longleftrightarrow\ \text{weak PVT} & \PROVED\ (\text{definitional}) \\[4pt]
+\textbf{Upstream manuscript (\texttt{diophantine\_confinement.tex}):} & \\[2pt]
+\quad\text{weak PVT}\ +\ \textbf{Exit Inequality}\ \Longrightarrow\ \text{bounded deficit} & \OPEN\ (\text{Exit Ineq.}) \\
+\quad\text{bounded deficit}\ \Longleftrightarrow\ \text{Collatz}\ (\text{mod cycles}) & \PROVED\ (\text{Thm B}) \\
+\quad+\ \textbf{cycle elimination} & \OPEN \\
+\hline
+\quad\Longrightarrow\ \textbf{Collatz} & \OPEN
+\end{array}
+\]
+
+The reverse direction Collatz $\Rightarrow$ SRCE is \emph{not} established and not claimed; hence
+``Collatz $\iff$ SRCE'' is false as a current claim.
+
+\section{The four open inputs}
+
+\begin{openinput}[H23a: the exact operator gap]\label{in:h23a}
+For each fixed $Q$, $\rho(\Ldet_{\chi,L})\le(1-\kappa_Q)\rho(\Ldet_{0,L})$ uniformly in $L$.
+\emph{Status.}  The arithmetic character-killing core is \PROVED\ for the exact congruence maps
+($2$-adic block collisions, $3$-adic $b$-sum) and partly machine-checked in Lean.  The
+$L$-independent certificate $(\mathcal C_Q,\Gamma_Q,\alpha_Q,\Delta_Q,\eta_Q,M_Q,L_0(Q))$ is now
+\emph{computed explicitly} for all $Q=2^r3^s$, $r\le8$, $s\le3$ and tabulated in the operator
+manuscript's certificate appendix (\texttt{cert\_full.c}): $\mathcal C_Q=(\Z/Q)^\times$ primitive
+and unique-recurrent; named cycles $\Gamma_Q=\{\gamma_2,\gamma_3\}$ ($2$-adic $+2$ collision,
+$3$-adic $b$-period); edge mass $\alpha_Q\ge0.014$; phase $\Delta_Q=\min(2\sin\tfrac\pi{2^{r-1}},
+2\sin\tfrac\pi{3^s})>0$; Wielandt gap $\eta_Q=\alpha_Q(1-\cos\Delta_Q)>0$ (crude but rigorous,
+$\ge1.9\times10^{-5}$ on the grid) versus the directly measured $\kappa_Q\ge0.99$.  The H23a proof
+is now organised into four explicit modules H1 (cocycle perturbation, Lem.), H2 (stabilisation,
+Lem.), H3 (Wielandt accessibility $M_Q=(|\mathcal C_Q|-1)^2+1$, Prop.), H4 (non-coboundary gap,
+equality case), \emph{assembled} into one written theorem (the operator manuscript's
+``Finite certificate perturbation $\Rightarrow$ H23a''): for each fixed $Q$, H1--H4 give
+$\rho(\Ldet_{\chi,L})\le(1-\kappa_Q)\rho(\Ldet_{0,L})$ with the explicit gap
+$\kappa_Q\ge\eta_Q/(2m_0)>0$, and a one-line $\varepsilon$-stability corollary
+($\varepsilon_0(Q)=m_Q/M_Q\ge1.5\times10^{-4}$, covering all $x\ge2^{12}$) supplies the Route~A
+input.  H1, H3, H4 are proved with explicit inequalities; H2 is now a \emph{finite admissible-block
+verification} (\texttt{h2\_cert.c}, Appendix~``H2'')---every certificate edge ($|\mathscr E_Q|$
+from $61$ to $9216$) checked for admissibility, residue-exactness, intermediate containment,
+cocycle margin ($m_0C_\flat2^{-H}\le3.5{\times}10^{-4}\ll m_Q$), and weight $\ge\alpha_Q$; GRAND
+PASS over all $Q$.  \emph{Residual:} the single modelling input is the block cap $b\le8$ (larger
+valuations are rare and push toward killing), plus the $L$-uniform bulk margin $m_Q$ from QSD
+numerics.  This closes the H23a/Route-A \emph{stability bottleneck} as a written, finitely-verified
+derivation, not the global Collatz reduction.
+\end{openinput}
+
+\begin{openinput}[Reduction arrows R1--R5]\label{in:arrows}
+H23a $\Rightarrow$ (E) $\Rightarrow$ (P) $\Rightarrow$ depth $\Rightarrow$ SRCE, and the corrected
+final reduction.  \emph{Status.}  All \SKETCH.  R3 (\,(P) $\Rightarrow$ depth) is the dangerous
+arrow: it needs a quantitative survival/depth estimate, not merely bounded variance.  \emph{Next:}
+formalise R1--R5 as propositions \emph{before} further polishing; settle R3 or demote it to an
+explicit input.
+\end{openinput}
+
+\begin{openinput}[Exit Inequality]\label{in:exit}
+Completed high-regime excursions cannot concatenate indefinitely while preserving the
+bounded-deficit obstruction.  \emph{Status.}  \NUM\ only---a finite $A_0{=}6$ certificate
+($4.35\times10^6$ critical seeds below $10^9$, zero edges).  This is the bridge weak PVT
+$\Rightarrow$ bounded deficit and was not previously isolated.  \emph{Next:} the precise statement
+and attack are in \S\ref{sec:exit}; it is owned by \texttt{diophantine\_confinement.tex}, not
+buried in SRCE.  This is the most strategically important newly surfaced gap---the place where the
+program may close or break.
+\end{openinput}
+
+\subsection*{The Exit Inequality, stated precisely}\label{sec:exit}
+A \emph{completed high-regime excursion} is an orbit segment that enters the high regime, crosses
+above the equilibrium line, and exits at a forced valuation step ($v_2\ge2$), characterised by a
+finite parameter tuple $A=(\text{aperture},\text{entry residue class},\text{deficit budget})$ up to
+aperture $A_0$; let $\mathcal A_{A_0}$ be this finite type set, and $\operatorname{Exit}(A)$ the
+exit state.  Define the \emph{transfer graph} $G_{A_0}=(\mathcal A_{A_0},E)$ with a directed edge
+$A\to A'$ iff $\operatorname{Exit}(A)$ can feed a new completed critical excursion of type $A'$
+(i.e.\ the exit state lands in the entry basin of $A'$ with sufficient remaining budget).
+
+\begin{conjecture}[Exit Inequality]\label{conj:exit}
+For some fixed $A_0$, the transfer graph $G_{A_0}$ is \emph{acyclic} (no directed cycle); a
+fortiori, edgeless suffices.  Acyclicity prevents infinite chaining of completed critical
+excursions, upgrading weak PVT/SRCE to bounded deficit.
+\end{conjecture}
+
+\emph{Symbolic transfer-graph attack (carried out; \texttt{exit\_transfer.c}).}  Using the exact
+excursion decomposition---excursion $=$ segment above the running-minimum floor $v\ge12$, peak
+$\mathrm{curmax}$, and $\mathrm{amin}=2v-\mathrm{curmax}$, so $A$-critical $\iff\mathrm{amin}\le A$,
+and an \emph{edge} $=$ one orbit chaining two critical excursions---we find a sharp \textbf{threshold
+at $A_c\approx6.428$}: over odd seeds $<10^8$ the edge count is $0$ for $A_0\le6.428$ (the
+certificate: $216{,}641$ critical seeds, $0$ edges at $A_0{=}6$), then $1$ at $A_0{=}7$, $28$ at
+$A_0{=}8$, $170{,}172$ at $A_0{=}10$.  So the Exit Inequality is exactly the statement that
+$\mathrm{amin}\le A_c$ excursions do not chain.  \emph{However, the candidate rank functions do not
+cleanly close it:} along the edges that appear, the multiplicative-height rank $\log_2(\mathrm{peak})$
+\emph{decreases} (the orbit descends in time; peak ratio $0.61$ at $A_0{=}7,8$ down to $0.35$ at
+$A_0{=}10$), and $\mathrm{amin}$ increases only on $\sim88\%$ of edges---neither is monotone.  The
+acyclicity-via-rank route therefore fails (and an abstract finite ``type'' cycle would be a
+discretisation artifact, since integer orbits are acyclic in time and terminate).  \emph{Net:} the
+Exit Inequality is a genuine \emph{edgeless-threshold} statement at $A_c\approx6.428$, confirmed by
+finite certificate but \emph{not} reduced to a decreasing rank.
+
+\emph{Exit Threshold Theorem and the minimal-word certificate (\texttt{exit\_min\_word.c}).}  Per
+the threshold reframing, an edge $A\to A'$ in $G_{A_0}$ requires \emph{both} excursions
+$A_0$-critical ($\mathrm{amin}\le A_0$), so the edge first appears at
+$A_{\mathrm{req}}=\max(\mathrm{amin}_1,\mathrm{amin}_2)$, and the minimal aperture carrying any edge
+is $A_c=\min$ over orbits of the \emph{second-smallest} $\mathrm{amin}$.  Computed exactly over the
+$48{,}137{,}656$ odd seeds $<10^8$ with $\ge2$ high-regime excursions: $A_c=6.42818$, achieved at
+the unique minimal-word orbit (seed $1{,}469{,}439$, smallest amins $4.885,6.428$, a $12$-step
+transfer word), with the next $A_{\mathrm{req}}$ bin only at $[7.5,8.0)$ (the threshold is sharp and
+isolated) and \emph{zero} orbits with $A_{\mathrm{req}}\le6$.  Hence the certificate
+\textbf{$G_6$ is edgeless} holds as a finite exact verification, and the Exit Inequality is the
+threshold theorem $A_c>6$.
+
+\emph{Exact integer certificate and symbolic structure (\texttt{exit\_exact.c}; upstream
+\S exit-margin).}  Criticality is the \emph{exact} integer inequality $V^2\le2^A P$ ($V$ the integer
+takeoff floor, $P$ the integer peak), so no logarithms enter: over the odd seeds in $[257,10^{10}]$,
+of $4{,}975{,}121{,}121$ orbits with $\ge2$ high-regime excursions, \emph{exactly zero} have two
+$6$-critical excursions---$G_6$ edgeless as an exact integer fact over $5\times10^9$ orbits,
+$A_c=6.42818$.  \emph{Structure of the critical floor set $\mathcal C_6$ (\texttt{critical\_floors.c}, all
+$V<2^{34}$).}  $\mathcal C_6=\{V:V^2\le2^6P\}$ is \emph{sparse}---about $6$--$14$ floors per dyadic
+octave, roughly constant across all $22$ octaves (geometric height law, per-value density
+$\sim2^{-(v-6)}$, $|\mathcal C_6\cap[2^{12},2^N]|=O(N)$, only $197$ below $2^{34}$)---but it is
+\emph{not} pure-Mersenne: $93.9\%$ of critical floors have $v_2(V{+}1)<\tfrac12\log_2 V$ (mixed
+ascending words, not long $b{=}1$ runs), the ratio $v_2(V{+}1)/\log_2 V$ falls to $0.06$ with no
+lower bound, and the deepest has $\mathrm{amin}=-2.2<0$ (peak $>V^2$).  The Mersenne floors are only
+the extremal pure-run examples; \texttt{HardRunBudget.lean}'s $\mathrm{amin}>0$ governs the pure-run
+head only.  \emph{This reframes Exit as a SPARSE-HITTING theorem} (not finite-word, not monotone
+rank): \textbf{Exit-1} $\mathcal C_6$ has summable density $\sim2^{-(v-6)}$; \textbf{Exit-2} the
+\emph{proved} post-exit $2$-adic scrambling (\texttt{ExitScrambling}/\texttt{WordScrambling}: unit
+$3^m$, fresh bits) makes post-exit floors equidistribute, so they should not re-hit the sparse
+$\mathcal C_6$ a second time.  Sparse target $+$ post-exit equidistribution $\Rightarrow G_6$
+edgeless for all integers.  \emph{Remaining:} the avoidance is, by the SMT analysis, \emph{not} a
+finite congruence wall but the global \texttt{WeylEquidistribution}/shrinking-target input---the
+same deterministic Borel--Cantelli obstruction as the pointwise valuation problem.
+
+\begin{openinput}[Cycle elimination]\label{in:cycle}
+No nontrivial positive cycle exists.  \emph{Status.}  \OPEN.  Two routes are mapped: Route~A
+(\,$\varepsilon$-stable H23a/QSD $\Rightarrow$ moving-barrier SRCE $\Rightarrow$ least-element
+descent $\Rightarrow$ no cycles; the no-descent$\Rightarrow$moving-strip lemma is \PROVED, the rest
+depends on the unwritten H23a constants); Route~B (Baker linear forms $+$ an $m,D$-versus-$N$ bound
+$+$ finite verification).  The companion's Lean capstone uses a no-cycle-$\ge92$ axiom.  \emph{Next:}
+postpone until H23a and the Exit Inequality are stable.
+\end{openinput}
+
+\section{The unified obstruction: deterministic equidistribution against sparse targets}\label{sec:unified}
+
+The audit through dd\_critique8 reveals that the program's remaining gaps are not independent: after
+H2 became a finite verification and R3's depth scale was settled at $O((\log P)^2)$, the two genuinely
+open analytic inputs are \emph{the same theorem} wearing two hats---a deterministic
+equidistribution/shrinking-target statement for Collatz residue processes:
+\begin{enumerate}[leftmargin=2em,itemsep=1pt]
+\item \textbf{Pointwise valuation / SRCE.}  The deterministic valuation excess $E_m=D_m-m\log_23$
+must track the annealed (Haar) prediction closely enough to extinguish stabilised residue clusters
+(the per-peak killed-critical-BRW finiteness, now at diffusive scale).  This is the
+\texttt{WeylEquidistribution} input of the companion.
+\item \textbf{Exit Inequality.}  The post-exit floor sequence must avoid the sparse $6$-critical
+launch set $\mathcal C_6$.  The sparsity is a counting fact (\textbf{Exit-1}:
+$\#(\mathcal C_6\cap[2^N,2^{N+1}))=O(1)$, from the geometric height law; \emph{no} finite word
+grammar---mean $22.9$ $b{=}1$ runs, length $106$ at $2^{32}$); the avoidance (\textbf{Exit-2}) is the
+open theorem, $\mathbf 1_{\mathcal C_6}(X_{\mathrm{exit}})=0$, a Weyl-sum / deterministic
+Borel--Cantelli statement against a summable-density target.
+\end{enumerate}
+Both demand that a \emph{deterministic} congruence-driven sequence be equidistributed strongly enough
+for a \emph{sparse} (summable-density) target---random sequences hit such targets finitely often; the
+burden is to prove the Collatz post-exit/valuation sequences behave randomly enough.  The SMT analysis
+shows neither is a finite congruence wall (every word is individually realizable), so neither admits a
+local-arithmetic proof.  Exit is no longer a separate finite transfer-graph problem; it is a second
+manifestation of the valuation-equidistribution theorem.
+
+\subsection*{The two sparse target families}
+Both manifestations fit one template.  Write the accelerated affine cocycle on the $2$-adic free
+parameter: a finite valuation word $w=(b_1,\dots,b_m)$ acts by
+$x\mapsto S_w(x)=(3^m x+A_w)/2^{D_w}$, $D_w=\sum b_i$, with the proved reparametrization
+$S_w(r_w+2^{D_w+1}t)=S_w(r_w)+2\cdot3^m t$ (unit multiplier $3^m$; \texttt{WordScrambling.lean}).
+Let $X_n$ be the resulting deterministic residue/floor sequence along a positive orbit.  The two
+targets are the sparse sets it must avoid:
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+\item $\mathcal T_N^{\mathrm{SRCE}}$: the stabilised residue/valuation clusters at scale $N$---the
+canonical residues $r_m\equiv3^{-m}(2^{D_m}-A_m)\bmod 2^{D_m+1}$ whose orbit keeps the deficit
+$E_m=D_m-m\log_23$ confined (the SRCE/PVT target).
+\item $\mathcal T_N^{\mathrm{Exit}}=\mathcal C_6\cap[2^N,2^{N+1})$: the $6$-critical launch floors
+($V^2\le2^6P$).  Exit-1 (the geometric height law) gives the summable density
+$\#\mathcal T_N^{\mathrm{Exit}}=O(1)$ per octave.
+\end{itemize}
+Each family has \emph{summable dyadic density} $\sum_N|\mathcal T_N|/2^N<\infty$, so a random model
+would hit it finitely often.
+
+\begin{conjecture}[Unified Sparse-Target Equidistribution Conjecture]\label{conj:unified}
+For the accelerated Collatz affine cocycle, the deterministic post-exit and stabilised-residue
+sequences $X_n$ satisfy the random-model sparse-target law against \emph{every} target family
+$\mathcal T_N$ built from admissible valuation/exit cells with summable dyadic density: along any
+orbit that is not eventually periodic, $X_n\in\mathcal T_N$ for only finitely many $n$, i.e.\
+$\sum_n\mathbf 1_{\mathcal T_N}(X_n)<\infty$.  Equivalently \textup{(}inverse form\textup{)}, an
+infinite target-hitting cluster forces a nontrivial finite-character / coboundary obstruction in the
+associated affine residue graph.
+\end{conjecture}
+
+\noindent Conjecture~\ref{conj:unified} subsumes SRCE/PVT (target $\mathcal T^{\mathrm{SRCE}}$),
+Exit-2 (target $\mathcal T^{\mathrm{Exit}}$), and Route~A cycle elimination (the moving-barrier
+no-descent strip as target).  Its \emph{inverse form} is the lever the program's finite machinery
+can act on: if avoidance fails, the orbit must be trapped in a structured low-complexity obstruction
+---a periodic residue class, an affine $2$-adic subprogression, a coboundary character, a rational
+phase, or a finite-rank $S$-unit relation between $2^a$ and $3^b$.  The H23a finite certificate
+(\S\ref{in:h23a}: every nontrivial residue character contracts, $\kappa_Q\ge0.99$, no coboundary on
+$\mathcal C_Q$) \emph{excludes the finite-character/coboundary obstruction}.  So the missing step is
+exactly the \emph{inverse theorem}---``failure of sparse-target equidistribution $\Rightarrow$
+structured obstruction''---after which the existing certificates discharge the structured case.
+
+\subsection*{What new mathematics this requires}
+This is the honest endpoint, and it is not bookkeeping.  Conjecture~\ref{conj:unified} is a
+\emph{deterministic sparse-target Borel--Cantelli theorem for a noninvertible arithmetic cocycle
+without a known mixing or Gibbs/Markov structure}.  The standard toolkit reaches such conclusions
+only with a genuinely mixing system, a homogeneous space, a nilsequence/polynomial orbit, an
+expanding map with good distortion, or a random/independent model---Collatz supplies none cleanly:
+the map is locally affine, globally arithmetic, strongly nonuniform, and the orbit is a single path
+through a globally constrained $2$-adic/integer object.  The required object is, in spirit, an
+\emph{inverse theorem} (failure of equidistribution $\Rightarrow$ algebraic structure) in the style
+of Green--Tao, but for the $2$-adic affine Collatz cocycle rather than a nilmanifold; the most
+likely concrete forms are (i) a $2$-adic affine-cocycle inverse theorem, (ii) a hybrid
+archimedean/$2$-adic $S$-arithmetic height-dynamics nondivergence theorem (the Exit target couples
+$V^2\le2^6P$ with $2$-adic scrambling), or (iii) a deterministic critical-branching cluster-extinction
+theorem (arithmetic constraints replacing probability).  The program's contribution is to have
+\emph{located and sharply stated} this missing theorem---and to have reduced Collatz to it modulo the
+catalogued proved/numerical/imported inputs---not to have proved it.  No claim of a proof of Collatz
+is made.
+
+\section{The reduction arrows, as propositions}\label{sec:R}
+
+We write R1, R2, R4 as propositions with proofs, R3 as an imported killed-BRW theorem with a
+hypothesis checklist, and R5 as the corrected final assembly.  Fix $Q$; $\mu_n$ is the
+generation-$n$ measure on $\Omega_Q\times[0,L]$ (bulk), $\psi_L$ the QSD profile, $\kappa_Q,c$ the
+constants of H23a and the QSD tail.
+
+\begin{theorem}[R1: H23a $\Rightarrow$ (E)]\label{R1}
+Under H23a, for every admissible class $a$ and bulk window $I$ and all $n\le KL$,
+$\mu_n(a,I)=u_Q(a)\mu_n(I)+O_Q((1-\kappa_Q)^n\mu_n(I))+O_Q(e^{-cL}\mu_n(I))$, with $u_Q$ uniform.
+\end{theorem}
+\begin{proof}[Proof]
+Decompose into residue characters,
+$\mu_n(\cdot,I)=\widehat\mu_n(0,I)\,u_Q+\sum_{\chi\ne1}\widehat\mu_n(\chi,I)\,\chi$.  The trivial
+component $\widehat\mu_n(0,I)$ evolves under $\Ldet_{0,L}$, the killed QSD operator, and equals
+$\mu_n(I)$ up to the boundary error $O_Q(e^{-cL})$ of the QSD tail.  Each nontrivial component
+evolves under $\Ldet_{\chi,L}$; by H23a, $|\widehat\mu_n(\chi,I)|\le(1-\kappa_Q)^n|\widehat
+\mu_0(\chi,I)|\le(1-\kappa_Q)^n\mu_n(I)$ after normalising by the trivial Perron growth.  Summing
+the $|\Omega_Q|-1$ nontrivial modes gives the stated decomposition.  \emph{(Inputs: H23a; QSD tail
+Thm; finite character group.)}  \PROVED\ \emph{modulo} H23a and the QSD tail.
+\end{proof}
+
+\begin{theorem}[R2: (E) $\Rightarrow$ (P)]\label{R2}
+Under (E), the conditioned generation law has $\Pr(z\ge R\mid\text{survival})\le Ce^{-cR}$ for a
+fixed $c\in(0,\lambda_{\min})$, hence $\mathbb E[z^2\mid\text{survival}]\le C'$; \emph{(P) is the
+exponential tail, not merely bounded variance.}
+\end{theorem}
+\begin{proof}[Proof]
+By (E) the residue coordinate is asymptotically uniform and independent of $z$ (up to the
+$O((1-\kappa_Q)^n+e^{-cL})$ error), so the survival law factorises as
+$\mathrm{Unif}_{\Omega_Q}\otimes\psi_L$.  The $z$-marginal $\psi_L$ obeys the uniform QSD tail
+$\psi_L([R,\infty))\le Ce^{-cR}$; integrating $z^2$ against it gives $\mathbb E[z^2]\le C'$.  We
+record (P) as the exponential tail because R3 needs it.  \PROVED\ \emph{modulo} (E) and the QSD tail.
+\end{proof}
+\paragraph{R3 (killed-critical-BRW depth estimate; \emph{imported}, \emph{not} from (P)).}
+The label ``(P) $\Rightarrow$ depth'' is misleading and the naive proof fails: a direct test shows
+the per-step extinction (leaf) rate is uniform, $\beta_{\mathrm{leaf}}\approx0.33$ ($=$ the
+$y\equiv0\bmod3$ leaf rate, $L$-stable across $L\in[9,36]$), but the depth-tail decay is \emph{not}
+geometric because the offspring law is \emph{critical} (mean $1$): branching replenishes the
+killed mass, so $(1-\beta)^n$ survival is false and bounded variance (P) does \emph{not} suffice.
+The correct arrow is $(E)+\text{QSD tail}+\text{killed-critical-BRW finiteness}\Rightarrow
+\operatorname{depth}<\infty$, with the depth $=$ strip-exit of the velocity-zero spine (AHZ
+a.s.-finite killed progeny).  \textbf{Scale settled (\texttt{spine\_gap.c}, dd\_critique6):} the
+centred velocity-zero spine's killed principal eigenvalue gap is $1-\rho_L^{\mathrm{spine}}\asymp
+1/L^2$ (diffusive, matching $\pi^2\sigma^2/2L^2$), \emph{not} $1/L$; so the rigorous depth scale is
+$\operatorname{depth}\le K(\log_2P)^2$, and the measured $\sim9.5\log_2 P$ over $\log_2P\lesssim60$
+is \emph{pre-asymptotic} (the earlier ``constant gap at velocity-zero'' came from an
+\emph{unnormalised} operator, conflating the criticality deficit $\varphi(\lambda_{\min}){=}0.81$
+with the strip gap).  This does \emph{not} affect the reduction: R4/SRCE need only finite depth,
+which $L^2$ supplies.  The linear $KL$ is downgraded to a conjectural over-killing refinement.  We
+adopt \emph{Option A}: import killed-BRW finiteness and verify the checklist ($\varphi(0){=}1$,
+$\varphi'(0){>}0$, $\exists\lambda_0{:}\varphi'(\lambda_0){=}0$, exp.\ $b$-moments, killed strip
+$[0,L]$, critical transform).  \IMP\ (AHZ-type, finiteness); scale $L^2$; \emph{not} from (P).
+
+\begin{theorem}[R4: depth $\Rightarrow$ SRCE]\label{R4}
+If $\operatorname{depth}\mathcal T_C(P)\le K\log_2 P$ for every peak $P$, then SRCE holds.
+\end{theorem}
+\begin{proof}[Proof]
+An infinite stabilised residue cluster (a fixed $x_0$ confined forever) yields an infinite branch
+in the peak-rooted confined inverse tree $\mathcal T_C(P)$ of some peak $P$ on its orbit.  The depth
+bound caps every branch of $\mathcal T_C(P)$ at $K\log_2 P<\infty$; contradiction.  Hence no
+infinite confined cluster, i.e.\ SRCE.  \PROVED\ \emph{modulo} the depth bound.
+\end{proof}
+
+\paragraph{R5 (SRCE $+$ Exit $+$ cycle $\Rightarrow$ Collatz; the corrected final assembly).}
+SRCE $\iff$ weak PVT (\PROVED, \texttt{pointwise\_valuation.tex}); weak PVT $+$ Exit Inequality
+$\Rightarrow$ bounded deficit (\OPEN, the Exit Inequality, \texttt{diophantine\_confinement.tex});
+bounded deficit $\iff$ Collatz mod cycles (\PROVED, Thm B); $+$ cycle elimination removes the last
+possibility.  The reverse Collatz $\Rightarrow$ SRCE is not claimed.
+
+\section{Manuscript roles}
+
+\begin{itemize}[leftmargin=1.5em]
+\item \texttt{stabilized\_residue\_extinction.tex} --- the \textbf{operator/H23a manuscript}: finite
+certificate $+$ Perron--Frobenius/Wielandt $+$ QSD tail $\Rightarrow$ H23a $\Rightarrow$ (E)
+$\Rightarrow$ (P) $\Rightarrow$ depth $\Rightarrow$ SRCE.  \emph{It does not prove Collatz.}
+\item \texttt{pointwise\_valuation.tex} --- the \textbf{equivalence manuscript}: weak PVT $\iff$
+SRCE (definitional), with the corrected status that SRCE alone does \emph{not} imply Collatz.
+\item \texttt{diophantine\_confinement.tex} --- the \textbf{upstream reduction manuscript}: Collatz
+$\iff$ bounded deficit $+$ cycle elimination (\PROVED, mod cycle axiom).  \textbf{It owns the Exit
+Inequality}, the missing bridge SRCE/weak-PVT $\Rightarrow$ bounded deficit.
+\end{itemize}
+
+\section{Work tracker and priority order}
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Input & Current status & Next action \\
+\midrule
+H23a & H1--H4 assembled; H2 now finite admissible-block verification (\texttt{h2\_cert}, all $Q$ pass) & residual $=$ block cap $b\le8$ only \\
+Reduction arrows & R1/R2/R4/R5 done; R3 scale settled $L^2$ (\texttt{spine\_gap}), finite & symbolic over-killing for linear $KL$ (optional) \\
+Exit Inequality & $G_6$ edgeless exact to $10^{10}$; $\mathcal C_6$ sparse ($O(N)$), not Mersenne & sparse-hitting: Exit-1 sparsity $+$ Exit-2 \texttt{WeylEquidistribution} \\
+Cycle elimination & Route A $=$ Cor.\ of assembly ($\varepsilon_0(Q)$ explicit) & inherits H2 block-cap residual \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Priority: \textbf{(Step 1)} this document; \textbf{(Step 2)} formalise R1--R5 (settle R3) before
+H23a polishing, since R3 determines whether H23a buys what we think; \textbf{(Step 3)} isolate and
+attack the Exit Inequality (where the project may close or break); \textbf{(Step 4)} harden H23a
+(H1--H4, explicit Wielandt equality-case argument---no ``standard PF'' hand-waving);
+\textbf{(Step 5)} cycle elimination last (Route A depends on the same H23a constants).
+
+\section*{Standing rule}
+
+Do not write ``Collatz follows''.  Write ``Collatz follows conditionally on H23a, the reduction
+arrows, the Exit Inequality, and cycle elimination.''  Do not write ``routine'' or ``standard'';
+write ``finite-dimensional but unwritten'' or ``standard-shaped, constants to be checked''.
+
+\end{document}

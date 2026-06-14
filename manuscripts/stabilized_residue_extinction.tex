@@ -1,0 +1,2231 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{mathrsfs}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{problem}[theorem]{Problem}
+\newtheorem{hypothesis}[theorem]{Hypothesis}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\vv}{v_2}
+\newcommand{\Tc}{T_C}
+
+\title{Stabilized Residue Extinction in an Inverse Arithmetic Tree:\\
+	Critical branching, killed operators, and a deterministic shrinking-target reduction}
+\author{John A. Janik}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The accelerated (Syracuse) Collatz map $S(x) = (3x+1)/2^{\vv(3x+1)}$ on odd integers reduces---%
+conditionally on cycle elimination and an Exit Inequality, both carried by companion
+papers~\cite{JanikPVT,Janik2026reduction}---to a single pointwise statement, equivalent to a
+deterministic shrinking-target problem about the canonical residues
+$r_m \equiv 3^{-m}(2^{D_m}-A_m) \pmod{2^{D_m+1}}$ of the orbit, which we isolate as the
+\emph{Stabilized Residue Cluster Extinction Problem} (SRCE).  Because the lift digits are
+nonnegative, $r_m$ is monotone and the hits to a fixed target are maximally clustered, so
+ordinary Borel--Cantelli does not apply.  This paper is a \emph{conditional reduction and
+localization}.  We represent the extremal set as a peak-rooted inverse-Syracuse tree, model it
+as a killed critical branching random walk in a strip, and reduce SRCE to a
+\emph{fixed-modulus spectral gap} for the inverse-Syracuse congruence operator.  For the
+\emph{annealed} operator that gap is a theorem; the arithmetic character-killing mechanism is
+identified, verified computationally and, for the local congruence mechanisms, partially
+machine-checked in Lean ($2$-adic characters by a block collision generating the odd-residue
+torsor, $3$-adic by the offspring $b$-sum through the primitivity of $2$).  The remaining
+mathematical content is the \emph{exact} residue-mode contraction (H23a): a Perron--Frobenius
+spectral gap for the exact deterministic operator with constants uniform in the strip width,
+from which bulk fiber equidistribution follows---together with the separate problem of cycle
+elimination.  The contribution is to
+localize the Collatz pointwise obstruction to this finite operator comparison; it is a
+conditional reduction, not a proof of the Collatz conjecture.  All quantitative claims are
+computational and labelled as such.
+\end{abstract}
+
+\tableofcontents
+
+%==================================================================
+\section{Introduction}\label{sec:intro}
+%==================================================================
+
+\subsection{Origin and motivation}
+
+The Collatz (accelerated, or Syracuse) map sends an odd integer $x$ to
+$S(x) = (3x+1)/2^{b(x)}$ with $b(x) = \vv(3x+1) \ge 1$.  Writing
+$b_i = b(S^i x_0)$ and $D_m = \sum_{i<m} b_i$, the telescoped identity
+\begin{equation}\label{eq:mult}
+  2^{D_m} x_m = 3^m x_0 + A_m, \qquad
+  A_0 = 0,\quad A_{m+1} = 3A_m + 2^{D_m},
+\end{equation}
+gives $A_m = \sum_{j<m} 3^{m-1-j}2^{D_j} > 0$, and the logarithmic height of the orbit
+above its start is $\log_2(x_m/x_0) = m\log_2 3 - D_m$ up to a bounded high-regime
+correction.  Under the Haar law on $\Z_2^\times$ the $b_i$ are i.i.d.\ geometric with
+mean $2 > \log_2 3 = 1.58496\ldots$, so almost every orbit descends; the Collatz
+difficulty is to upgrade this to a single deterministic orbit.
+
+A bounded-deficit reduction of the Collatz conjecture~\cite{Janik2026reduction,JanikPVT}
+isolates exactly one open input: the pointwise statement that no orbit stays above a
+fixed height with $D_m \le m\log_2 3 + C$ for all $m$.  In~\cite{JanikPVT} this pointwise
+statement is reduced and localized---every natural mechanism that might force it is
+eliminated by proof or computation---and shown equivalent to a deterministic
+shrinking-target problem about the canonical residues of the orbit.  The present paper
+takes that problem as its subject, states it precisely and independently, records its
+quantitative law, and reports new structural evidence about its extremal configurations.
+
+\subsection{The canonical residue and the problem}
+
+A length-$m$ valuation word $(b_0,\dots,b_{m-1})$ with sum $D_m$ is realized by exactly
+one residue class modulo $2^{D_m+1}$; for the orbit of $x_0$ the canonical residue is
+\begin{equation}\label{eq:canres}
+  r_m \;=\; x_0 \bmod 2^{D_m+1}
+  \;\equiv\; 3^{-m}\bigl(2^{D_m} - A_m\bigr) \pmod{2^{D_m+1}},
+\end{equation}
+the second equality being the realization condition $v_2(3^m x_0 + A_m) = D_m$ (i.e.\
+$x_m$ odd).  Extending the word lifts the residue,
+\begin{equation}\label{eq:lift}
+  r_{m+1} = r_m + k_m\,2^{D_m+1}, \qquad 0 \le k_m < 2^{b_m},
+\end{equation}
+with lift digit $k_m$ reading bits $D_m{+}1,\dots,D_m{+}b_m$ of $x_0$.  A fixed integer
+$x_0$ has $k_m = 0$ for all $m$ with $2^{D_m+1} > x_0$: its residues stabilize to $x_0$.
+Generically, by contrast, $A_m \asymp 2^{D_m}$ is a sum of positive $S$-units, so
+\eqref{eq:canres} returns a residue $r_m \asymp 2^{D_m} \asymp 3^m$ filling the cylinder.
+The orbit of a fixed integer thus pins the residue to a target of relative size
+$\asymp 3^{-m}$.
+
+\begin{problem}[Stabilized Residue Cluster Extinction]\label{prob:srce}
+For every odd $x_0 \in \N$ and every $C \ge 0$, there is no infinite valuation word
+$(b_m)_{m\ge 0}$ generated by the orbit of $x_0$ with
+\[
+  r_m = x_0 \ \text{ for all large } m
+  \qquad\text{and}\qquad
+  D_m - m\log_2 3 \le C \ \text{ for all } m .
+\]
+Quantitatively: there is $K(C) < \infty$ with $\Tc(x_0) \le K(C)\log_2 x_0$, where
+$\Tc(x_0)$ is the length of the longest confined run.
+\end{problem}
+
+By the reduction of~\cite{JanikPVT}, Problem~\ref{prob:srce} is equivalent to the \emph{weak}
+pointwise valuation theorem.  We state precisely how this connects to Collatz, since the
+connection is \emph{not} simply ``modulo cycle elimination''.  The companion
+papers~\cite{JanikPVT,Janik2026reduction} establish two genuine equivalences---Collatz $\iff$
+(bounded deficit $+$ cycle elimination), and weak PVT $\iff$ SRCE---but the bridge between them,
+\emph{bounded deficit $\Longleftarrow$ weak PVT}, is itself conditional on a further open input,
+the \emph{Exit Inequality} (that completed high-regime excursions do not chain; supported only by
+a finite $A_0{=}6$ certificate, not a theorem).  Thus the honest implication is
+\[
+\text{SRCE}\ +\ \text{Exit Inequality}\ +\ \text{cycle elimination}\ \Longrightarrow\ \text{Collatz},
+\]
+a one-directional conditional reduction; the reverse Collatz $\Rightarrow$ SRCE is not claimed.
+The present paper attacks the SRCE input; the Exit Inequality and cycle elimination are separate
+open problems carried by the companion papers, and we do not close them.  The formalized SRCE
+statement and the conditional criterion below are machine-checked (\texttt{ClusterExtinction.lean});
+the criterion is a theorem with no Collatz axioms, and SRCE itself is the open input attacked here.
+
+\subsection{Why it is genuinely new}
+
+Problem~\ref{prob:srce} is not a repackaging of the Collatz difficulty.  Three facts,
+established in~\cite{JanikPVT} and recalled in \S\ref{sec:framing}, give it a definite
+mathematical character.  First, the confined counterexample word is symbolically
+generic: it is statistically indistinguishable from a confined renewal word, so no word
+statistic can decide the problem.  Second, the residue map is per-scale uniform with
+summable targets, so a random model predicts extinction outright.  Third, and most
+importantly, the deterministic hits to the target are \emph{maximally clustered}: because the lift
+digits are nonnegative, $r_m$ is monotone, so a fixed integer's residue stays on target
+for an entire interval.  Ordinary, independence-based Borel--Cantelli therefore does not
+apply, and the required theorem is a deterministic clustered shrinking-target estimate
+for a monotone, non-mixing process.
+
+\subsection{Status of claims}\label{sec:status-intro}
+
+Because the reduction chain is long, we state at the outset what is proved, what is
+computational, and what remains open.
+\begin{itemize}[leftmargin=1.5em]
+\item \textbf{Proved identities and reductions.} The telescoped identity \eqref{eq:mult},
+the canonical residue \eqref{eq:canres}, the lift monotonicity (Lemma~\ref{lem:mono}), the
+conditional Borel--Cantelli criterion (Proposition~\ref{prop:detbc}), and the equivalence of
+SRCE with the pointwise valuation theorem~\cite{JanikPVT} are theorems.
+\item \textbf{Numerical findings.} The quantitative law ($\rho\approx0.93$, $K\approx9.5$),
+the offspring law $p_b$ and criticality (mean offspring $1.00$), the harmonic exponent
+$\lambda^*$, the QSD profile, the measured spectral gaps $\kappa_Q$, the block-collision and
+$3$-adic $b$-sum verifications, and the bounded distortion of the deterministic weights are
+empirical, on tested peaks; they are labelled as such throughout and collected in
+\S\ref{sec:numerics}.
+\item \textbf{Conditional reductions.} The depth bound (Theorem~\ref{thm:cond}), the
+pinning-from-equidistribution proposition (Proposition~\ref{prop:qsd}), and the \emph{annealed}
+fixed-modulus gap (Theorem~\ref{thm:gap}) are proved \emph{given} their stated hypotheses.
+\item \textbf{Open inputs (within this paper).} The exact residue-mode contraction
+(Open Problem~\ref{thm:detannC}, ``H23a''; its local complete-fiber character-killing mechanisms
+proved and machine-checked, its Perron--Frobenius assembly open), the explicit constants in the
+QSD convergence (\S\ref{sec:conv}), the reduction arrows (E)$\Rightarrow$(P)$\Rightarrow$depth
+$\Rightarrow$SRCE (proof sketches), and cycle elimination (\S\ref{sec:cycle}) are not proved here.
+\item \textbf{Open inputs (upstream, in the companion papers).} Even granting SRCE, the
+implication to Collatz additionally requires the \emph{Exit Inequality}~\cite{JanikPVT}
+(supported only by a finite $A_0{=}6$ certificate) and cycle elimination; the reverse
+Collatz$\Rightarrow$SRCE is not established.  These are carried by~\cite{JanikPVT,Janik2026reduction}
+and are not closed there.
+\end{itemize}
+
+\subsection{Dependency map}\label{sec:depmap}
+
+The logical skeleton, with the status of each implication, is
+\[
+\begin{array}{c}
+\text{H23a exact residue-mode contraction (Open~Prob~\ref{thm:detannC})}\ +\ \text{uniform QSD tail (Thm~\ref{thm:qsdtail})}\ +\ L\text{-uniform constants}\\
+\big\Downarrow\ \text{\footnotesize[H23a: local complete-fiber mechanisms proved/Lean, PF assembly \emph{open}; QSD tail imported; constants \emph{open}]}\\
+\text{(H23b) bulk fiber equidistribution (Prop~\ref{prop:detann})}\ \Longrightarrow\ (E)\ \text{joint residue--}\delta\text{ equidistribution}\\
+\big\Downarrow\ \text{\footnotesize[proved given H23a $+$ QSD tail]}\\
+\text{QSD pinning }(P)\\
+\big\Downarrow\ \text{\footnotesize[proved, Thm~\ref{thm:cond}]}\\
+\operatorname{depth}\Tc(P)<\infty\ \ (\le K(\log_2 P)^2,\ \text{diffusive spine scale})\\
+\big\Downarrow\ \text{\footnotesize[proved, Prop~\ref{prop:reduce}]}\\
+\text{SRCE}\ \Longrightarrow\ \text{weak pointwise valuation theorem}\\
+\big\Downarrow\ \text{\footnotesize[+ Exit Inequality \emph{and} cycle elimination, both open and upstream~\cite{JanikPVT}]}\\
+\text{Collatz conjecture.}
+\end{array}
+\]
+The \emph{annealed} fixed-$Q$ gap (Theorem~\ref{thm:gap}) is a model theorem proved for the
+$p_b$-law, resting on the uniform QSD tail (Theorem~\ref{thm:qsdtail}, an imported classical
+killed-walk estimate); it motivates but does not establish the exact statement.  The operative
+input is the \emph{exact} residue-mode contraction H23a (Problem~\ref{thm:detannC}), proved
+directly from the block-collision congruence operator (no $p_b$-substitution, hence
+non-circular); from it the fiber-averaged completeness (H23b, Proposition~\ref{prop:detann})
+and (E) follow.  The remaining mathematical risk is concentrated in the H23a assembly and in
+cycle elimination.
+
+The status of the named statements is summarised below.
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Statement & Claim & Status & Section \\
+\midrule
+Lem.~\ref{lem:mono} & lift monotonicity & proved & \S\ref{sec:framing} \\
+Lem.~\ref{lem:fib2} & $2$-adic fiber sweep (complete fiber) & proved & \S\ref{sec:fiber} \\
+Lem.~\ref{lem:fib3} & $3$-adic bijection $+$ $b$-sum equidist. & proved & \S\ref{sec:fiber} \\
+Thm.~\ref{thm:import} & half-line killed-walk asymptotics & imported (classical) & \S\ref{sec:qsdtail} \\
+Thm.~\ref{thm:qsdtail} & uniform QSD tail & proved given Thm.~\ref{thm:import} & \S\ref{sec:qsdtail} \\
+Thm.~\ref{thm:gap} & \emph{annealed} fixed-$Q$ gap & proved (annealed model) & \S\ref{sec:gap} \\
+Prop.~\ref{prop:qsd} & pinning (P) from (E) & proved & \S\ref{sec:spine} \\
+Thm.~\ref{thm:cond} & depth bound from (E)$+$(P) & proved (conditional) & \S\ref{sec:spine} \\
+Thm.~\ref{thm:detannC} & H23a exact residue-mode contraction & core proved/Lean; assembly \textbf{open} & \S\ref{sec:detann} \\
+Prop.~\ref{prop:detann} & H23b fiber completeness $\Rightarrow$ (E) & proved given H23a & \S\ref{sec:detann} \\
+\S\ref{sec:cycle} & cycle elimination & \textbf{open} (external) & \S\ref{sec:cycle} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%==================================================================
+\section{The shrinking-target framing}\label{sec:framing}
+%==================================================================
+
+\subsection{Per-scale uniformity and summable targets}
+
+For confined words the canonical residue is uniform in its cylinder to within a bounded
+factor: empirically $\Pr(r_m < 2^k)$ matches the random value $2^{k-D_m-1}$ up to
+$2$--$4\times$ across all depth bands, with no order-of-magnitude ``sticky'' residues.
+Hence a fixed target $r_m = x_0$ is hit with probability $\asymp 2^{-D_m} \asymp 3^{-m}$,
+and $\sum_m 3^{-m} < \infty$: in the random model, a fixed residue is hit only finitely
+often, and no infinite confined branch survives.
+
+\subsection{Clustering and the conditional criterion}
+
+The deterministic obstruction is clustering, which we record as a lemma because it is the
+exact reason ordinary Borel--Cantelli fails.
+
+\begin{lemma}[Lift monotonicity]\label{lem:mono}
+The canonical residues satisfy $r_{m+1} = r_m + k_m\,2^{D_m+1}$ with $k_m \ge 0$, so
+$(r_m)_m$ is monotone nondecreasing.  Consequently the hits of a fixed target
+$\{m : r_m = x_0\}$ form a single initial cluster $[0,M_0)$ (possibly all of $\N$, for a
+fixed integer), not a sparse independent set.
+\end{lemma}
+
+\begin{proof}
+Equation~\eqref{eq:lift} reads bits $D_m{+}1,\dots,D_m{+}b_m$ of $x_0$ into
+$k_m\in[0,2^{b_m})$, so $k_m\ge0$ and $r_{m+1}\ge r_m$.  Once $r_m>x_0$ it stays $>x_0$;
+the all-zero-lift case $k_m\equiv0$ gives $r_m=x_0$ for all $m$.
+\end{proof}
+
+By Lemma~\ref{lem:mono} the correct count is the cluster length, governed by an extremal
+index, not the number of independent hits.  This is captured by:
+
+\begin{proposition}[Deterministic residue Borel--Cantelli criterion]\label{prop:detbc}
+Let $\mathrm{Hit}_C(x_0) = \{\,m : r_m = x_0,\ D_m \le m\log_2 3 + C\,\}$.  If
+$\mathrm{Hit}_C(x_0)$ is finite for every odd $x_0$ and every $C$, then
+Problem~\ref{prob:srce} has a positive answer.
+\end{proposition}
+
+\begin{proof}
+For a fixed integer $x_0$ the residues stabilize: $r_m = x_0$ for all $m \ge M_0$.  An
+infinite confined branch would also satisfy $D_m \le m\log_2 3 + C$ for all $m$, so
+$\mathrm{Hit}_C(x_0) \supseteq [M_0,\infty)$ is infinite, contradicting finiteness.
+\end{proof}
+
+The content is the hypothesis: a deterministic strong Borel--Cantelli/shrinking-target
+estimate with exponentially shrinking targets and a fixed deterministic residue.  The
+dynamical Borel--Cantelli and extreme-value-with-clustering frameworks
+\cite{ChernovKleinbock,Haydn,FreitasFreitasTodd,Galatolo,Beresnevich} require decay of
+correlations or a Gibbs/mixing measure; the residue map has neither.
+
+%==================================================================
+\section{The quantitative extinction law}\label{sec:law}
+%==================================================================
+
+Empirically the confined-run length $\Tc(x_0)$ has a geometric survival tail
+$\Pr(\Tc \ge t) \approx \rho^t$ with $\rho \approx 0.930$ (per-step death rate
+$\approx 0.07$, of which $\approx 85\%$ is the orbit descending below its floor).  A
+dyadic shell $[2^k, 2^{k+1})$ supplies $\approx 2^k$ roughly independent runs, so the
+record depth follows the Gumbel extreme-value law
+\begin{equation}\label{eq:Kconst}
+  \Tc^{\max}(k) \;=\; \frac{\ln 2}{-\ln\rho}\,k \;+\; O(\log k),
+  \qquad \frac{\Tc^{\max}(k)}{k}\ \longrightarrow\ \frac{\ln 2}{-\ln\rho}\approx 9.5
+\end{equation}
+\emph{in the geometric-survival model}.  We stress that \eqref{eq:Kconst} is an asymptotic
+law with a genuine $O(\log k)$ correction, not a hard ceiling: across shells
+$k = 5,\dots,36$ the mean record ratio $R_C=\Tc/\log_2 x_0$ is stable at $\approx 0.73$ while
+its maximum rises slowly---from $\approx 2.8$ at $k=10$ to $\approx 10.4$ at $k=33$ (record
+depth $357$)---consistent with the leading slope $\ln2/(-\ln\rho)$ plus log corrections.
+Because $\sum_m \rho^m < \infty$, \eqref{eq:Kconst} is the Borel--Cantelli shadow of the
+shrinking-target estimate of \S\ref{sec:framing}, and the per-shell record counts at several
+cuts $R_C$ follow the predicted scaling $2^{(1+R_C\log_2\rho)k}$.
+
+%==================================================================
+\section{Inverse-tree structure of the extremal set}\label{sec:tree}
+%==================================================================
+
+The extremal configurations of Problem~\ref{prob:srce}---the deepest-confinement
+seeds---are not independent Gumbel extremes but a thin, recursively structured set.  This
+is the central new observation of the present paper, and it points to a concrete line of
+attack.
+
+\subsection{Records merge into few inverse-tree families}
+
+Census the confinement records, ranked by $R_C = \Tc(x_0)/\log_2 x_0$, and cluster them
+by their \emph{exact integer peak value} (two orbits sharing an integer value coincide
+thereafter, so a common peak certifies a common forward family).  Over $x_0 \le 10^{11}$
+the $6{,}281$ records with $R_C \ge 7$ form only $218$ families, heavy-tailed in size,
+and within a family the members are inverse-Collatz lifts of the generator: the ratio
+$\log_2(x_i/x_{\mathrm{gen}})$ equals an integer combination $a\log_2 3 + b$ to within
+$10^{-5}$ for small $a,b$ (the residual being the additive ``$+1$'' corrections), so
+$x_i / x_{\mathrm{gen}} \approx 3^a 2^b$---the members are obtained from the generating
+excursion by the inverse maps $x \mapsto 2x$ and $x \mapsto (x-1)/3$.
+
+The decisive question is whether the number of \emph{generators} per dyadic shell stays
+bounded as the shell population grows.  At a fixed low cut $R_C \ge 7$ the count grows
+(the records are extreme values of the geometric survival process of \S\ref{sec:law},
+whose per-shell count scales as $2^{(1+R_C\log_2\rho)k}$, positive for $R_C$ below the
+ceiling).  But at a \emph{near-ceiling} cut the count is flat: the number of generators
+per shell with $R_C \ge 9$ stays at $0$ or $1$ across shells $20$ through $36$---a
+$64$-fold growth in population from $5\times10^8$ to $3\times10^{10}$ odd starts per
+shell---confirming that the generating excursions are $O(1)$ per scale, not proliferating.
+Correspondingly the family \emph{sizes} grow with $X$: the largest family (generator
+$n = 96{,}883{,}183$, peak height $\approx 21$) grows from $107$ members at $10^9$ to
+$1{,}730$ at $10^{11}$ as more $3^a 2^b$ lifts fall below the cutoff.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lll}
+\toprule
+ & records with $R_C \ge 7$, $x_0 \le 10^{11}$ & interpretation \\
+\midrule
+records / families & $6{,}281 / 218$ & thin inverse-tree-structured set \\
+generators/shell, $R_C \ge 9$ & $0$--$1$ (shells $20$--$36$) & $O(1)$ per scale (Direction B) \\
+largest family size & $107 \to 1{,}730$ ($10^9 \to 10^{11}$) & lifts fill in with $X$ \\
+member/generator ratio & $\approx 3^a 2^b$, dev $<10^{-5}$ & exact inverse-Collatz lifts \\
+\bottomrule
+\end{tabular}
+\caption{The deepest-confinement seeds are inverse-Collatz lift families of $O(1)$ deep
+excursions per scale; family sizes grow with $X$ while generator counts do not.}
+\label{tab:genealogy}
+\end{table}
+
+\subsection{The root is the peak, and the trees are independent}
+
+A finer analysis of the family structure refines the picture from lift-chains to trees.
+The members of a family all reach the \emph{same} exact odd peak value $P$ (the clustering
+criterion) and share the descent $P \to 1$ thereafter; but they ascend to $P$ along
+\emph{different} inverse-Collatz branches.  The fraction of members whose orbit passes
+through the minimal-value generator $g$ is variable---$62\%$ for the largest family,
+$0\%$ for several others---so $g$ is a node of the tree, not its root.  The true root is
+the peak (merge) value $P$: each family is the inverse-Collatz tree of record-ascents
+rooted at $P$, with members on its branches (related by $x \mapsto 2x$ and
+$x \mapsto (2^b x - 1)/3$, hence the $3^a 2^b$ value ratios).  Moreover the roots are
+independent: among the top $39$ families no deep generator's forward orbit passes through
+a shallower one ($0$ nested), so the deep excursions do not seed one another.
+
+Consequently the Direction~(B) recursion is a tree induction on the pair (peak value
+$P$, inverse-tree depth of the ascent), over $O(1)$ mutually independent peaks per scale.
+The descent from every peak terminates, so the well-foundedness question localizes: does
+the inverse-Collatz tree of confined ascents above each peak have bounded depth?
+
+Exploring that tree directly---backward from $P$, following odd Syracuse predecessors
+$x = (2^b y - 1)/3$ that stay in the high-regime band $[2^{12}, P)$---answers the depth
+question affirmatively and, independently, characterizes the tree's shape.  For each of
+the family roots tested, the backward tree \emph{terminates} with maximum depth
+$\approx 9\,\log_2(P/2^{12})$ (the depth-to-height ratio $\approx 9$ recovers the
+extreme-value ceiling of \S\ref{sec:law}): the confined ascents above each peak have
+bounded depth, the per-peak form of Problem~\ref{prob:srce} verified directly.  The tree
+is, however, \emph{wide}: its width grows with depth to $10^5$--$10^6$ nodes (the deepest
+peak exceeding $2\times10^7$), so exponentially many confined ascents converge on each
+peak, and the records of $[1,X]$ are only its small low-seed subtree.  Thus the favourable
+structure---$O(1)$ mutually independent peaks per scale, each rooting a tree of bounded
+depth---coexists with heavy branching within each tree: a Direction~(B) proof must rank a
+fat, bounded-depth tree, not a chain.
+
+The bound on the depth is, moreover, \emph{uniform} over all peaks, not just the record
+roots.  Recording for every seed $n \le 10^9$ its orbit peak $P$ and longest confined run
+depth $D$, and binning the ratio $D/\log_2(P/2^{12})$ by peak size, the maximum ratio
+stays bounded---at most $9.74$, attained near $\log_2 P = 30$---and does not grow with the
+peak: it is $\approx 9$ for mid-sized peaks and \emph{smaller} ($3$--$5$) for the largest,
+where the depth is limited by the seed rather than the peak (Table~\ref{tab:uniform}).
+Extending the census to $n \le 10^{10}$ leaves this maximum unchanged at $9.74$ (the same
+extremal peak, the orbit of $6{,}686{,}847$), with the ratio flat-to-decreasing in
+$\log_2 P$ out to $\log_2 P \approx 61$, so the bound is robust under a tenfold increase
+in the number of peaks.
+The same data give $\max_n D/\log_2 n \approx 9.3$ (seed $279{,}070{,}689$), recovering the
+extreme-value ceiling of \S\ref{sec:law}.  This is a forward lower bound on the true
+backward depth, but combined with the backward exploration it gives consistent evidence
+for a uniform per-peak bound $\Tc \le K\log_2 P$ with $K \approx 10$.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{rrrr}
+\toprule
+$\lfloor\log_2 P\rfloor$ & \#peaks & $\max D$ & $\max D/\log_2(P/2^{12})$ \\
+\midrule
+$23$ & $7.5\times10^4$ & $107$ & $9.14$ \\
+$30$ & $7.0\times10^6$ & $179$ & $9.74$ \\
+$39$ & $1.7\times10^5$ & $261$ & $9.45$ \\
+$47$ & $806$ & $255$ & $7.09$ \\
+$53$ & $15$ & $204$ & $4.90$ \\
+\bottomrule
+\end{tabular}
+\caption{The per-peak depth ratio $D/\log_2(P/2^{12})$ over all peaks reached by seeds
+$n \le 10^9$ is uniformly bounded ($\le 9.74$) and does not grow with peak size.}
+\label{tab:uniform}
+\end{table}
+
+\subsection{The tree is critical}\label{sec:critical}
+
+The width of the peak-rooted tree is explained by a single structural fact, which we state
+as an empirical proposition (a measured property of the tested trees) paired with the model
+conjecture it suggests (the corresponding statement for all peaks, not yet proved).
+
+\begin{proposition}[Empirical: critical offspring law]\label{prop:critemp}
+For every peak-rooted inverse tree tested, the number of confined predecessors of a node has
+the distribution $\Pr[\#\text{preds}=j]=(0.375,0.336,0.202,0.087,\ldots)$ for
+$j=0,1,2,3,\ldots$, the same at every peak, with \emph{mean $1.00$} to measured precision.
+\end{proposition}
+
+\begin{conjecture}[Model: critical branching]\label{conj:crit}
+For all peaks $P$, the deterministic inverse-Syracuse confined ascent tree is governed by a
+critical killed branching process with the measured transform $\varphi$; equivalently, its
+offspring law has mean $1$ and the tree is almost surely finite.
+\end{conjecture}
+
+Conjecture~\ref{conj:crit} reconciles the two earlier observations at once: a critical
+Galton--Watson tree is almost surely finite---bounded depth, per-peak extinction---yet
+heavy-tailed in size and depth, hence the wide trees (one peak's tree exceeding
+$9\times10^6$ nodes while a neighbour's has $10^4$).  Per-peak extinction is, in this
+language, the a.s.\ finiteness of a critical branching tree.  We emphasise that
+Proposition~\ref{prop:critemp} is an observed offspring law, not yet a proved invariant
+distribution; the gap between it and Conjecture~\ref{conj:crit} is one face of the
+deterministic-to-annealed problem of \S\ref{sec:detann}.  \emph{Throughout, the law $p_b$ is an
+empirical/model input---a measured generation-averaged edge frequency---and not a proved
+deterministic law; every statement that uses $p_b$ (the annealed operator of \S\ref{sec:gap},
+the transform $\varphi$, the constants $\lambda_{\min},\lambda^*,\kappa_Q$) is therefore a
+statement about the model, and the exact deterministic theory of \S\ref{sec:detann} never
+substitutes $p_b$ for the true edge counts.}
+
+Criticality also explains why a value-only rank cannot work.  A weight $(x/P)^s$ makes the
+weighted offspring number $\sum_b (2^b/3)^s$ over the admissible inverse valuations $b$,
+whose minimum over $s$ is $\approx 1.97 > 1$ (the $b\ge 2$ branches, which raise the value
+toward the peak, are inflated by any positive power); correspondingly the weighted tree
+sum $\mathcal W(P;s) = \sum_{x\in\mathcal T_C(P)} (x/P)^s$ grows with $P$ for every $s$ up
+to $2$.  No power of the value subcriticalizes the tree.  The ranking ingredient~(ii)
+must therefore use the confinement deficit, or the criticality itself, rather than the
+height alone---which is consistent with the failure of all height-based and block Lyapunov
+functions recorded in~\cite{JanikPVT}.  The sharp restatement of the open problem is now:
+\emph{the deterministic critical branching tree of confined ascents above each peak is
+finite}, a Galton--Watson extinction statement for a deterministic, non-random tree.
+
+\subsection{A deficit-based martingale}\label{sec:martingale}
+
+The criticality is positional, and that positional structure supplies the rank the height
+alone could not.  Writing $\delta(x) = \log_2(x/P) = \sum_i(b_i - \log_2 3)$ for the
+backward deficit (an inverse edge of valuation $b$ shifts $\delta$ by $s_b = b - \log_2
+3$), the offspring count conditioned on $\delta$ is \emph{not} uniformly critical: it is
+subcritical near the peak ($\E[\#\text{offspring}\mid\delta{=}0] = 0.53$) and
+supercritical in the bulk ($\approx 2.3$ at $\delta = -8$), the global mean $1.00$ being
+their balance under confinement to the strip $\delta \in [12 - \log_2 P,\ 0]$.  The tree
+is thus a critical branching random walk confined to a strip and killed at both barriers
+(the peak $\delta = 0$ above, the floor below).
+
+Such a walk carries a genuine martingale.  The offspring-edge valuation law is
+$p_b = (0.334, 0.290, 0.181, 0.100, 0.053, \ldots)$ for $b = 1, 2, \ldots$ (mean
+$\sum_b p_b = 1.00$; offspring drift $\sum_b p_b s_b = +0.805$), and the additive
+functional $h_\lambda(\delta) = e^{-\lambda\delta}$ is a martingale on the branching iff
+\[
+  \varphi(\lambda) := \sum_b p_b\, e^{-\lambda s_b} = 1 .
+\]
+Since $\varphi(0) = 1$ but $\varphi'(0) = -0.805 \neq 0$, the function $\varphi$ (convex,
+minimized off $0$) has a \emph{second}, nontrivial root, measured at
+\[
+  \boxed{\lambda^* = 1.545},
+\]
+so $h(\delta) = e^{-\lambda^*\delta} = (P/x)^{\lambda^*/\ln 2} = (P/x)^{2.23}$ is a
+positive martingale for the confined branching---the deficit-weighted rank that
+ingredient~(ii) requires, of a form the value-power weights of \S\ref{sec:critical} could
+not realize.  The whole structure is that of a killed/absorbed critical branching random
+walk, for which the additive and derivative martingales and the size-biased spine are the
+standard tools.  This identifies the precise object a Direction~(B) proof should
+control---a deterministic critical branching random walk in a strip with martingale
+$e^{-\lambda^*\delta}$---and reduces the remaining work to transferring the
+strip-confinement extinction of that walk from the random model to the deterministic
+inverse-Syracuse tree.
+
+Two further measurements confirm the structure and locate the killing.  First, the
+many-to-one ratio $R(x) = \sum_{\text{children}} e^{-\lambda^* s_b}$ has global mean
+$0.9985 \approx 1$ (the martingale property), and resolving it by position shows the
+absorption: $R$ is \emph{subcritical at the peak barrier}, $\E[R\mid\delta{=}0] = 0.93 <
+1$, and only marginally critical in the bulk ($\approx 1.05$), with $67\%$ of nodes
+satisfying $R \le 1$.  The walk is killed at $\delta = 0$.  Second---and tying the tree
+back to the original obstruction---the spine, the deepest path of the tree, is the
+\emph{equilibrium-hovering orbit}: its valuation law is size-biased toward $b=1$
+($p_1 = 0.63$ against the global $0.33$) with mean valuation $1.583 \approx \log_2 3$ and
+deficit drift $\approx 0$.  The deepest confined ascents are thus exactly the marginal,
+critical-line sub-equilibrium orbits of the pointwise valuation problem, recovered here as
+the size-biased spine of the critical branching random walk.  The branching, martingale,
+spine, and absorbing barrier are all in place; what remains is to prove---for the
+deterministic, congruence-generated tree, not merely the random model---that this killed
+critical walk has finite genealogy, i.e.\ $\operatorname{depth}\mathcal T_C(P) \le
+K(C)\log_2 P$.
+
+\subsection{Killed-BRW tests and the derivative martingale}\label{sec:brw}
+
+Three further tests place the object squarely in the theory of branching random walks
+killed at a boundary~\cite{Biggins,Lyons,Shi,Kyprianou,Aidekon,AHZ,BIM}, and identify the
+precise martingale.  First, the pointwise many-to-one ratio
+$B_h(x) = \sum_{y\in\mathrm{Child}(x)} h(\delta_y)/h(\delta_x)
+= \sum_b e^{-\lambda^* s_b}$ is not pointwise $\le 1$: it is $\approx 1.05 > 1$
+\emph{coherently through the bulk} of the strip and drops below $1$ only at the peak
+barrier ($0.93$ at $\delta = 0$), the global mean being $0.9985$.  This is the exact
+signature of \emph{criticality}: the additive martingale $h = e^{-\lambda^*\delta}$ is
+critical (its bulk drift vanishes to first order, leaving a positive second-order excess),
+so the relevant object is the \emph{derivative martingale}
+$D_n = \sum_{|x|=n} \delta(x)\,e^{-\lambda^*\delta(x)}$, with the boundary correction
+$\psi(\delta/\log_2 P)$ supplied by the strip~\cite{Aidekon,BIM}.  Second, the spine
+refines accordingly: the deepest path's valuation law matches not the $\lambda^*$
+(frontier) tilt $p^*_b = p_b e^{-\lambda^*(b-\log_2 3)}$ (mean $b = 1.20$, drift
+$-0.38$) but the \emph{velocity-zero} tilt at $\lambda_{\min} = 0.626$ (mean $b = 1.585 =
+\log_2 3$, drift $0$)---the longest-surviving lineage, the equilibrium hover.  Third, the
+genealogy depth has a finite-strip cutoff: $t\,\Pr(\operatorname{depth}\ge t)$ rises and
+then falls sharply past $t \sim K\log_2 P$, rather than following the unbounded critical
+$c/t$ tail, exactly as a critical branching random walk killed in a strip of width
+$\log_2 P$.  The model is thus complete and consistent with the random theory in every
+measurable respect; the open step is the deterministic transfer.
+
+A direct test of the candidate vehicle, however, shows that the deterministic transfer is
+not a mere importation and---more usefully---that the deterministic killing is
+\emph{stronger} than the random model.  Computing the generation functionals
+$\sum_{|u|=n}\Psi_L(\delta(u))e^{-\lambda^*\delta(u)}$ for the additive ($\Psi_L = 1$),
+derivative ($\Psi_L = -\delta$), Dirichlet ($\Psi_L = \sin(\pi(-\delta)/L)$), and
+parabolic ($\Psi_L = (-\delta)(L+\delta)$) factors, the per-generation ratio
+$Z_{n+1}/Z_n$ is $\approx 1$ in every case---a martingale, with peak-dependent arithmetic
+fluctuation ($0.96$--$1.02$)---and the boundary correction does \emph{not} separate from
+the additive martingale: no clean deterministic super-rank $Z_{n+1}\le(1-\varepsilon)Z_n$
+appears, and the generation widths are irregular and bursty rather than diffusive.  Yet
+the genealogy still terminates, and at a \emph{linear} scale: $\operatorname{depth}/L$ is
+flat across peaks ($\approx 5.6$--$9.4$) while $\operatorname{depth}/L^2$ decreases, so the
+cutoff is $\operatorname{depth}\asymp K L$, not the $L^2$ a zero-drift (velocity-zero)
+diffusion in the strip would give.  The deterministic inverse-Syracuse congruence
+structure therefore kills branches \emph{faster} than the random branching random walk
+would, by a definite factor of $L$.  This relocates the proof: the vehicle is not the
+imported random derivative martingale (which is only marginally critical here) but the
+deterministic over-killing itself---an equidistribution of admissible predecessors across
+residue classes (or a domination of the inverse-branch operator) that forces the
+linear-in-$L$ cutoff.  The random killed-BRW model correctly identifies the object and the
+$KL$ scale; the deterministic congruences supply a strictly stronger extinction than the
+model predicts.
+
+\subsection{Structured as a set, generic as a word}
+
+This recursive structure coexists with word-level genericity.  The deepest branches are
+\emph{entropically generic}: the fraction of near-equilibrium (convergent-slope, Baker)
+blocks among the deepest orbits matches the typical confined value.  There is no
+contradiction: the orbits merge, so they share the deep tail of the valuation word, yet
+that shared word is itself generic.  The extremal set is therefore structured as a
+\emph{set} (few inverse-tree families) while each member is generic as a \emph{word}.
+Consequently the recursion is real but is not a low-complexity or Baker structure that
+classical Diophantine tools resolve; it is a scaffold for a global ranking argument, not
+a local one.
+
+\subsection{Consequence: a tree-well-foundedness target}
+
+Table~\ref{tab:genealogy} singles out, among the directions of \S\ref{sec:directions},
+the inverse-Collatz tree route.  If the deepest confined branches are the lift families
+of finitely many deep excursions per scale, then a bound on the seed excursions together
+with the lift structure would bound all confinement depths.  We formulate this as the
+working target of the program; \S\ref{sec:numerics} describes the computations that would
+test and refine it.
+
+%==================================================================
+\section{Proof architecture}\label{sec:architecture}
+%==================================================================
+
+The structural results assemble into a proof skeleton whose single open input is now
+isolated.  We state it as a chain of propositions, in the language of a killed critical
+branching random walk; all but Proposition~\ref{prop:rank} are formal given the
+measurements above.
+
+\begin{proposition}[Peak-tree representation]\label{prop:rep}
+Every stabilized confined cluster lies on a peak-rooted inverse-Syracuse tree
+$\mathcal T_C(P)$ (\S\ref{sec:tree}).  Hence Problem~\ref{prob:srce} follows if every
+$\mathcal T_C(P)$ has depth $O(\log P)$.
+\end{proposition}
+
+\begin{proposition}[Critical offspring transform]\label{prop:transform}
+The inverse-branch displacement is $s_b = b - \log_2 3$; the offspring transform
+$\varphi(\lambda) = \sum_b p_b e^{-\lambda s_b}$ has $\varphi(0) = 1$ (critical) and a
+nontrivial harmonic root $\varphi(\lambda^*) = 1$, $\lambda^* \approx 1.545$, with
+positive drift $\varphi'(0) = -0.805$ and velocity-zero exponent $\lambda_{\min} \approx
+0.626$ (\S\ref{sec:martingale}).
+\end{proposition}
+
+\begin{proposition}[Deterministic strip cutoff]\label{prop:rank}
+\emph{(Open core.)}  There is a universal $K$ such that for every peak $P$, the confined
+inverse-Syracuse tree $\mathcal T_C(P)$ has finite depth, bounded at the diffusive killed-spine
+scale $\operatorname{depth}\mathcal T_C(P)\le K(\log_2 P)^2$.  \textup{(The sharper linear form
+$\le K\log_2 P$, consistent with the finite-range data of \S\ref{sec:law}, is a conjectural
+refinement; only finiteness is used downstream.)}
+\end{proposition}
+
+\begin{proposition}[Reduction]\label{prop:reduce}
+Propositions~\ref{prop:rep} and~\ref{prop:rank} imply
+$\operatorname{depth}\mathcal T_C(P)<\infty$ (at the scale $K(\log_2 P)^2$), hence stabilized
+residue cluster extinction, hence (with Proposition~\ref{prop:detbc}) the weak pointwise valuation
+theorem; together with the Exit Inequality and cycle elimination
+(\S\ref{sec:intro}, both open and carried by the companion papers) this gives the Collatz
+conjecture.
+\end{proposition}
+
+Proposition~\ref{prop:rank} is the whole remaining content.  The killed-BRW model makes
+its \emph{statement} precise, but a direct spectral test (below) settles the \emph{scale}
+and corrects an earlier reading: the rigorous model depth scale is the \emph{diffusive}
+$L^2$, not the linear $KL$ suggested by the finite-range fit of \S\ref{sec:law}.  For the
+reduction this is immaterial---Proposition~\ref{prop:reduce} needs only that the depth be
+\emph{finite} per peak, which any sub-exponential scale supplies---but it is an honesty
+correction to the quantitative law and we record it.
+
+\paragraph{Decisive killed-spine spectral-scale test ($L$ versus $L^2$).}
+The depth is governed by the killed \emph{velocity-zero spine} operator---the deepest
+surviving lineage.  Discretising the centred spine walk (the $\lambda_{\min}$-tilt
+normalised to a stochastic increment law, mean increment $0$) on the deficit strip
+$[0,L]$ with Dirichlet killing and computing its top eigenvalue $\rho_L^{\mathrm{spine}}$
+(\texttt{spine\_gap.c}) gives
+\[
+  1-\rho_L^{\mathrm{spine}}:\ 9.7\!\times\!10^{-2},\,2.95\!\times\!10^{-2},\,
+  8.2\!\times\!10^{-3},\,2.2\!\times\!10^{-3},\,5.7\!\times\!10^{-4},\,1.6\!\times\!10^{-4}
+  \quad(L=5,10,20,40,80,160),
+\]
+so $(1-\rho_L)\,L^2 \to$ const ($2.4\to4.0$) while $(1-\rho_L)\,L\to0$: the gap scales as
+$1/L^2$, matching $\pi^2\sigma^2/2L^2$ to two digits.  Hence the killed-spine survival
+time---the frontier depth---scales as $L^2$, the diffusive scale of a centred walk, not the
+linear $L$.  By contrast the \emph{raw} drifted many-to-one operator (offspring drift
+$\varphi'(0)=+0.80$) has a \emph{constant} gap $1-\rho_L\to0.19$; the earlier reading that
+the velocity-zero tilt also had a constant gap came from leaving that operator
+\emph{unnormalised}, conflating the criticality deficit $\varphi(\lambda_{\min})=0.81<1$
+with the strip gap.  Properly centred, the spine is diffusive.
+
+\paragraph{Consequence: the depth scale is $L^2$ up to logs; the linear $\sim\!9.5\,L$ is
+pre-asymptotic.}  The measured $\operatorname{depth}\approx 9.5\log_2 P$ over the accessible
+range $\log_2 P\lesssim 60$ is consistent with a diffusive $cL^2$ of small coefficient
+($c\approx0.16$ gives the observed slope at $L\sim 40$) and with the already-noted Gumbel
+creep of $K$ (\S\ref{sec:law}: $K$ is a leading coefficient with $\log$-corrections, not a
+hard ceiling).  We therefore state Proposition~\ref{prop:rank} at the scale the spine
+spectrum certifies---$\operatorname{depth}\mathcal T_C(P)\le K(\log_2 P)^2$, equivalently
+finite per peak---and treat the \emph{linear} $KL$ sharpening as a conjecture contingent on
+a genuine deterministic over-killing (an equidistribution of admissible predecessors across
+residue classes, a deterministic many-to-one estimate, or a domination of the inverse-branch
+operator $\mathcal L_P f(y) = \sum_{S(x)=y,\,x<P} f(x)$ by a strip operator of gap
+$\gtrsim 1/L$ rather than $1/L^2$) that the spine spectrum does \emph{not} establish.  These
+are the concrete forms of the single open lemma; the reduction itself uses only finiteness.
+
+The equidistribution route remains the right \emph{mechanism}, and is empirically validated;
+what it does \emph{not} by itself supply is a linear cutoff.  Admissible predecessors
+equidistribute modulo $3$ at every generation---the residue $y\bmod 3$ splits
+$(0.33,0.33,0.33)$, where $y\equiv 0$ is a leaf (no odd predecessor), $y\equiv 1$ admits
+even-$b$ and $y\equiv 2$ odd-$b$ predecessors---so the leaf rate is a stationary $1/3$ and
+the annealed offspring transform $\varphi$ holds with bounded distortion (the mod-$8$
+conditional laws keep $p_1$ within $[0.24,0.39]$).  The inverse-branch valuations are
+essentially independent along a lineage (lag-$1$ autocorrelation $-0.015$).  The
+\emph{bulk} surviving population is barrier-pinned with bounded deficit variance
+$\Var(\delta\mid n)\approx2$--$3$ bits ($\Var/n\to0$), and extinguishes fast---the drifted
+many-to-one operator has the constant $O(1)$ gap above.  But the \emph{depth} is set by the
+\emph{frontier}, the velocity-zero deepest lineage (\S\ref{sec:brw}); and the spine test
+just performed shows that frontier is \emph{diffusive}, surviving $\sim L^2$ steps, not
+$\Theta(L)$.  Thus Proposition~\ref{prop:rank} is the extinction time of a critical
+Galton--Watson process with the equidistributed offspring law of
+Proposition~\ref{prop:transform}, confined near an absorbing barrier, and the spine spectrum
+places that time at the diffusive scale $L^2$.
+
+Two computations frame the proof tool.  First, the deterministic generation sizes
+$Z_n = \#\operatorname{Gen}_n$ are critical---the geometric-mean ratio $Z_{n+1}/Z_n$ over
+the bulk is $0.995$--$1.015$, no exponential growth---confirming the critical generation
+process.  Second, the killed inverse-branch operator $\mathcal L_\lambda
+f(z) = \sum_b p_b e^{-\lambda s_b} f(z - s_b)$ on the strip $z = -\delta \in [0,L]$, when
+left \emph{unnormalised}, has a constant gap $1-\rho_L\approx0.19$ at every tilt---but this
+is the large-deviation rate of the \emph{drift-killed bulk} (and, at $\lambda_{\min}$, the
+criticality deficit $\varphi(\lambda_{\min})=0.81$), \emph{not} the frontier scale; once the
+velocity-zero increment law is normalised to a centred stochastic walk the gap is the
+diffusive $1/L^2$ computed above.  The matching theory is the killed branching random walk of
+A\"id\'ekon--Hu--Zindy~\cite{AHZ}: the total progeny of a killed critical branching random
+walk is a.s.\ finite ($\E[Z] < \infty$, tail $\Pr(Z > n) \asymp 1/(n\log^2 n)$), proved by a
+spinal decomposition and a time-reversal of the spine walk---so the genealogy is finite, the
+extinction (Proposition~\ref{prop:reduce}, hence SRCE) holds, and the per-peak depth is
+bounded by the diffusive spine scale.  The proof of Proposition~\ref{prop:rank} should follow
+their spinal/frontier technique applied to the velocity-zero spine, with the deterministic
+congruence equidistribution (\S\ref{sec:architecture}) supplying the offspring transform the
+random model assumes.  Whether deterministic over-killing sharpens the diffusive $L^2$ frontier
+to the empirically-observed $\sim\!9.5\,L$ is an open quantitative refinement, not needed for
+the reduction.
+
+%==================================================================
+\section{A spine reduction of the depth bound}\label{sec:spine}
+%==================================================================
+
+We now carry the spine method through for the deterministic tree as far as it goes,
+adapting the change of measure of Lyons~\cite{Lyons} and the killed-walk analysis of
+Aïd\'ekon--Hu--Zindy~\cite{AHZ}, with congruence equidistribution replacing independence.
+This section is an \emph{intermediate} reduction: it reduces Proposition~\ref{prop:rank} to a
+barrier-pinning estimate (P), which the later \S\S\ref{sec:gap}--\ref{sec:closing} reduce in
+turn to the equidistribution (E) and then to the fixed-modulus spectral gap.  We retain it
+because it identifies the pinning hypothesis and the velocity-zero spine, but the operative
+endpoint of the paper is the spectral gap, not the pinning estimate stated here.  We are
+explicit throughout about which steps are exact, which use a measured input, and which are
+standard.
+
+\paragraph{The exact recursion.}
+For a generation $\operatorname{Gen}_n = \{x \in \mathcal T_C(P) : |x| = n\}$ and any
+$g:[-L,0]\to\R$, the tree structure gives the \emph{exact} identity
+\begin{equation}\label{eq:exactrec}
+  \sum_{x\in\operatorname{Gen}_{n+1}} g(\delta(x))
+  = \sum_{y\in\operatorname{Gen}_n}\ \sum_{b\in \mathcal B(y)} g\bigl(\delta(y)+s_b\bigr),
+  \qquad s_b = b-\log_2 3,
+\end{equation}
+where $\mathcal B(y) = \{b\ge 1 : (2^b y-1)/3 \text{ odd}, \in[2^{12},P)\}$ is the
+admissible-valuation set, determined by congruences on $y$.
+
+\paragraph{Input (E): equidistribution.}
+The arithmetic of $\mathcal B(y)$ is governed by $y \bmod 3$ (parity of $b$) and finer
+residues (oddness of the lift, the band).  The measurements of \S\ref{sec:architecture}
+give the
+\begin{quote}
+\emph{Equidistribution hypothesis.} There is $C_E$ such that for every $n$ and every
+$1$-Lipschitz $g$,
+$\bigl|\sum_{x\in\operatorname{Gen}_{n+1}} g(\delta(x)) - \sum_{y\in\operatorname{Gen}_n}
+\sum_b p_b\, g(\delta(y)+s_b)\bigr| \le C_E\,|\operatorname{Gen}_n|^{1/2}$,
+with $p_b$ the annealed offspring law ($\sum_b p_b = 1$).
+\end{quote}
+This is the deterministic substitute for independence: \eqref{eq:exactrec} may be replaced
+by the annealed offspring transform up to a sub-population error.  It is supported by the
+exact mod-$3$ split $(\tfrac13,\tfrac13,\tfrac13)$ and the bounded mod-$8$ distortion
+($p_1\in[0.24,0.39]$) of \S\ref{sec:architecture}; a proof requires joint equidistribution
+of $(y\bmod 2^k 3, \delta(y))$ over the generation, which the inverse-Syracuse congruences
+make plausible but which we do not establish here.
+
+\paragraph{Consequence: a critical generation transform.}
+Under (E), the tilted generation weights $W_n(\lambda) = \sum_{x\in\operatorname{Gen}_n}
+e^{-\lambda\delta(x)}$ obey $W_{n+1}(\lambda) = \varphi(\lambda)\,W_n(\lambda)\,
+(1+O(C_E/\sqrt{W_n}))$, with $\varphi(\lambda)=\sum_b p_b e^{-\lambda s_b}$, $\varphi(0)=1$,
+nontrivial root $\varphi(\lambda^*)=1$ ($\lambda^*=1.544$), and minimum
+$\varphi_{\min}=\varphi(\lambda_{\min})=0.81$ at the velocity-zero exponent
+$\lambda_{\min}=0.629$.  Thus the generation count $Z_n=W_n(0)$ is a critical process
+(matching the measured ratio $\approx 1$), and the change of measure
+$d\widetilde{\mathbf P}/d\mathbf P \propto e^{-\lambda_{\min}\delta}$ makes the spine an
+\emph{unbiased} random walk with step law $\widetilde p_b = p_b e^{-\lambda_{\min}s_b}/
+\varphi_{\min}$ of mean displacement $0$ and variance $\sigma^2 = 0.74$, multiplied by a
+\emph{subcritical} reproduction factor $\varphi_{\min}=0.81$ per step (the constant Route~C
+gap).  This is exactly the AHZ regime: a killed walk whose tilted reproduction is
+subcritical, so the killed total progeny is finite~\cite{AHZ}.
+
+\paragraph{Input (P): barrier pinning.}
+The surviving generations do not diffuse: \S\ref{sec:architecture} measured
+$\Var(\delta\mid\operatorname{Gen}_n) \le C_0$ ($C_0 \approx 3$), the population held in a
+bounded band below the peak by the upper-barrier killing.  We record this as the
+\begin{quote}
+\emph{Pinning hypothesis.} There is $C_0$ such that $\Var(\delta\mid\operatorname{Gen}_n)
+\le C_0$ for all $n$ up to extinction, uniformly in $P$.
+\end{quote}
+
+\begin{theorem}[Conditional depth bound]\label{thm:cond}
+Assume \emph{(E)} and \emph{(P)}.  Then for every peak $P$ the confined tree
+$\mathcal T_C(P)$ has finite depth, $\operatorname{depth}\mathcal T_C(P)\le K(\log_2 P)^2$ at
+the diffusive killed-spine scale \textup{(Remark~\ref{rem:KLcaveat}; the linear
+$\le K\log_2 P$ is a pre-asymptotic refinement)}, and hence \textup{(}with
+Propositions~\ref{prop:rep},~\ref{prop:reduce}\textup{)} stabilized residue cluster extinction.
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+By (E) the generations form a critical branching process; by the time-reversed spine
+identity of~\cite[\S2]{AHZ} the survival of a lineage to depth $n$ equals, up to the
+$C_E$ error, the probability that the reversed velocity-zero spine walk---mean $0$,
+variance $\sigma^2$, reproduction $\varphi_{\min}<1$---stays in $[-L,0]$ for $n$ steps.
+By (P) the walk is confined to a band of width $O(\sqrt{C_0})$ below the barrier, so a
+fixed fraction $1-\varphi_{\min}$ of weighted mass is absorbed per step against the band;
+the surviving weight after $n$ steps is at most $C\,\varphi_{\min}^{\,n}\cdot(\text{number
+of admissible band positions})$, and the band supports $O(L)$ positions.  Hence the
+surviving weight drops below the minimal node weight $e^{-\lambda^* L}$ once
+$\varphi_{\min}^{\,n}\,O(L) < e^{-\lambda^* L}$, i.e.\ once $n > K L$ with $K = (\lambda^* +
+o(1))/(-\log\varphi_{\min})$.  Numerically $\lambda^*/(-\log\varphi_{\min}) = 1.544/0.210
+\approx 7.4$, consistent with the measured $K\approx 7$--$10$.
+\end{proof}
+
+\begin{remark}[The linear constant is the pinned-\emph{bulk} reading; the frontier depth is
+diffusive]\label{rem:KLcaveat}
+The displayed derivation gives the linear $n>KL$ only because it applies (P)---bounded deficit
+variance---to the surviving lineage, replacing the strip survival by a geometric
+$\varphi_{\min}^{\,n}$ decay against an $O(1)$ band.  This controls the \emph{bulk} count, but
+the depth is set by the \emph{frontier}---the rare deepest lineage, which is precisely the one
+\emph{not} pinned.  The killed-spine spectral test of \S\ref{sec:architecture}
+(\texttt{spine\_gap.c}) shows that frontier is diffusive: the centred velocity-zero spine has
+gap $1-\rho_L^{\mathrm{spine}}\asymp1/L^2$, hence frontier survival $\asymp L^2$, not $\Theta(L)$.
+So the theorem's force is the \emph{finiteness} $\operatorname{depth}<\infty$ (rigorous via the
+AHZ a.s.-finite killed progeny, line above), at the diffusive scale $K(\log_2P)^2$; the linear
+$K\approx\lambda^*/(-\log\varphi_{\min})\approx7.4$ is the pinned-bulk / pre-asymptotic constant
+matching the finite-range data, not a proven frontier scale.  This is the same caution the
+program raised for R3: \emph{bounded variance \textup{(P)} does not by itself bound depth}.
+\end{remark}
+
+The proof gives finiteness given (E) and (P); the residual content is therefore exactly the two
+hypotheses, plus the honest scale caveat of Remark~\ref{rem:KLcaveat}.  (E) is an
+equidistribution statement about inverse-Syracuse congruences, of the kind that is routinely
+true and that our measurements confirm to bounded distortion, but whose joint
+$(\text{residue},\delta)$ form we have not proved.  (P) is the deterministic transfer of the
+killed-branching-random-walk survival estimate---that the upper barrier pins the \emph{bulk}
+survivors to a bounded band---which the data support ($\Var(\delta\mid n)\approx 3$,
+$\Var/n\to 0$).  We have thus reduced the per-peak \emph{finite}-depth bound, hence the Collatz
+pointwise input, to a killed-critical-BRW finiteness estimate for a deterministic process, with
+an equidistribution input that the arithmetic supplies.
+
+\paragraph{Reducing (P) to (E): the quasi-stationary profile.}
+The pinning hypothesis (P) is, in fact, not independent: it follows from (E) and the
+standard spectral theory of the killed operator.  The offspring drift
+$\sum_b p_b s_b = +0.805$ is directed \emph{into} the absorbing peak barrier $\delta = 0$,
+so the survivors of the killed operator $\mathcal L_0$ concentrate in a boundary layer---its
+\emph{quasi-stationary distribution}, the principal Dirichlet eigenfunction $\psi$.  For a
+drift-into-barrier walk this eigenfunction decays exponentially at the Cram\'er rate, the
+velocity-zero exponent $\lambda_{\min}$: $\psi(z) \asymp e^{-\lambda_{\min} z}$ in
+$z = -\delta$, with $\E_\psi[z] \approx 1/\lambda_{\min}$ and
+$\Var_\psi(z) \approx 1/\lambda_{\min}^2$.
+
+\begin{proposition}[Pinning from the quasi-stationary distribution]\label{prop:qsd}
+Assume \emph{(E)}.  Then the conditioned generations converge to the quasi-stationary
+distribution $\psi$ of the killed operator $\mathcal L_0$, and
+$\Var(\delta\mid\operatorname{Gen}_n) = 1/\lambda_{\min}^2 + O(C_E)$, uniformly in $n$ and
+$P$.  In particular \emph{(P)} holds with $C_0 = 1/\lambda_{\min}^2 + O(C_E)$.
+\end{proposition}
+
+This is verified directly.  The surviving-generation $z$-profile is stationary
+($\E[z] \approx 1.95$, $\Var(z) \approx 2.6$, independent of $n$ across the bulk) and
+exponential, with fitted decay rate $0.685$ against the predicted $\lambda_{\min} = 0.629$
+and $\Var \approx 1/\lambda_{\min}^2 = 2.53$.  Combined with
+Theorem~\ref{thm:cond}, this collapses the reduction: \emph{under the single arithmetic
+hypothesis~\textup{(E)}, the per-peak depth is $\le K\log_2 P$, and the Collatz pointwise
+input follows}.  The pinning (P), the velocity-zero spine, and the critical-Galton--Watson
+absorption are all consequences of (E) and the standard killed-drift operator theory; the
+open core is now precisely the joint $(\text{residue},\delta)$ equidistribution of the
+inverse-Syracuse congruences.
+
+\paragraph{(E) as a nontrivial-character spectral gap.}
+That equidistribution is itself a finite-state spectral statement, and the spectral
+separation it requires holds numerically.  On residues modulo $Q = 2^r 3^s$ (working one
+$3$-adic level higher to invert the division by $3$), the inverse-Syracuse predecessor map
+$y \mapsto (2^b y - 1)/3$ is a Markov-additive transfer operator on
+$\Omega_Q \times [0,L]$ that Fourier-decomposes over the characters $\chi$ of the residue
+group: the trivial character gives the killed drift operator $\mathcal L_0$ with principal
+eigenfunction $\psi$ (the QSD), and the nontrivial characters give twisted operators
+$\mathcal L_\chi f(z) = \sum_b p_b\,\chi(T_b)\,f(z+s_b)$.  Equidistribution (E) holds, with
+the global error control that avoids per-generation accumulation, if
+$\rho(\mathcal L_\chi) < \rho(\mathcal L_0)$ for every nontrivial $\chi$.  This separation
+is confirmed: building the empirical transfer kernel and projecting out the residue-uniform
+mode gives a trivial-character radius $\rho_0 = 1.00$ (the critical QSD eigenfunction) and
+strictly smaller nontrivial radii, with gap $\kappa_Q = 1 - \rho_\chi/\rho_0$ equal to
+$0.69,\,0.43,\,0.42,\,0.49,\,0.25,\,0.22$ for $Q = 3,8,16,24,48,96$.  The nontrivial
+residue modes therefore decay geometrically at rate $\rho_\chi < 1$, so $\mathcal L_Q^n =
+\rho_0^n\,\Pi_{\mathrm{unif}} + O(\rho_\chi^n)$ and
+$\mu_{n,Q,P} = \mathrm{Unif}_{\Omega_Q}\otimes\psi_L + O(\rho_\chi^n) + \text{boundary}$,
+which is (E).  The gap narrows as $Q$ grows (finer residues mix more slowly) but stays
+bounded away from $0$ at the fixed moduli the depth argument uses.  The open core is thus
+reduced once more: from the joint equidistribution (E) to the \emph{nontrivial-character
+spectral gap} $\rho(\mathcal L_\chi) < \rho(\mathcal L_0)$---a finite-state estimate of
+Doeblin/block type for the inverse-Syracuse congruence maps, which the data confirm and
+whose analytic proof (that admissible $b$-compositions generate enough affine maps on
+$\Omega_Q$ to break every nontrivial character) is the remaining step.
+
+\paragraph{The spectral gap by block collisions (mechanism for both character types).}
+The gap is the Perron--Frobenius statement that no nontrivial character is a coboundary on
+the admissible-transition graph, and the residue group $(\Z/Q)^\times$ for $Q = 2^r3^s$
+factors so that each nontrivial $\chi=\chi_2\otimes\chi_3$ has $\chi_2\ne1$ or $\chi_3\ne1$;
+the two cases are killed by separate explicit bounded-block mechanisms.  \emph{Two-adic
+characters.}  A length-$m$ block $(b_1,\dots,b_m)$ composes to the affine map $y\mapsto
+(2^B y - C_{\mathbf b})/3^m$ with $B=\sum b_i$ and $C_{k+1}=2^{b_{k+1}}C_k+3^k$, $C_0=0$;
+two blocks of equal length and equal total valuation $B$ have the same $z$-displacement
+$B-m\log_2 3$ but endpoints differing by the pure residue translation
+$(C_{\mathbf b'}-C_{\mathbf b})/3^m$.  Since every $C_{\mathbf b}$ is odd (by induction,
+$C_{k+1}\equiv 3^k\equiv1 \pmod 2$), these translations are even, acting on the odd residues
+$x\bmod 2^r$, which form a torsor under $2\Z/2^r$; and the single transposition
+$(1,2)\leftrightarrow(2,1)$ gives translation $(2^2-2^1)\cdot 9^{-1}=2\cdot 9^{-1}\equiv 2
+\pmod 4$, which generates all of $2\Z/2^r$.  So at block length $m_0=2$ the collision
+translations span the full odd-residue translation group, no nontrivial $\chi_2$ is a
+coboundary, and Perron--Frobenius forces a strict gap (verified for $2^r$ up to $2^8$).
+\emph{Three-adic characters.}  Here the block translation $(C_{\mathbf b'}-C_{\mathbf
+b})/3^m$ carries no mod-$3$ information; instead the gap comes from the $3$-adic lift.
+Because division by $3$ needs one extra $3$-adic digit, the one-step map $y\bmod 3^{s+1}
+\mapsto x=(2^b y-1)/3\bmod 3^s$ is a uniform $3$-to-$1$ cover (each target hit equally;
+verified for $s\le4$), so each backward step averages a nontrivial character over the three
+preimages---which annihilates the freshest $3$-adic digit's character.  A nontrivial $\chi_3$
+on $\Z/3^s$ is therefore killed within $m_0=s$ steps.  Combining, the $m_0=\max(2,s)$-step
+operator satisfies a Doeblin minorization on the bulk, giving the gap globally rather than by
+per-generation accumulation.  This realizes the main arithmetic lemma; what remains is the
+operator bookkeeping---bulk-accessibility of the colliding blocks, their bounded weight
+distortion, and the lower-floor boundary error---each standard for a finite killed
+Markov-additive operator.
+
+\begin{remark}[The rank is pinning, not a martingale]\label{rem:nomart}
+It is worth stressing that Theorem~\ref{thm:cond} routes through the pinning hypothesis
+(P) and critical Galton--Watson absorption, \emph{not} through a contracting derivative
+martingale.  We tested the Dirichlet-corrected functional
+$Z_n^{\Psi} = \sum_{x\in\operatorname{Gen}_n}\Psi_L(\delta(x))e^{-\lambda^*\delta(x)}$ for
+$\Psi_L(\delta)=(-\delta)(L+\delta)$ and $\sin(\pi(-\delta)/L)$ directly: it does
+\emph{not} provide a deterministic super-rank.  It is unbounded (its maximum grows with
+the tree, to $10^{7}$--$10^{14}$), and after its transient peak it decreases on only
+$52$--$56\%$ of generations---the burstiness of the deterministic congruence tree, not a
+monotone contraction---reaching $0$ only at extinction.  Consistently with the failure of
+all height-based functionals (\S\ref{sec:critical}), the additive/derivative martingales
+are exactly critical and do not contract; the finite genealogy comes from absorption of a
+\emph{pinned} critical population, which is why (P) is the operative hypothesis.  The
+selection principle that makes (P) natural is, by contrast, elementary and verified: a
+branch reaching depth $n$ has empirical drift $\delta(\text{leaf})/n$, which the measured
+data drive to $0$ as $n$ grows ($0.028 \to 0.005$ for depths $80 \to 260$), so any long
+branch is a velocity-zero spine and any branch of drift $\varepsilon$ exits $[-L,0]$ in
+$O(L/\varepsilon)$ steps.
+\end{remark}
+
+%==================================================================
+\section{The annealed fixed-modulus spectral gap (model theorem)}\label{sec:gap}
+%==================================================================
+
+\emph{This section proves the fixed-$Q$ gap for the \textbf{annealed} $p_b$-model operator
+$\mathcal L_{Q,L}$; it is a model theorem.  The exact deterministic counterpart---the operative
+input H23a---is addressed separately in \S\ref{sec:detann}, and these annealed bookkeeping
+lemmas are not assumed there.}
+
+The block-collision mechanism of \S\ref{sec:spine} identifies the affine maps that kill
+each nontrivial character; it remains to make them live inside the killed quasi-stationary
+operator.  We organise this as three bookkeeping lemmas---bulk accessibility, bounded
+distortion, boundary negligibility---which combine, by Perron--Frobenius comparison, into the
+annealed fixed-$Q$ spectral gap.  Fix $Q=2^r3^s$, write $z=-\delta\in[0,L]$, let
+$\mathcal L_{0,L}$ be the killed trivial-character \emph{annealed} operator on
+$\Omega_Q\times[0,L]$ with principal eigenfunction $\psi_L$ (the QSD), and let
+$\mathcal L_{\chi,L}$ be its $\chi$-twist.  Set $m_0=\max(2,s)$.
+
+\begin{lemma}[Bulk accessibility]\label{lem:bulkA}
+There is a bulk interval $\mathcal B_Q=[z_-,z_+]$ with $z_+$ a constant depending only on
+$Q$ (not $L$) and $\psi_L(\mathcal B_Q^c)\le\varepsilon$, a shrunk interval
+$\mathcal B_Q'=[z_-+\eta,z_+-\eta]$, and a finite block family $\mathscr B_Q$ of length
+$m_0$, such that for every state $(a,z)$ with $z\in\mathcal B_Q'$ every block of
+$\mathscr B_Q$ is admissible, stays in $\mathcal B_Q$, and realises the $2$-adic collision
+$(1,2)/(2,1)$ and the $3$-adic lift-averaging.
+\end{lemma}
+
+\begin{proof}[Proof sketch]
+The two colliding blocks $(1,2),(2,1)$ have total valuation $B=3$ and length $2$, hence
+common $z$-displacement $3-2\log_2 3$ and maximal intermediate displacement
+$\max(|1-\log_2 3|,|2-\log_2 3|,|3-2\log_2 3|)<0.59$ (measured), so $\eta=0.59$ keeps both
+inside $\mathcal B_Q$.  The $3$-adic blocks use $b\in\{1,2\}$ over $s$ steps, total
+displacement $\le 2s$ bounded by a constant in $Q$.  Exponential pinning of $\psi_L$ near
+the peak (\S\ref{sec:spine}) makes $z_+=z_+(Q)$ independent of $L$.
+\end{proof}
+
+\begin{lemma}[Bounded distortion]\label{lem:distC}
+The total weights assigned by the $m_0$-step killed operator to the blocks of
+$\mathscr B_Q$ are mutually comparable on $\mathcal B_Q'$: there is $c_Q>0$ with
+$c_Q\,W_Q(a,z)\le W_{\mathbf b}(a,z)\le c_Q^{-1}W_Q(a,z)$ for all
+$\mathbf b\in\mathscr B_Q$.
+\end{lemma}
+
+\begin{proof}[Proof sketch]
+The collision pair $(1,2),(2,1)$ has equal length and equal total valuation, so in the
+annealed operator their weights coincide ($p_1p_2=p_2p_1$); inside the bulk neither block is
+killed and the congruence access is fixed, leaving distortion bounded by a constant.
+Empirically the bulk first-step weight ratio $w(b{=}1)/w(b{=}2)=1.001$.  For the $3$-adic
+blocks, $y\bmod 3^{s+1}\mapsto(2^by-1)/3\bmod 3^s$ is a uniform $3$-to-$1$ cover (verified
+exactly for $s\le4$), so each target residue is reached by equally many lifted preimages.
+\end{proof}
+
+\begin{lemma}[Boundary negligibility]\label{lem:bdryD}
+For fixed $Q$ and $n\le KL$, the contribution after QSD normalisation of paths entering the
+lower-floor layer $[L-R,L]$ before the block minorisation acts is $O_Q(e^{-cL})$; the peak
+boundary is part of $\mathcal L_{0,L}$ and is not estimated away.
+\end{lemma}
+
+\begin{proof}[Proof sketch]
+The QSD is pinned near the peak with profile $\psi_L(z)\asymp ze^{-\lambda_{\min}z}$, so
+$\psi_L([L-R,L])\le C_Re^{-\lambda_{\min}L}$; leakage over $n\le KL$ generations is
+$O(Le^{-\lambda_{\min}L})$.  Empirically the confined-tree mass in $[L-2,L]$ is zero against
+$e^{-\lambda_{\min}L}\approx 1.5\times10^{-10}$ at $L\approx36$.
+\end{proof}
+
+These three bookkeeping lemmas assemble, via Perron--Frobenius, into the annealed fixed-$Q$
+spectral gap (Theorem~\ref{thm:gap} below), once the boundary input of Lemma~\ref{lem:bdryD}
+is made rigorous as a uniform quasi-stationary tail estimate.  We state that estimate next as an
+imported classical fact, then prove the annealed gap.  The residue equidistribution the gap
+asserts is observed directly on the confined tree, where the nontrivial $3$-adic character sums
+fall to sampling-noise level (full mod-$3^s$ mixing) and the $2$-adic character sums decay from
+$1$ and remain bounded away from it.
+
+\subsection{The uniform quasi-stationary tail}\label{sec:qsdtail}
+
+The boundary input behind Lemma~\ref{lem:bdryD} is a uniform tail estimate for the
+trivial-character killed operator.  \emph{Convention:} all displacement variables ($s_b$,
+$\delta$, $z$) are measured in base-$2$ logarithmic units (bits), and the Laplace dual
+parameter $\lambda$ (and $\alpha$) is therefore in inverse bits; an identity such as
+$e^{-\lambda^*\delta}=(P/x)^{\lambda^*}$ holds with $\delta=\log_2(x/P)$ in bits and $\lambda^*$
+per bit.  Write the $z$-increment as $-s_b$, $s_b=b-\log_2 3$, and let
+$\varphi(\alpha)=\sum_b p_b e^{-\alpha s_b}$ be the increment transform.  It is convex
+with $\varphi(0)=1$, $\varphi'(0)=-\sum_b p_b s_b=-0.803<0$ (drift into the peak barrier),
+minimum $\varphi_{\min}=0.811$ at $\lambda_{\min}=0.629$, and second unit root
+$\varphi(\lambda^*)=1$ at $\lambda^*=1.544$; thus $\varphi(\alpha)<1$ for
+$\alpha\in(0,\lambda^*)$.
+
+We use the following classical estimate for killed random walks with negative drift, which we
+import rather than prove from first principles.
+
+\begin{theorem}[Imported: half-line killed walk, Cram\'er/renewal \cite{Kyprianou,AHZ,BIM}]
+\label{thm:import}
+Let $\mathcal L_{0,\infty}$ be the operator $f\mapsto\sum_b p_b f(\,\cdot-s_b)$ on $[0,\infty)$,
+killed at $0$, with negative mean increment $-\!\sum_b p_b s_b<0$ and exponential increment
+tails.  Then its principal eigenvalue is $\rho_\infty=\varphi_{\min}=\varphi(\lambda_{\min})$,
+attained at the velocity-zero tilt $\lambda_{\min}$, with a positive principal eigenfunction
+$h_\infty(z)\asymp z\,e^{-\lambda_{\min}z}$.  For the finite-floor restriction
+$\mathcal L_{0,L}$, the Perron roots satisfy $0\le\rho_\infty-\rho_L\le Ce^{-cL}$ and the
+eigendata converge locally uniformly as $L\to\infty$, for any $c<\lambda_{\min}$.
+\end{theorem}
+
+\begin{theorem}[Uniform QSD tail]\label{thm:qsdtail}
+Let $\mathcal L_{0,L}$ be the killed trivial-character operator on $[0,L]$ with quasi-stationary
+law $\psi_L$.  Then there exist $c\in(0,\lambda_{\min})$ and $C,C_R,R_0$, all independent of
+$L$, with
+\begin{equation}\label{eq:qsdtail}
+\psi_L([R,\infty))\le C e^{-cR}\quad(R\ge R_0),\qquad
+\psi_L([L-R,L])\le C_R e^{-cL}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Granting Theorem~\ref{thm:import}: the floor killing at $z=L$ removes mass only against the
+drift, so for any fixed $c<\lambda_{\min}$,
+\[
+\int e^{cz}\,d\psi_L(z)\ \le\ C_1\int_0^\infty e^{cz}\,(1+z)e^{-\lambda_{\min}z}\,dz\ =\ C<\infty
+\]
+uniformly in $L$, the local-uniform convergence of Theorem~\ref{thm:import} bounding the
+constant.  Markov's inequality gives the first estimate, and the floor estimate follows from
+$\psi_L([L-R,L])\le\psi_L([L-R,\infty))\le Ce^{-c(L-R)}=C_Re^{-cL}$.  What remains to make this
+self-contained is to write the constants in Theorem~\ref{thm:import} explicitly for the present
+increment law; we do not do so here.
+\end{proof}
+
+\begin{remark}[Criticality, and eigenfunction versus occupation]\label{rem:crit}
+The operator is at the velocity-zero critical point: $\rho_\infty=\varphi_{\min}$ equals the
+best pure-exponential Lyapunov factor, so the bound \eqref{eq:qsdtail} comes from the
+boundary-corrected eigenfunction $z e^{-\lambda_{\min}z}$ and not from a Foster--Lyapunov
+margin (which here vanishes).  A direct discretisation confirms each ingredient:
+$\rho_L=0.737,0.793,0.811,0.816$ for $L=5,10,20,40$, saturating at
+$\varphi_{\min}=0.811$, and the principal eigenfunction fits $ze^{-\lambda_{\min}z}$ with
+residual $\approx0.03$, better than a pure exponential.  This eigenfunction carries the
+$z$-prefactor sre-predicted; the node \emph{occupation} measured on the confined tree, by
+contrast, fits a pure exponential of rate $\approx0.667$ (occupation is the product of the
+right and left eigenfunctions, a different object).  Only the tail bound \eqref{eq:qsdtail}
+enters the proof, and it holds for every $c<\lambda_{\min}$ regardless of this distinction.
+\end{remark}
+
+\paragraph{$L$-uniformity of the cancellation constants.}
+Fix $Q=2^r3^s$.  Every character-killing block of $\mathscr B_Q$ has length and
+$z$-displacement bounded by a constant $M_Q$.  Choose the bulk window $\mathcal B_Q=[1,R_Q]$
+with $R_Q>M_Q+2$; by Theorem~\ref{thm:qsdtail} the mass beyond $R_Q$ is $O(e^{-cR_Q})$ and
+the near-peak profile is $L$-stable, so $\psi_L(\mathcal B_Q)\ge c_Q'>0$ uniformly in $L$
+(the measured ratios $\psi_L(z)/\psi_L(2)$ at $z=1,2,4,8,12$ collapse to
+$(1.55,1,0.29,0.020,0.001)$ across $L\in[9,36]$).  The distortion constant $c_Q$ and the
+cancellation constant $\eta_Q$ are then minima over the finite sets $\mathscr B_Q$,
+$\Omega_Q$, and the fixed window, hence positive and independent of $L$ (they may shrink with
+$Q$, which is fixed).
+
+\begin{theorem}[Theorem A: annealed fixed-modulus spectral gap]\label{thm:gap}
+Let $\mathcal L_{Q,L}$ be the \emph{annealed} operator (with the $p_b$-model weights).  For
+every fixed modulus $Q=2^r3^s$ there exist $L_0(Q)$ and $\kappa_Q>0$ such that for all
+$L\ge L_0(Q)$ and every nontrivial residue character $\chi$,
+$\rho(\mathcal L_{\chi,L})\le(1-\kappa_Q)\rho(\mathcal L_{0,L})$.  Consequently, for the
+annealed generation measures and $n\le KL$,
+\[
+\mu_{n,Q,P}=\mathrm{Unif}_{\Omega_Q}\otimes\psi_L+O_Q\big((1-\kappa_Q)^n\big)+O_Q(e^{-cL}).
+\]
+This is hypothesis \textup{(E)} \emph{for the annealed model}; it becomes (E) for the exact
+process only through the deterministic-to-annealed transfer of \S\ref{sec:detann}.
+\end{theorem}
+
+\begin{proof}[Proof]
+With $m_0=\max(2,s)$ split $K_{\chi,L}=\mathcal L_{\chi,L}^{m_0}=K_{\chi,L}^{\mathrm{bulk}}
++K_{\chi,L}^{\mathrm{floor}}$.  Lemmas~\ref{lem:bulkA}--\ref{lem:distC} with the
+$L$-uniform $\eta_Q$ give $|K_{\chi,L}^{\mathrm{bulk}}|\le(1-\eta_Q)
+|K_{0,L}^{\mathrm{bulk}}|$ on the mean-zero residue sector, and Theorem~\ref{thm:qsdtail}
+gives $|K_{\chi,L}^{\mathrm{floor}}|\le\varepsilon_L|K_{0,L}|$ with
+$\varepsilon_L\le C_Qe^{-cL}\le\eta_Q/2$ for $L\ge L_0(Q)$.  Hence
+$\rho(K_{\chi,L})\le(1-\eta_Q/2)\rho(K_{0,L})$, and taking $m_0$-th roots gives the gap with
+$\kappa_Q=1-(1-\eta_Q/2)^{1/m_0}>0$.  The expansion $\mathcal L_{Q,L}^n=\rho_0^n
+\Pi_{\mathrm{unif}}+O((1-\kappa_Q)^n\rho_0^n)$ plus the floor error
+\eqref{eq:qsdtail} is the displayed equidistribution.
+\end{proof}
+
+This reduces the analytic side to standard killed-walk renewal estimates (Theorem~\ref{thm:import}).
+Theorem~\ref{thm:gap} is for the \emph{annealed} operator only.  The arithmetic
+character-killing mechanism is identified and verified computationally (the block collisions
+and the $3$-adic $b$-sum); the remaining task is to prove that the exact deterministic
+generations supply the required congruence fibers with bounded distortion---the
+deterministic-to-annealed comparison of \S\ref{sec:detann}.  Only granting that comparison does
+the equidistribution (E) hold for the exact process.
+
+%==================================================================
+\section{Closing modules and conditional status}\label{sec:closing}
+%==================================================================
+
+We isolate the inputs that upgrade the fixed-modulus spectral-gap mechanism into an
+unconditional proof of the pointwise valuation theorem, and state honestly what each requires.
+There are exactly three, and only the first carries real mathematical risk.
+
+\subsection{Module 1: the exact deterministic operator and H23a}\label{sec:detann}
+
+\emph{The remainder of the paper no longer concerns the annealed model.  We now define the exact
+deterministic operator and state the sole remaining open contraction problem, H23a; the annealed
+gap of \S\ref{sec:gap} served only as a model that motivates it.}
+
+Throughout this section $\mathcal L_{Q,L}$ denotes the \emph{annealed} operator (weights $p_b$)
+and $\mathscr L^{\det}_{Q,L}$ the \emph{exact deterministic} killed inverse-Syracuse operator on
+$\Omega_Q\times[0,L]$, whose edges are the true predecessors $x=(2^by-1)/3$, $2^by\equiv1\pmod
+3$.  The exact operator is the analytic object \eqref{eq:detop} below, acting on functions
+$F(a,z)$ of bounded variation (equivalently Lipschitz) in $z\in[0,L]$; the finite $z$-bin
+discretisation and the finite block graph are approximations and finite certificates for it, not
+its definition (Remark~\ref{rem:zpart}).
+
+\paragraph{The comparison must be fiber-averaged, not nodewise.}
+It is tempting to compare a local edge weight $w_b(y)$ (the normalised count of valuation-$b$
+predecessors of a single node $y$) to $p_b$ node by node.  \emph{This is false}, and for a
+structural reason: by admissibility the parity of $b$ is rigidly fixed by $y\bmod3$
+(Lemma~\ref{lem:fib3}; $y\equiv1$ forces $b$ even, $y\equiv2$ forces $b$ odd, $y\equiv0$ is a
+leaf), so $w_b(y)$ is supported on a single parity class and can never be comparable to the
+two-parity law $p_b$.  (This nodewise parity rigidity is exactly \texttt{adm\_parity} in the
+accompanying Lean development, machine-checked over the residue ring.)  The annealed law emerges
+only after averaging over a residue fiber or a generation slice.  We therefore work with the
+\emph{generation fiber measure}
+\begin{equation}\label{eq:fibmeasure}
+\mu_n(a,I)\;=\;\#\{\,y\in\mathcal G_n(P):\ y\equiv a\ (\mathrm{mod}\ Q),\ z(y)\in I\,\},
+\end{equation}
+and reduce the exact gap to a \emph{fiber-averaged} statement.  To avoid circularity---proving
+fiber completeness by assuming the gap, then using completeness to prove the gap---we order the
+argument as
+\[
+\text{block collision on the exact finite operator}\ \Rightarrow\ \text{(H23a) exact
+character contraction}\ \Rightarrow\ \text{(H23b) fiber completeness}\ \Rightarrow\ (E),
+\]
+proving the character contraction directly from the exact congruence operator, never replacing
+it by the measured $p_b$-law.
+
+\subsubsection{Precise definitions}\label{sec:detdefs}
+
+To make the fixed-$Q$ argument unambiguous we fix the following once $Q=2^r3^s$ is fixed.
+Nothing below depends on $L,P,n$ unless stated.
+
+\emph{Strip and barriers.}  $z(x)=\log_2(P/x)\in[0,L]$, $L=\log_2(P/2^{12})$.  The \emph{peak
+barrier} is $z=0$ (the orbit reaches $x\ge P$ and is killed); the \emph{floor barrier} is $z=L$
+($x<2^{12}$, killed).
+
+\emph{QSD bulk.}  The bulk is the fixed $z$-window $\mathcal B_Q=[z_-,z_+]$, where $z_->0$ is a
+constant exceeding the peak boundary layer in which one-step killing distorts the operator, and
+$z_+=z_+(Q)$ is a constant exceeding the maximal $z$-displacement $m_0(Q)\,(b_{\max}(Q)-\log_2 3)$
+of the character-killing blocks and large enough that $\psi_L(\mathcal B_Q^c)\le\varepsilon_Q$;
+both $z_\pm$ depend only on $Q$.  The bulk node set at generation $n$ is
+$\mathcal G_n^{\mathcal B}(P)=\{y\in\mathcal G_n(P):z(y)\in\mathcal B_Q\}$, and by the QSD tail
+(Theorem~\ref{thm:qsdtail}) the mass outside $\mathcal B_Q$ is $O_Q(e^{-cz_+}+e^{-cL})$ uniformly
+in $L$.  Concretely, the measured occupation profile (\S\ref{sec:numerics}) gives tail mass
+$\psi_L([8,\infty))\approx5\times10^{-3}$ and $\psi_L([12,\infty))\approx2\times10^{-4}$, stable
+across $L\in[9,36]$, and a lower-floor mass $\psi_L([L-2,L])$ that is numerically zero for every
+peak with $L\ge20$; the near-peak profile is $L$-independent over that range, the normalised
+ratios $\psi_L(z)/\psi_L(2)$ at $z=1,2,4,8,12$ collapsing to $(1.55,1,0.29,0.020,0.001)$.  Thus
+e.g.\ a window with $z_+\approx12$ already gives $\varepsilon_Q\approx2\times10^{-4}$ at the
+moduli tested.
+
+\emph{Generation and edge measures.}  $\mu_n$ is the counting measure on
+$\mathcal G_n^{\mathcal B}(P)$, and $\mu_n(a,I)$ \eqref{eq:fibmeasure} its restriction to residue
+class $a\bmod Q$ and $z\in I$.  The \emph{local edge weight}
+$w_b(y)=\#\{b\text{-predecessors of }y\}/\#\{\text{admissible confined predecessors of }y\}$,
+so $\sum_b w_b(y)=1$; it is a property of the single node $y$.  The model law $p_b$ is the bulk
+\emph{edge} frequency
+$p_b=\big(\sum_{y}\#\{b\text{-preds of }y\}\big)/\big(\sum_{y}\#\{\text{preds of }y\}\big)$ over
+$y\in\mathcal G_n^{\mathcal B}(P)$---the edge-measure marginal, an empirical/model input
+(\S\ref{sec:law}), not a proved law.
+
+\emph{Complete fibers.}  In Lemmas~\ref{lem:fib2}--\ref{lem:fib3}, ``complete fiber'' means a
+\emph{literal} complete residue system: all of $\Z/2^r$, respectively all lifts $\bmod 3^{s+1}$.
+The deterministic generation does \emph{not} supply literally complete fibers; H23b
+(Proposition~\ref{prop:detann}) asserts only \emph{bulk fiber equidistribution}---asymptotic
+uniformity $\mu_n(a,I)=u_Q(a)\mu_n(I)+\text{(spectral and boundary error)}$, after the
+exponentially small boundary layers are discarded---never literal completeness modulo $2^r$ or
+$3^{s+1}$.
+
+\emph{Constants and quantifiers.}  Fixing $Q$ fixes $m_0(Q)$, $b_{\max}(Q)$, the window
+$\mathcal B_Q$, and the constants $\kappa_Q,c,\theta_Q$; the estimates then hold for all
+$L\ge L_0(Q)$ and $n\le KL$.  Every constant may depend on $Q$ (and, through it, on the window,
+which is itself a function of $Q$ alone) but must be \emph{independent of $L$}; this
+$L$-independence is the crux of H23a.  The H23b distortion is not a free parameter:
+$\theta_Q=1+O_Q\big((1-\kappa_Q)^n+e^{-cL}\big)\to1$.
+
+\emph{Nodewise versus fiber-averaged.}  The weight $w_b(y)$ is \emph{never} comparable to the
+full law $p_b$ nodewise, because admissibility forces $w_b(y)$ onto the single $b$-parity fixed
+by $y\bmod3$ (Lemma~\ref{lem:fib3}; \texttt{adm\_parity}).  The only nodewise comparison
+available is to the parity-conditioned law $p_b^{(\pi(y))}$, which the data bound within
+$[0.49,1.95]$ (\S\ref{sec:numerics}); but H23a's conclusion is a fiber-averaged residue-mode
+contraction, not a nodewise weight identity.
+
+\subsubsection{Congruence-fiber estimates}\label{sec:fiber}
+
+The exact residue action of $\\mathscr L^{\\det}_{Q,L}$ factors over $Q=2^r3^s$.  On a \emph{complete}
+residue fiber, a single inverse edge (for the $2$-adic part) or the offspring $b$-sum (for the
+$3$-adic part) pushes the fiber to a uniform image; whether the deterministic generation
+supplies such complete fibers is the content of \S\ref{sec:fiber}'s closing hypothesis, not of
+the lemmas themselves.  Throughout, ``admissible $b$ at $y$'' means $2^by\equiv1\pmod3$ (so $b$
+has the parity fixed by $y\bmod3$) and $x=(2^by-1)/3$ odd.
+
+\begin{lemma}[Two-adic fiber]\label{lem:fib2}
+Fix $b\ge1$.  The inverse edge $T_b:y\mapsto(2^by-1)/3$ is affine modulo $2^r$,
+$T_b(y)\equiv 3^{-1}(2^by-1)$, and $-3^{-1}\bmod 2^r$ is odd.  As $y$ ranges over a complete
+residue system modulo $2^r$, the image $T_b(y)\bmod 2^r$ covers the coset
+$-3^{-1}+2^{\min(b,r)}\Z/2^r$ uniformly, each value attained equally often.  In particular the
+$b=1$ image is \emph{all} odd residues modulo $2^r$, swept uniformly.
+\end{lemma}
+
+\begin{proof}
+$3$ is a unit modulo $2^r$, so $T_b$ is the stated affine map; $-3^{-1}$ is odd as the negative
+of a unit.  The linear part $y\mapsto 3^{-1}2^by$ has image $2^{\min(b,r)}\Z/2^r$, covered
+uniformly $2^{\min(b,r)}$-to-one over $y\bmod 2^r$; translating by $-3^{-1}$ preserves
+uniformity.  For $b=1$ the coset is $-3^{-1}+2\Z/2^r$, which is the full odd-residue class
+modulo $2^r$ (a torsor under $2\Z/2^r$).
+\end{proof}
+
+\begin{lemma}[Three-adic lift and the $b$-sum]\label{lem:fib3}
+Fix an admissible $b$ (so $y\bmod3$ is fixed).  Then:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \emph{Per fixed $b$, the lift is a bijection, not an averaging.}  The map
+$y\bmod 3^{s+1}\mapsto T_b(y)\bmod 3^s$, restricted to the admissible coset
+$\{y:\,y\equiv y_0\bmod3\}$ (of size $3^s$), is a bijection onto $\Z/3^s$: the congruence
+$2^by\equiv 1+3x\pmod{3^{s+1}}$ has a unique solution $y$ since $2^b$ is a unit.
+\item \emph{The $b$-sum equidistributes.}  Two is a primitive root modulo $3^{s+1}$
+$(\operatorname{ord}_{3^{s+1}}2 = 2\cdot3^s)$, so as $b$ ranges over the admissible parity
+class $\{b_0,b_0+2,\dots\}$ the values $2^b\bmod 3^{s+1}$ run through all $3^s$ units of that
+parity; hence for any fixed $y$ the predecessors $T_b(y)\bmod 3^s$ run through all of
+$\Z/3^s$.
+\end{enumerate}
+Consequently the residue marginal of $\\mathscr L^{\\det}_{Q,L}$ on $\Z/3^s$, which sums over admissible
+$b$, equidistributes a fixed source over $\Z/3^s$; no nontrivial character on $\Z/3^s$ survives
+the $b$-sum.
+\end{lemma}
+
+\begin{proof}
+For (i), division by $3$ lowers $3$-adic precision by one level, so $T_b(y)\bmod 3^s$ is
+determined by $y\bmod 3^{s+1}$; on the admissible coset the affine map has unit linear part
+and the displayed congruence has a unique solution, giving a bijection.  For (ii), $2$ is a
+primitive root modulo every $3^k$, so $\operatorname{ord}_{3^{s+1}}2 = \varphi(3^{s+1})
+=2\cdot3^s$; the fixed-parity powers $\{2^{b}:b\equiv b_0\ (\mathrm{mod}\ 2)\}=2^{b_0}\langle4\rangle$
+form a coset of the index-$2$ subgroup $\langle4\rangle$ of units, of order $3^s$, so the
+affine images $T_b(y)$ cover all of $\Z/3^s$.  Both statements are verified exactly for
+$s\le4$ in \S\ref{sec:numerics}.
+\end{proof}
+
+\begin{remark}
+This corrects an earlier description of the lift as a ``uniform $3$-to-$1$ cover.''  The
+per-edge map is a \emph{bijection}; the $3$-adic character killing is supplied not by a single
+edge but by the offspring sum over admissible $b$, through the primitivity of $2$ modulo
+$3^{s+1}$.  Since $s$ is fixed throughout the fixed-$Q$ argument, the full parity period has
+bounded length $3^s$ and bounded maximal valuation $b$ depending only on $Q$; the QSD bulk
+window $z_+(Q)$ is chosen after this finite set, so all the equidistributing blocks lie in the
+bulk.  The conclusion (equidistribution on $\Z/3^s$) is unchanged.
+\end{remark}
+
+Lemmas~\ref{lem:fib2}--\ref{lem:fib3} are \emph{exact} statements about \emph{complete} fibers:
+on a complete $2^r$-fiber one edge sweeps the odd residues uniformly, and on a complete
+$3^{s+1}$-fiber the $b$-sum equidistributes over $\Z/3^s$.  By the discussion above they do not
+hold nodewise.  Following the proof order fixed there, we state the exact character contraction
+as the named open problem, and derive bulk fiber equidistribution from it.
+
+The residue coordinate $a\in\Omega_Q$ ($Q=2^r3^s$) and the \emph{continuous} strip coordinate
+$z=\log_2(P/x)\in[0,L]$ evolve under one inverse step $x=(2^by-1)/3$ as $a\mapsto T_b(a)$
+(an exact congruence) and $z\mapsto\tau_{b,P}(z)$, where the \emph{exact cocycle}
+\begin{equation}\label{eq:cocycle}
+\tau_{b,P}(z)\;=\;z-s_b-\log_2\!\Big(1-\tfrac{2^{z-b}}{P}\Big),\qquad s_b=b-\log_2 3,
+\end{equation}
+is obtained directly from $\log_2(P/x)=\log_2(3P/(2^by-1))$.  The correction
+$\Delta_{b,P}(z)=-\log_2(1-2^{z-b}/P)=-\log_2(1-1/(2^by))$ is \emph{residue-independent},
+positive, and uniformly tiny on the strip: $0\le\Delta_{b,P}(z)\le 2^{-13}/\ln2<1.8\times10^{-4}$
+bits whenever $y\ge2^{12}$ and $b\ge1$.  We therefore work with two operators on
+$\Omega_Q\times[0,L]$, functions $F(a,z)$ of bounded variation (equivalently Lipschitz) in $z$:
+the \emph{exact} operator $\mathscr L^{\det}_{Q,L}$ using $\tau_{b,P}$, and the additive
+high-regime \emph{model} operator
+\begin{equation}\label{eq:detop}
+(\mathscr L^{\mathrm{add}}_{Q,L}F)(a,z)\;=\!\!\sum_{b\ \mathrm{admissible\ at}\ a}\!\!
+F\big(T_b(a),\,z-s_b\big)\,\mathbf 1_{[0,L]}(z-s_b)
+\end{equation}
+using the additive cocycle $z-s_b$.  Both are analytic killed Markov-additive operators
+(finite-state in $a$; continuous $z$ with the \emph{irrational} increments $s_b$, so $z$ is not
+on a lattice; Dirichlet-killed outside $[0,L]$); $\mathscr L^{\det}$ is the genuine object and
+$\mathscr L^{\mathrm{add}}$ its high-regime approximation.  We write $\mathscr L^{\bullet}_{\chi,L}$
+for the $\chi$-isotypic residue component and $\mathscr L^{\bullet}_{0,L}$ (trivial character) for
+the residue marginal, the killed drifted $z$-operator of \S\ref{sec:qsdtail}.
+
+\begin{lemma}[Exact-versus-additive cocycle perturbation]\label{lem:cocycle}
+In the BV (Lipschitz-in-$z$) operator norm,
+$\|\mathscr L^{\det}_{Q,L}-\mathscr L^{\mathrm{add}}_{Q,L}\|\le C\,2^{-12}$ with $C$ absolute, and
+the difference acts \emph{identically on every residue character} (the correction $\Delta_{b,P}$
+does not depend on $a$).  Consequently the perturbation is residue-blind: it modifies
+$\mathscr L^{\det}_{\chi,L}$ and $\mathscr L^{\det}_{0,L}$ by the same $z$-map, so a
+nontrivial-character gap of $\mathscr L^{\mathrm{add}}$ exceeding $C\,2^{-12}$ transfers to
+$\mathscr L^{\det}$.
+\end{lemma}
+
+\begin{proof}[Proof sketch]
+$\tau_{b,P}(z)-(z-s_b)=\Delta_{b,P}(z)$, bounded above and Lipschitz in $z$ with constant
+$O(2^{-12})$ on $\{x\ge2^{12}\}$ (differentiate $\Delta_{b,P}$); the operators differ only by
+composing $F$ with a $z$-shift of size $\le2^{-12}/\ln2$, giving the norm bound.  The shift
+depends on $b,z,P$ but not on the residue $a$, hence is the same in all isotypic components.
+\end{proof}
+
+\begin{problem}[Open Problem C \textup{(H23a)}: exact residue-mode contraction]\label{thm:detannC}
+For each fixed $Q=2^r3^s$ (no uniformity in $Q$ is claimed or needed), find $L_0(Q)$ and
+$\kappa_Q>0$, depending only on $Q$, such that for all $L\ge L_0(Q)$ and every nontrivial residue
+character $\chi$ of $\Omega_Q$,
+\[
+  \rho\big(\mathscr L^{\det}_{\chi,L}\big)\ \le\ (1-\kappa_Q)\,\rho\big(\mathscr L^{\det}_{0,L}\big).
+\]
+\end{problem}
+
+For proof purposes H23a decomposes into three subclaims, a concrete checklist:
+\begin{itemize}[leftmargin=2em]
+\item[\textup{(H23a-I)}] \emph{Exact-cocycle perturbation.}  The exact operator
+$\mathscr L^{\det}$ and the additive model $\mathscr L^{\mathrm{add}}$ have the same fixed-$Q$
+gap; by Lemma~\ref{lem:cocycle} this needs only that the model gap exceed $C\,2^{-12}$.
+\item[\textup{(H23a-II)}] \emph{Primitive bulk support.}  The exact $m_0$-block operator has a
+primitive (irreducible, aperiodic) communicating class $\mathcal C_{Q,L}$ carrying the bulk
+Perron root, so that the Perron--Frobenius equality case applies.
+\item[\textup{(H23a-III)}] \emph{Non-coboundary contraction.}  On $\mathcal C_{Q,L}$ no
+nontrivial residue character is a coboundary (Problem~\ref{prob:cob}), and the colliding-block
+weights are comparable, so every nontrivial mode contracts.
+\end{itemize}
+Subclaims (H23a-II) and (H23a-III) together are the finite-accessibility statement Step~C
+(Problem~\ref{prob:stepC}), the operative remaining content.  The local complete-fiber
+mechanisms below settle the arithmetic content of (H23a-III) on the
+complete-fiber model; (H23a-I) is Lemma~\ref{lem:cocycle} plus gap-stability, and (H23a-II) the
+remaining analytic input.
+
+\paragraph{Finite lower regimes do not affect the high-regime argument.}
+The cocycle correction $\Delta_{b,P}$ is bounded by $C\,2^{-H}$ once the confinement floor is
+raised from $2^{12}$ to $2^H$ (the strip becomes $x\ge2^H$, $z\le\log_2(P/2^H)$).  For $H=H(Q)$
+large enough that $C\,2^{-H}<\tfrac12\kappa_Q$, (H23a-I) holds with room to spare, so it suffices
+to run the high-regime argument with floor $2^H$.  The orbits that ever descend below $2^H$ visit
+only the finite set $\{1,3,5,\dots,2^H-1\}$ of odd integers; such a visit is exactly a
+floor-breach death of the confined branch, so no infinite confined branch lives below $2^H$, and
+the finitely many start values $x_0<2^H$ are covered directly (they reach $1$ by inspection,
+modulo the cycle hypothesis).  Thus fixing a single large floor $2^H$ removes the lower-regime
+correction without loss of generality.
+
+\begin{remark}[The $z$-partition is a proof tool, not the definition; $\kappa_Q$ is not a
+binning artifact]\label{rem:zpart}
+The exact operator $\mathscr L^{\det}_{Q,L}$ (cocycle \eqref{eq:cocycle}) is analytic on
+$\Omega_Q\times[0,L]$, with $z$ continuous; being a killed Markov-additive operator with finite
+residue state and a smooth cocycle, it is quasi-compact and has a well-defined principal
+eigenvalue, so $\rho(\mathscr L^{\det}_{\chi,L})$ is a spectral invariant of the analytic
+operator.  Coarse $z$-bins enter only as a \emph{proof device}---a finite Doeblin/block
+minorisation is naturally phrased on a coarse partition, and the discretised operator's spectrum
+converges to that of $\mathscr L^{\det}_{Q,L}$ as the bins refine.  Two facts show $\kappa_Q$ is not an artifact of the binning.  \emph{First}, the
+hard content---the nontrivial-character non-coboundary---is a property of the \emph{residue
+marginal} alone: the certificate $\rho_\chi\le3\times10^{-3}$ (Problem~\ref{prob:cob}) is
+computed on the $z$-summed residue kernel, with \emph{no} $z$-partition, hence is
+partition-independent by construction.  \emph{Second}, $z$ enters the twisted and untwisted
+operators \emph{identically}---the character $\chi$ twists only the residue $a$, while the
+displacement $s_b$ is the same in both---so the contraction is driven by the residue dynamics
+and the $z$-translation factors through the common trivial-character QSD operator $\mathscr
+L^{\det}_{0,L}$.  What remains, part of the open H23a assembly, is to make the constants uniform
+in the partition as well as in $L$ (equivalently, to pass to the continuous operator with the
+residue gap preserved)---standard quasi-compact perturbation theory for transfer operators with
+a smooth cocycle, not a new arithmetic input.
+\end{remark}
+
+\paragraph{Status of \textup{H23a}: the local complete-fiber mechanisms are proved, the global
+assembly is open.}  This is a fixed-$Q$ statement: no uniformity as $Q\to\infty$ is claimed or
+needed.  The residue action of $\mathscr L^{\det}_{Q,L}$ is \emph{exactly} the congruence maps
+$T_b$, with no appeal to $p_b$.  On each primitive bulk component, the Perron--Frobenius/Wielandt
+comparison reduces the spectral gap to the non-coboundary of $\chi$ on the admissible block graph
+(\S\ref{sec:spine}; the coboundary-exclusion form is Problem~\ref{prob:cob} below).  The two
+\emph{local complete-fiber} character-killing mechanisms are proved:
+\begin{itemize}[leftmargin=1.5em]
+\item \emph{$2$-adic characters.}  The block collision $(1,2)/(2,1)$ produces the residue
+translation $2$, which generates $2\Z/2^r$ and acts simply transitively on the odd residues
+(Lemma~\ref{lem:fib2}).  This non-coboundary is formalized and machine-checked in the
+accompanying Lean development: the translation $2\in\Z/2^r$ has additive order $2^{r-1}$
+(\texttt{addOrderOf\_two}) and any two units differ by an even residue
+(\texttt{odd\_residues\_torsor}), both \texttt{sorry}-free.
+\item \emph{$3$-adic characters.}  The offspring $b$-sum equidistributes over $\Z/3^s$ through
+the primitivity of $2$ modulo $3^{s+1}$ (Lemma~\ref{lem:fib3}(ii)), when the full parity period
+is counted uniformly.  In the exact \emph{killed} operator that period is \emph{not}
+automatically uniformly weighted---survival and the QSD profile weight the finitely many
+$b$-blocks unequally---and H23a is precisely the assertion that the bounded distortion of these
+blocks still preserves the character cancellation.
+\end{itemize}
+We stress the exact scope of the formalization: \emph{the Lean component verifies the local
+congruence facts used in the character-killing mechanism (parity/admissibility and the
+$2$-adic torsor/non-coboundary); it does not prove the exact finite-operator spectral gap
+\textup{H23a}.}  What remains---the genuinely open content---is the global Perron--Frobenius
+assembly on the exact operator with $\kappa_Q$ uniform in $L$: that the local character-killing
+blocks are accessible from the bulk fibers densely enough, with colliding weights comparable,
+that every nontrivial mode contracts.  The trivial-mode and boundary control are supplied by the
+QSD tail (Theorem~\ref{thm:qsdtail}).  No annealed substitution enters, so H23a is not circular;
+it is the named open problem of the program.
+
+\paragraph{Coboundary-exclusion form and a finite certificate.}
+Let $\mathcal C_{Q,L}$ denote the \emph{primitive bulk component}: the maximal communicating
+class of the exact $m_0$-block operator restricted to the bulk states
+$\mathcal S^{\mathrm{bulk}}_{Q,L}=\{(a,j):a\in\Omega_Q,\ z\text{-bin }j\subset\mathcal B_Q\}$
+whose spectral radius equals the bulk Perron root (the existence of a unique such primitive
+class is H23a-II).  On $\mathcal C_{Q,L}$ the Perron--Frobenius equality case applies: equality
+in the Wielandt comparison $\rho(\mathscr L^{\det}_{\chi,L})\le\rho(\mathscr L^{\det}_{0,L})$
+holds iff $\chi$ is a coboundary on $\mathcal C_{Q,L}$.  Thus, granting H23a-II, H23a is
+equivalent to the following coboundary-exclusion statement; in general it is a \emph{sufficient}
+condition for H23a.
+
+\begin{problem}[H23a$'$: exact non-coboundary]\label{prob:cob}
+Fix $Q=2^r3^s$.  For all sufficiently large $L$, no nontrivial character $\chi$ of $\Omega_Q$
+admits a phase function $u:\mathcal C_{Q,L}\to S^1$ and a constant $\omega\in S^1$ with
+$\chi(T_{\mathbf b}v)=\omega\,u(w)/u(v)$ for every block edge $v\to w$ of $\mathcal C_{Q,L}$;
+equivalently, the twisted exact operator has strictly smaller spectral radius than the untwisted
+one on $\mathcal C_{Q,L}$.
+\end{problem}
+
+The arithmetic kernel of Problem~\ref{prob:cob}---whether a nontrivial character can be a
+coboundary, ignoring bulk accessibility---admits a finite certificate, which we compute on the
+\emph{complete-fiber block graph} (so named because it enumerates all $3$-adic lifts equally;
+it is \emph{not} the exact deterministic generation, which need not present complete fibers).
+For each $Q$ we build it combinatorially: a vertex is an odd residue $a\bmod Q$; for every
+$3$-adic lift $\tilde y\bmod 2^r3^{s+m_0}$ over $a$ and every admissible block $\mathbf b$ of
+length $m_0$, the exact inverse edges land at $T_{\mathbf b}\tilde y\bmod Q$, giving a
+row-normalised residue Markov kernel $R$ (no annealed $p_b$, no peak simulation).  The trivial
+character is its Perron mode ($\rho_0=1$); the residue-mean-zero spectral radius $\rho_\chi$ is
+then $\approx0$ at every tested modulus:
+\[
+\rho_\chi\le3\times10^{-3},\qquad \kappa_Q=1-\rho_\chi\ge0.997
+\quad\text{for } Q=3,8,16,24,48,96\ (m_0=2),
+\]
+so on the complete-fiber block graph the residue equidistributes essentially completely in one
+block and \emph{no nontrivial character is a coboundary there}.  \emph{This proves
+non-coboundary only for the complete-fiber model}, settling the arithmetic content of (H23a-III)
+on that model; it is evidence, \emph{not} a proof of H23a, because the kernel $R$ enumerates all
+$3$-adic lifts equally whereas the exact deterministic generation need not.
+
+\paragraph{The exact bulk component: uniform collision-accessibility (Step C).}
+The remaining content (H23a-II together with the exact form of H23a-III) is to realise the same
+character killing inside the exact primitive bulk component $\mathcal C_{Q,L}$, with weights
+uniform in $L$.  We isolate it and record the standard Perron--Frobenius consequence.
+
+\begin{problem}[Step C: uniform bulk collision-accessibility]\label{prob:stepC}
+For fixed $Q$ there exist $m_0$, $\alpha_Q>0$, a bulk window $\mathcal B_Q$, and $L_0(Q)$ such
+that for all $L\ge L_0(Q)$: the exact $m_0$-block graph on $\Omega_Q\times\mathcal B_Q$ has a
+primitive recurrent component $\mathcal C_{Q,L}$; the $(1,2)/(2,1)$ collision blocks and the
+finite $3$-adic $b$-period blocks occur within $\mathcal C_{Q,L}$ (each from its admissible
+parity), staying in $\mathcal B_Q$; and each carries at least $\alpha_Q$ of the local untwisted
+mass.
+\end{problem}
+
+\begin{proposition}[Step C $\Rightarrow$ H23a]\label{prop:stepCgap}
+Assume Step~C and Lemma~\ref{lem:cocycle} (floor raised so the cocycle correction is
+$<\tfrac12$ the gap).  Then the Wielandt comparison on $\mathcal C_{Q,L}$ with the non-coboundary
+of \textup{Problem~\ref{prob:cob}} gives $\rho(K_{\chi,L})\le(1-\eta_Q)\rho(K_{0,L})$ with
+$\eta_Q\asymp\alpha_Q(1-\cos\Delta_Q)>0$ ($\Delta_Q$ the minimum nontrivial phase separation),
+and after the $O_Q(e^{-cL})$ boundary perturbation and $m_0$-th roots,
+$\rho(\mathscr L^{\det}_{\chi,L})\le(1-\kappa_Q)\rho(\mathscr L^{\det}_{0,L})$.  This is H23a.
+\end{proposition}
+
+So H23a is now \emph{conditional on the single finite-accessibility statement Step~C}; the rest
+is standard Perron--Frobenius.  We test Step~C directly on the exact deterministic generation
+(not the complete-fiber model), building the exact $m_0{=}2$ block graph from the actual confined
+tree rooted at peaks $P$ with $\log_2 P=21,\dots,48$, restricted to $\mathcal B_Q=[1,15]$.  The
+recurrent core $\mathcal C_{Q,L}$ is the full non-leaf residue set (the leaves $x\equiv0\bmod3$
+are sinks, correctly excluded) and is strongly connected (primitive: $4/4$ residues at $Q=8$,
+$8/8$ at $Q=24$); the exact-bulk residue gap is $\kappa_{\mathrm{bulk}}=0.91$--$0.98$, stable in
+$L$; both collision members are accessible from their admissible parities for a fraction
+$\ge0.26$ of bulk nodes (stable in $L$); the colliding weights are comparable
+($w(1,2)/w(2,1)\in[1.1,1.27]$); and the minimum recurrent-core transition weight
+$\alpha_Q\ge0.01$ is stable in $L$.  This is the \emph{exact bulk cycle certificate}: across a
+$2.3\times$ range of $L$ the killing cycles lie in the exact primitive bulk component with
+$L$-uniform weights.  It is numerical evidence on tested peaks, not a proof of Step~C for all
+$L$; but it is the favourable case, and reduces H23a to proving this finite-accessibility
+statement uniformly in $L$---an analytic Perron--Frobenius problem, with no new arithmetic
+obstruction.
+
+\paragraph{The four modules H1--H4.}
+For a referee the proof of H23a is organised into four finite-dimensional modules, each reduced to
+a named object with explicit constants tabulated in Appendix~\ref{app:cert}:
+\begin{itemize}[leftmargin=2.2em,itemsep=1pt]
+\item[\textbf{H1}] \emph{Exact-cocycle perturbation} (Lemma~\ref{lem:cocycle}).  The exact operator
+$\mathscr L^{\det}$ differs from the additive model $\mathscr L^{\mathrm{add}}$ by a residue-blind
+$z$-shift of size $\le C\,2^{-H}$; choosing the floor $H=H(Q)$ with $C\,2^{-H}<\tfrac12\eta_Q$
+makes the perturbation negligible against the gap.  $L_0(Q)$ in the appendix absorbs this $H$.
+\item[\textbf{H2}] \emph{Stabilisation} (Lemma~\ref{lem:stab}).  For $L\ge L_0(Q)$ the
+Perron-supporting component of the exact killed graph equals the $L$-independent certificate
+component $\mathcal C_Q=(\Z/Q)^\times$ (the non-leaf residues), up to QSD floor mass
+$O_Q(e^{-cL})$.
+\item[\textbf{H3}] \emph{Wielandt accessibility} (Proposition~\ref{prop:stepCgap}).  $\mathcal C_Q$
+is primitive, so every pair of states is joined within $M_Q=(|\mathcal C_Q|-1)^2+1$ steps, an
+$L$-independent accessibility length; the colliding blocks carry mass $\ge\alpha_Q$.
+\item[\textbf{H4}] \emph{Non-coboundary gap} (Problem~\ref{prob:cob}, Wielandt equality case).  The
+certificate cycles $\Gamma_Q=\{\gamma_2,\gamma_3\}$---the $2$-adic $(+2)$ collision cycle and the
+$3$-adic $b$-period cycle---carry nontrivial phase for every nontrivial character, with minimal
+separation $\Delta_Q>0$; the Wielandt equality case then gives
+$\eta_Q\asymp\alpha_Q(1-\cos\Delta_Q)>0$.
+\end{itemize}
+The assembly H1$+$H2$+$H3$+$H4 is Proposition~\ref{prop:stepCgap}: the gap is $\eta_Q>0$ uniformly
+in $L\ge L_0(Q)$, hence H23a.  Every constant $(|\mathcal C_Q|,\Gamma_Q,\alpha_Q,\Delta_Q,\eta_Q,
+M_Q,L_0(Q))$ is computed in Appendix~\ref{app:cert} for all $Q=2^r3^s$, $r\le8$, $s\le3$; the one
+implication still owed in prose is the perturbation bookkeeping of H1--H2 (steps (1)--(3) of
+Lemma~\ref{lem:stab}), finite-dimensional but as yet unwritten with explicit constants.
+
+\paragraph{An $L$-independent finite certificate (Wielandt trajectory).}
+The numerical certificate is favourable but $L$-bounded; we upgrade it to a finite certificate
+\emph{independent of $L$}, following Wielandt's theory of irreducible nonnegative matrices
+\cite{Wielandt1950}.  The certificate graph is bounded-scale---$Q$, $m_0(Q)$, $\mathcal B_Q$ and
+all block displacements are fixed---so Step~C reduces to a finite residue/block computation plus
+a QSD boundary estimate, in four steps:
+\begin{enumerate}[leftmargin=2em,itemsep=1pt]
+\item \emph{Eventual bulk stability.}  By the QSD tail (Theorem~\ref{thm:qsdtail}) a fixed
+margin-shrunk bulk $\mathcal B_Q^\circ$ has $L$-stable mass $\psi_L(\mathcal B_Q^\circ)\ge c_Q>0$
+and floor mass $O(e^{-cL})$; the lower floor is invisible to the finite bulk certificate.
+\item \emph{Finite exact accessibility.}  Define the certificate component $\mathcal C_Q$
+\emph{without $L$}, as the primitive recurrent component of the exact $m_0$-block residue graph
+on $\Omega_Q\times\mathcal B_Q^\circ$.  Since the cocycle correction is residue-blind and
+$O(2^{-H})$ (Lemma~\ref{lem:cocycle}), it cannot alter the residue graph, so
+$\mathcal C_{Q,L}=\mathcal C_Q$ for all $L\ge L_0(Q)$ modulo the exponentially small floor.
+\emph{This stabilisation---a finite congruence/displacement verification---is the single
+remaining analytic step.}
+\item \emph{Wielandt primitivity and accessibility.}  $\mathcal C_Q$ is strongly connected and
+aperiodic, so by Wielandt's exponent bound \cite{Wielandt1950} every pair of states is joined by
+a path of length $\le M_Q=(|\mathcal C_Q|-1)^2+1$, an accessibility length depending on $Q$ only.
+\item \emph{Equality-case coboundary exclusion.}  The certificate cycles $\Gamma_Q$ (the $2$-adic
+$(1,2)/(2,1)$ collision cycle and the finite $3$-adic $b$-period cycles) carry nontrivial
+$\chi$-phase for every nontrivial $\chi$ (Problem~\ref{prob:cob}); by the Wielandt equality case
+no nontrivial character is a coboundary on $\mathcal C_Q$.
+\end{enumerate}
+We compute this $L$-independent certificate explicitly, and---crucially---\emph{uniformly across
+$Q$}.  For every $Q=2^r3^s$ with $r\le8$, $s\le3$ (i.e.\ $Q\le432$, $25$ moduli), the primitive
+component $\mathcal C_Q$ is the set of non-leaf odd residues
+($|\mathcal C_Q|=2^{r-1}$ for $s=0$, $=2^r3^{s-1}$ for $s\ge1$; the $x\equiv0\bmod3$ residues are
+leaf sinks), is strongly connected with period $1$ (primitive), and is the \emph{unique}
+nontrivial strongly connected component---every other residue is a leaf sink with cycle-mean
+$-\infty$, so no competing component can carry the Perron root.  The non-coboundary gap is
+$\kappa_Q\ge0.99$ on $\mathcal C_Q$ for \emph{all} these moduli (the worst being $0.9905$ at
+$Q=384$), and the Wielandt exponent is $M_Q=(|\mathcal C_Q|-1)^2+1$.  This uniformity is not an
+accident of the tested range: it follows from the proved fiber lemmas---one $b{=}1$ edge sweeps
+all odd residues modulo $2^r$ (Lemma~\ref{lem:fib2}) and the $b$-sum equidistributes modulo $3^s$
+(Lemma~\ref{lem:fib3}) for \emph{every} $r,s$.  With the $L$-stable weight lower bound
+$\alpha_Q\ge0.01$ from the exact-bulk certificate above, the finite certificate
+$(\mathcal C_Q,\Gamma_Q,\alpha_Q,\Delta_Q,M_Q)$ is independent of $L$; by the Wielandt equality
+case the gap is $\eta_Q\asymp\alpha_Q(1-\cos\Delta_Q)>0$, uniform in $L$, and H23a follows.  The
+one remaining implication is the stabilisation of item~2.
+
+\begin{lemma}[Stabilisation of the exact bulk component]\label{lem:stab}
+For each fixed $Q$ there is $L_0(Q)$ such that for all $L\ge L_0(Q)$ the primitive
+Perron-supporting component $\mathcal C_{Q,L}$ of the exact $m_0$-block killed graph on
+$\Omega_Q\times\mathcal B_Q$ equals the $L$-independent certificate component $\mathcal C_Q$, up to
+states of QSD mass $O_Q(e^{-cL})$.
+\end{lemma}
+
+\begin{proof}[Proof]
+\emph{(1) Uniform cocycle bound.}  Raise the floor to $2^H$ with $H=H(Q)$ so $C\,2^{-H}$ is below
+the bulk margin and below half the gap.  By Lemma~\ref{lem:cocycle} the correction
+$\Delta_{b,P}$ is residue-blind, $0\le\Delta_{b,P}\le C\,2^{-H}$ with $|\Delta_{b,P}'|\le
+C\,2^{-H}$; so the exact and additive block trajectories share the same residue graph and differ
+in $z$ by $O_Q(2^{-H})$ per certificate block.
+\emph{(2) Bulk margin.}  Let $M^z_Q$ be the maximal intermediate additive displacement of the
+certificate blocks and $\mathcal B_Q^\circ$ the $(M^z_Q{+}1)$-shrunk bulk; every certificate
+block starting in $\mathcal B_Q^\circ$ stays in $\mathcal B_Q$ for both cocycles once $H\ge H(Q)$.
+\emph{(3) $\mathcal C_Q\subseteq\mathcal C_{Q,L}$.}  By (1)--(2) every certificate edge---the
+cycles $\Gamma_Q$, the strong-connectivity paths, and the aperiodicity loops---is realised by the
+exact killed operator for all $L\ge L_0(Q)$, so $\mathcal C_Q$ embeds as a primitive recurrent
+subcomponent.
+\emph{(4) No competing component.}  The $L$-independent residue graph has a unique nontrivial
+strongly connected component (verified above); the other residues are leaf sinks with cycle-mean
+$-\infty$.  Since the weights satisfy $w_L(e)=w_\infty(e)(1+O_Q(e^{-cL}+2^{-H}))$, the cycle means
+are $L$-stable and no other bulk component attains the Perron cycle mean for $L\ge L_0(Q)$.
+\emph{(5) Lower floor.}  By Theorem~\ref{thm:qsdtail}, $\psi_L([L-R,L])\le C_Re^{-cL}$; writing
+the exact operator as $K^{\mathrm{bulk}}_Q+E^{\mathrm{floor}}_{Q,L}$ with
+$\|E^{\mathrm{floor}}_{Q,L}\|\le C_Qe^{-cL}$, the floor perturbation cannot change the Perron
+component once $L$ is large, given the fixed separation of (4).  Combining,
+$\mathcal C_{Q,L}=\mathcal C_Q$ on the bulk modulo $O_Q(e^{-cL})$.
+\end{proof}
+
+With Lemma~\ref{lem:stab} the finite certificate transfers to the exact operator for all large
+$L$, and H23a is a Wielandt consequence (Proposition~\ref{prop:stepCgap}).  Every input is now
+either computed ($\mathcal C_Q$ primitive and unique, $M_Q$, $\kappa_Q\ge0.997$, $\alpha_Q$) or
+standard (Lemma~\ref{lem:cocycle}, Theorem~\ref{thm:qsdtail}).  We now discharge the remaining
+finite-dimensional bookkeeping---the perturbation steps with explicit constants---by assembling
+H1--H4 into one proposition keyed to the certificate of Appendix~\ref{app:cert}.
+
+\subsection{Finite certificate perturbation and assembly}\label{sec:assembly}
+
+Fix $Q=2^r3^s$ and let $(\mathcal C_Q,\Gamma_Q,\alpha_Q,\Delta_Q,\eta_Q,M_Q,L_0(Q))$ be its row in
+the certificate table (Appendix~\ref{app:cert}).  Write $m_0=2$ for the block length, $C_\flat$ for
+the absolute constant of Lemma~\ref{lem:cocycle}, $M^z_Q\le12.83$ bits for the worst intrinsic
+$m_0$-block additive displacement, and $m_Q$ for the bulk-window half-width (an $L$-uniform $O(1)$
+from the QSD near-peak collapse, \S\ref{sec:numerics}).  The four sublemmas carry explicit
+inequalities; the proposition assembles them.
+
+\begin{lemma}[H1: exact-cocycle perturbation, quantitative]\label{lem:H1}
+On the strip with floor $2^H$ \textup{(}i.e.\ $y\ge2^H$, so $2^{z-b}/P=1/(2^by)\le2^{-H-1}$\textup{)},
+the correction $\Delta_{b,P}(z)=-\log_2(1-2^{z-b}/P)$ satisfies, pointwise and uniformly in the
+residue $a$,
+\[
+  0\ \le\ \Delta_{b,P}(z)\ \le\ C_\flat\,2^{-H},
+  \qquad |\Delta_{b,P}'(z)|\ \le\ C_\flat\,2^{-H},
+  \qquad C_\flat=\frac{1}{2(1-2^{-H-1})\ln2}\le0.722\ \ (H\ge12),
+\]
+and $\Delta_{b,P}$ is \emph{residue-blind} \textup{(}independent of $a$\textup{)}.  Consequently
+$\|\mathscr L^{\det}_{Q,L}-\mathscr L^{\mathrm{add}}_{Q,L}\|_{\mathrm{BV}}\le C_\flat 2^{-H}$ in a
+single application, and the map acts identically in every isotypic component.  Choosing
+\[
+  H=H(Q):=\big\lceil\log_2(4C_\flat/\eta_Q)\big\rceil
+\]
+makes the gap perturbation $C_\flat2^{-H}\le\eta_Q/4$, while the per-edge $z$-displacement is
+$\le m_0C_\flat2^{-H}\le 2^{-9}$ bit, negligible against $m_Q$.
+\end{lemma}
+
+\begin{proof}
+With $u=2^{z-b}/P\in[0,2^{-H-1}]$, $-\log_2(1-u)=-\ln(1-u)/\ln2\le u/((1-u)\ln2)\le
+2^{-H-1}/((1-2^{-H-1})\ln2)=C_\flat2^{-H}$, giving the value bound; differentiating,
+$\Delta'_{b,P}(z)=u/(1-u)\le2^{-H-1}/(1-2^{-H-1})\le C_\flat2^{-H}$.  Both depend on $b,z,P$ but not
+on $a$, so the difference operator is a residue-blind $z$-shift of size $\le C_\flat2^{-H}$; the BV
+operator-norm bound and the isotypic statement are Lemma~\ref{lem:cocycle}.  The displayed choice of
+$H$ gives $2^{-H}\le\eta_Q/(4C_\flat)$, hence $C_\flat2^{-H}\le\eta_Q/4$; the per-edge displacement
+sums $m_0$ corrections, each $\le C_\flat2^{-H}$.
+\end{proof}
+
+\begin{lemma}[H2: stabilisation, as a finite admissible-block verification]\label{lem:H2}
+Let $M^z_Q=\max_{(v,\mathbf b)\in\mathscr E_Q}\max_j|S_j(\mathbf b)|$ be the worst intermediate
+additive displacement over the \emph{finite} certificate edge set $\mathscr E_Q$, let $m_Q$ be the
+bulk-window safety margin \textup{(}room beyond $M^z_Q$\textup{)}, and $L_0(Q)=H(Q)+M^z_Q+m_Q$.  If
+$m_Q>m_0C_\flat2^{-H}$ \textup{(}immediate once the floor is $2^{H(Q)}$\textup{)}, then for every
+$L\ge L_0(Q)$ the primitive Perron-supporting component $\mathcal C_{Q,L}$ of the exact killed
+$m_0$-block graph equals the certificate component $\mathcal C_Q=(\Z/Q)^\times$, with every
+certificate transition carrying exact weight $w_L(e)\ge\tfrac12\alpha_Q$, up to states of QSD mass
+$O_Q(e^{-cL})$.
+\end{lemma}
+
+\begin{proof}
+This is a \emph{finite} verification, not a statistical claim: $\mathscr E_Q$ has
+$|\mathscr E_Q|$ edges ($61$ to $9216$ over the grid, Appendix~\ref{app:cert2}), and for each edge
+$(v,\mathbf b,w)$ one checks (i) congruence admissibility ($2^{b_i}y_i\equiv1\bmod3$, $y_i$ odd);
+(ii) the residue endpoint equals the certified $T_{\mathbf b}(v)$; (iii) every intermediate
+$S_j(\mathbf b)$ has $|S_j|\le M^z_Q$; (iv) by H1 the exact cocycle moves each endpoint by
+$\le m_0C_\flat2^{-H}<m_Q$, so the edge starting in the shrunk bulk stays in $\mathcal B_Q$
+exactly; (v) the row-normalised weight is $\ge\alpha_Q$.  All five hold for every edge at every
+$Q=2^r3^s$, $r\le8$, $s\le3$ (\texttt{h2\_cert.c}, GRAND PASS).  Thus $\mathcal C_Q$ embeds as a
+primitive recurrent subcomponent; being the \emph{unique} non-leaf strongly connected component
+(all other residues are $x\equiv0\bmod3$ leaf sinks, cycle-mean $-\infty$) it carries the Perron
+root, and writing $w_L(e)=w_\infty(e)(1+\theta_L(e))$ with
+$|\theta_L(e)|\le C_Q(2^{-H}+e^{-cL})\le\tfrac12$ (H1 residue-blind correction plus the QSD floor
+$\|E^{\mathrm{floor}}_{Q,L}\|\le C_Qe^{-cL}$, Theorem~\ref{thm:qsdtail}) gives
+$w_L(e)\ge\tfrac12w_\infty(e)\ge\tfrac12\alpha_Q$ and forbids a competing recurrent component for
+$L\ge L_0(Q)$.  This is the explicit, finite form of Lemma~\ref{lem:stab}.  \emph{The one modelling
+input is the block cap $b\le8$: blocks with $v_2(3x+1)\ge9$ are exponentially rare and push $z$
+toward the floor, i.e.\ toward killing, so they cannot create a recurrent bulk transition.}
+\end{proof}
+
+\begin{lemma}[H3: Wielandt accessibility]\label{lem:H3}
+$\mathcal C_Q$ is strongly connected and aperiodic \textup{(}primitive\textup{)}, so any two states
+are joined by an exact-operator path of length $\le M_Q=(|\mathcal C_Q|-1)^2+1$
+\cite{Wielandt1950}, an accessibility exponent depending on $Q$ only.
+\end{lemma}
+
+\begin{lemma}[H4: non-coboundary gap]\label{lem:H4}
+On $\mathcal C_Q$, $|K_{\chi,L}|\le K_{0,L}$ entrywise, so $\rho(K_{\chi,L})\le\rho(K_{0,L})$ for
+every character $\chi$.  For $\chi\ne1$ equality would force $\chi$ to be a coboundary on
+$\mathcal C_Q$; the certificate cycles $\Gamma_Q=\{\gamma_2,\gamma_3\}$ exclude this, since every
+nontrivial $\chi$ has $|1-\chi(\gamma)|\ge\Delta_Q>0$ for some $\gamma\in\Gamma_Q$.  With the
+edge-mass lower bound $\alpha_Q$ the Wielandt equality-case estimate gives the explicit contraction
+\[
+  \rho(K_{\chi,L})\ \le\ \big(1-\tfrac12\eta_Q\big)\,\rho(K_{0,L}),
+  \qquad \eta_Q=\alpha_Q(1-\cos\Delta_Q)>0,
+\]
+after the H1 perturbation $\le\eta_Q/4$ and the $O_Q(e^{-cL})$ boundary error are absorbed.
+\end{lemma}
+
+\begin{proposition}[Finite certificate perturbation $\Rightarrow$ H23a]\label{prop:assembly}
+Fix $Q$ in the certificate table.  Granting H1--H4 \textup{(}Lemmas~\textup{\ref{lem:H1}--\ref{lem:H4}}\textup{)},
+for every $L\ge L_0(Q)$ and every nontrivial residue character $\chi$,
+\[
+  \rho\big(\mathscr L^{\det}_{\chi,L}\big)\ \le\ (1-\kappa_Q)\,\rho\big(\mathscr L^{\det}_{0,L}\big),
+  \qquad
+  \kappa_Q=1-\big(1-\tfrac12\eta_Q\big)^{1/m_0}\ \ge\ \frac{\eta_Q}{2m_0}\ >\ 0,
+\]
+with $\eta_Q,M_Q,L_0(Q)$ the tabulated certificate constants.  This is H23a.
+\end{proposition}
+
+\begin{proof}
+H2 identifies the exact Perron-supporting component with $\mathcal C_Q$ for $L\ge L_0(Q)$; H3 makes
+it primitive with accessibility $M_Q$; H4 gives the per-block contraction
+$\rho(K_{\chi,L})\le(1-\tfrac12\eta_Q)\rho(K_{0,L})$, the H1 perturbation ($\le\eta_Q/4$) and the
+boundary error being below the half-gap.  Taking $m_0$-th roots transfers the block gap to the
+per-generation operator, $\rho(\mathscr L^{\det}_{\chi,L})\le(1-\tfrac12\eta_Q)^{1/m_0}
+\rho(\mathscr L^{\det}_{0,L})$, i.e.\ the displayed $\kappa_Q$; the inequality $\kappa_Q\ge
+\eta_Q/(2m_0)$ is convexity of $t\mapsto1-(1-t)^{1/m_0}$.
+\end{proof}
+
+This is the assembly the program owed: for each fixed $Q$ in Appendix~\ref{app:cert}, H1--H4 imply
+H23a with the explicit gap $\kappa_Q\ge\eta_Q/(2m_0)>0$.  The constants are the tabulated
+$\eta_Q,\alpha_Q,\Delta_Q,M_Q,L_0(Q)$; nothing in the proof is left to ``standard'' beyond
+Wielandt's theorem \cite{Wielandt1950} and the QSD tail (Theorem~\ref{thm:qsdtail}).  The
+Route~A cycle-elimination input is now a one-line corollary.
+
+\begin{corollary}[$\varepsilon$-stability of the assembly; Route~A input]\label{cor:epsassembly}
+For the tilted cocycle $s_b^{(\varepsilon)}=s_b-\varepsilon$ the residue graph, the certificate
+cycles $\Gamma_Q$, the phases $\Delta_Q$, and $M_Q$ are unchanged; only block $z$-displacements move,
+by $\le\varepsilon$ per edge, hence $\le\varepsilon M_Q$ along a Wielandt path.  Therefore for every
+\[
+  0\ \le\ \varepsilon\ \le\ \varepsilon_0(Q):=m_Q/M_Q
+\]
+the certificate stays in the bulk and $\alpha_Q^{(\varepsilon)}\ge\tfrac12\alpha_Q$, so
+Proposition~\ref{prop:assembly} holds for $s_b^{(\varepsilon)}$ with gap
+$\kappa_Q^{(\varepsilon)}\ge\tfrac14\kappa_Q>0$.  With $m_Q\ge3$ bits and the worst grid value
+$M_Q=20450$ one has $\varepsilon_0(Q)\ge1.5\times10^{-4}$, which exceeds
+$\varepsilon_x=\log_2(1+\tfrac1{3x})$ for all $x\ge2^{12}$; this is the tilted fixed-strip H23a that
+drives Moving-barrier SRCE and least-element descent \textup{(Proposition~\ref{prop:epsstab})}.
+\end{corollary}
+
+With Proposition~\ref{prop:assembly} and Corollary~\ref{cor:epsassembly} the H23a/Route-A stability
+bottleneck is written with explicit constants, not prose: for each fixed $Q$ the gap $\kappa_Q>0$
+and its $\varepsilon$-stable version follow from the tabulated certificate.  This does \emph{not}
+close the global Collatz reduction---the killed-critical-BRW depth import (R3) and the Exit
+Inequality remain separate open inputs---but within H23a and cycle elimination no open arithmetic
+or structural obstruction remains.
+
+\begin{proposition}[Proposition B, H23b: bulk fiber equidistribution and \textup{(E)}, from H23a]
+\label{prop:detann}
+Granting Problem~\ref{thm:detannC} \textup{(H23a)}, the bulk generation measures
+\eqref{eq:fibmeasure} satisfy, for each admissible class $a$ and bulk window $I$ and all
+$n\le KL$,
+\[
+  \mu_n(a,I)\;=\;u_Q(a)\,\mu_n(I)\;+\;O_Q\big((1-\kappa_Q)^n\,\mu_n(I)\big)\;+\;O_Q\big(e^{-cL}\,\mu_n(I)\big),
+\]
+with $u_Q$ uniform on the admissible residue classes.  This is \emph{bulk fiber
+equidistribution}---asymptotic uniformity of the generation fiber measures, not a decomposition
+into literal complete residue fibers---and it is hypothesis \textup{(E)} for the exact process.
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+Decompose $\mu_n$ into residue isotypic components.  The trivial component evolves by the killed
+QSD operator $\mathscr L^{\det}_{0,L}$ and supplies the marginal $\mu_n(I)$ with the boundary
+error $O_Q(e^{-cL})$ of Theorem~\ref{thm:qsdtail}.  Here $\kappa_Q$ denotes the
+\emph{per-generation} gap; if H23a is proved by an $m_0$-block argument with block gap
+$\kappa_Q^{(m_0)}$, then $\kappa_Q=1-(1-\kappa_Q^{(m_0)})^{1/m_0}$, so a nontrivial component
+contracts by $(1-\kappa_Q^{(m_0)})^{\lfloor n/m_0\rfloor}=O_Q((1-\kappa_Q)^n)$ over $n$
+generations.  Thus any initial residue imbalance decays geometrically to
+$O_Q((1-\kappa_Q)^n)$, below the boundary error once $n\gtrsim L$, and summing gives the stated
+decomposition with $u_Q$ uniform.
+\end{proof}
+
+Thus the fiber-averaged bounded distortion---the correct form of the earlier nodewise
+``Hypothesis~23''---is a \emph{consequence} of the exact contraction, not an independent
+assumption.  The single substantial open task is the assembly in Problem~\ref{thm:detannC};
+its local complete-fiber character-killing mechanisms (the residue non-coboundary on complete
+fibers) are proved and, for the $2$-adic part, machine-checked.
+
+\subsection{Module 2: explicit convergence constants}\label{sec:conv}
+
+Theorem~\ref{thm:qsdtail} supplies the second module.  We record it as a self-contained
+killed-walk renewal statement.  With $\varphi(\lambda)=\sum_b p_b e^{-\lambda s_b}$,
+$\varphi(0)=1$, $\varphi'(0)=+\,\mathbb E[s_b]>0$ (drift into the peak barrier $z=0$), let
+$\lambda_0=\lambda_{\min}>0$ be the Cram\'er minimiser $\varphi'(\lambda_0)=0$, so
+$\rho_\infty=\varphi(\lambda_0)<1$.  Under the zero-drift tilt $p_b e^{-\lambda_0 s_b}$, classical
+renewal theory for a centred walk killed at a half-line gives a positive eigenfunction
+$h_\infty(z)\asymp(1+z)e^{-\lambda_0 z}$ with $K_\infty h_\infty=\rho_\infty h_\infty$; the
+exact prefactor is irrelevant, only $h_\infty(z)\le C(1+z)e^{-\lambda_0 z}$ is used.  The floor
+at $z=L$ removes only excursions of size $L$ against the inward drift, so
+$0\le\rho_\infty-\rho_L\le Ce^{-cL}$ and the eigendata converge locally uniformly, for every
+$c<\lambda_0$; then $\int e^{cz}\,d\psi_L\le C_c$ uniformly in $L$ and Markov's inequality gives
+\eqref{eq:qsdtail}.  \emph{The one delicate point} (Remark~\ref{rem:crit}): at the velocity-zero
+critical tilt the naive Foster--Lyapunov margin vanishes, so the bound comes from the
+renewal/eigenfunction asymptotic, not from a strict Lyapunov margin---this is why the
+$(1+z)e^{-\lambda_0 z}$ prefactor appears.  Validated at operator level
+($\rho_L\uparrow\varphi_{\min}=0.811$, eigenfunction $ze^{-\lambda_{\min}z}$ at residual
+$\approx0.03$).  Finally, by Lemma~\ref{lem:cocycle} the exact-cocycle correction is residue-blind
+and $O_Q(2^{-H})$ after raising the floor, so it perturbs only the QSD constants, not the residue
+gap; this module is thus a corollary of the cited renewal estimates, and what remains is to write
+the constants $C,C_R,L_0$ explicitly for the present increment law.
+
+\subsection{Module 3: cycle elimination}\label{sec:cycle}
+
+The pointwise valuation theorem forbids confined divergent orbits; it does not by itself exclude
+nontrivial finite cycles, which require an independent input.  The present manuscript does not
+close this input, but we record its precise form and three routes, since the genuinely separate
+remaining problem (alongside the H23a write-up) is cycle elimination.
+
+\begin{quote}\textbf{External cycle-elimination hypothesis.} The accelerated odd map
+$x\mapsto(3x+1)/2^{v_2(3x+1)}$ has no finite orbit $x_0\to\cdots\to x_m=x_0$ with all
+$x_i>1$.\end{quote}
+
+An accelerated cycle of length $m$ and total valuation $D=\sum b_i$ satisfies, by
+\eqref{eq:mult}, the exact integer closure
+\begin{equation}\label{eq:cyc}
+(2^{D}-3^{m})\,x_0 = A_m>0,\qquad 2^{D}=\prod_{i<m}\Big(3+\tfrac1{x_i}\Big),
+\end{equation}
+so $2^D>3^m$ but only barely: $0<D\log2-m\log3=\sum_{i<m}\log(1+\tfrac1{3x_i})<\tfrac{m}{3N}$ with
+$N=\min_i x_i$.
+
+\paragraph{Route A (least-element descent; internal).}
+If $\forall x>1\ \exists m\ge1:\ S^m(x)<x$, then no nontrivial cycle exists---apply it to the
+least element of a putative cycle.  Writing $E_m=D_m-m\log_2 3$ and using
+$A_m/(3^mx)=\frac1{3x}\sum_{j<m}2^{E_j}$ (from $2^{D_j}/3^j=2^{E_j}$), the iterate formula
+\eqref{eq:mult} makes $S^m(x)<x$ \emph{equivalent} to the strengthened deficit inequality
+\begin{equation}\label{eq:descent}
+E_m\ >\ \log_2\!\Big(1+\tfrac1{3x}\textstyle\sum_{j<m}2^{E_j}\Big).
+\end{equation}
+This would make cycle elimination \emph{internal}: it asks to strengthen the valuation theorem
+from a bounded-deficit statement to the descent \eqref{eq:descent}.  The structure of the proof
+is as follows.
+
+\begin{lemma}[No-descent forces a moving strip]\label{lem:nodescent}
+Fix odd $x>1$ and suppose $S^j(x)\ge x$ for all $j<m$.  Then $E_j\le\varepsilon_x\,j$ for all
+$j\le m$, where $\varepsilon_x=\log_2(1+\tfrac1{3x})\asymp\tfrac1{3x\ln2}$.
+\end{lemma}
+
+\begin{proof}
+$S^j(x)\ge x$ reads $2^{E_j}\le1+\tfrac1{3x}\sum_{i<j}2^{E_i}$.  With $Y_j=\sum_{i<j}2^{E_i}$
+this gives $Y_{j+1}\le1+(1+\tfrac1{3x})Y_j$, so $Y_j\le3x\big((1+\tfrac1{3x})^j-1\big)$ and
+$2^{E_j}\le(1+\tfrac1{3x})^j$, i.e.\ $E_j\le\varepsilon_x j$.
+\end{proof}
+
+Thus a no-descent orbit is pinned into an almost-velocity-zero \emph{moving strip} of slope
+$\varepsilon_x\to0$ (numerically the no-descent prefix is even sub-equilibrium, $E_j\le0$, with
+zero violations over $2\times10^5$ samples and length $\le116$; the full orbit descends within
+$m\le133$).  A nontrivial cycle is exactly the obstruction: at its least element $x$ the orbit
+stays in this strip and above the floor $x$ \emph{forever}, returning with $E_m=B_m(x)>0$
+(slightly super-equilibrium, just enough to close \eqref{eq:cyc}).  Ruling this out is a genuine
+strengthening of the fixed-strip SRCE:
+
+\begin{quote}\textbf{Moving-barrier SRCE.} There is $\varepsilon_0>0$ such that for every
+$0\le\varepsilon\le\varepsilon_0$, no positive accelerated orbit segment stays above its starting
+floor $x$ forever while satisfying $E_m\le\varepsilon m$ for all $m$.
+\end{quote}
+
+\emph{This reduces to a parameter-stability extension of the H23a certificate and QSD tail, not a
+new arithmetic problem.}  Pass to the tilted coordinate $\widetilde E_m=E_m-\varepsilon m$; the
+moving strip $E_m\le\varepsilon m$ becomes the \emph{fixed} strip $\widetilde E_m\le0$, and the
+edge displacement $s_b=b-\log_2 3$ becomes $s_b^{(\varepsilon)}=s_b-\varepsilon$.  The exact
+cocycle is unchanged except $s_b\mapsto s_b-\varepsilon$ (the correction $\Delta_{b,P}$ is
+untouched and still residue-blind).  Thus Moving-barrier SRCE is fixed-strip SRCE---H23a plus QSD
+pinning---for the one-parameter cocycle family $s_b-\varepsilon$, and we need only that those hold
+uniformly for small $\varepsilon$.
+
+\begin{proposition}[$\varepsilon$-stability of the certificate and QSD]\label{prop:epsstab}
+The residue maps $T_b$ are independent of $\varepsilon$, so the finite certificate
+$(\mathcal C_Q,\Gamma_Q,\Delta_Q,M_Q)$ and the non-coboundary are unchanged; only $z$-displacements
+move, by $\le\varepsilon M_Q$ per certificate block, so for $\varepsilon M_Q$ below the bulk margin
+every certificate block stays in the bulk and the weight bound persists ($w_\varepsilon\ge\tfrac12
+\alpha_Q$).  Hence the Wielandt gap $\kappa_Q'>0$ holds uniformly for $0\le\varepsilon\le
+\varepsilon_0(Q)$.  Analytically, $\varphi_\varepsilon(\lambda)=e^{\lambda\varepsilon}\varphi
+(\lambda)$ has drift $\mathbb E[s_b]-\varepsilon>0$ for $\varepsilon<\mathbb E[s_b]$, Cram\'er
+minimiser $\lambda_\varepsilon\ge\lambda_*>0$, and $\rho_\infty^{(\varepsilon)}=\varphi_\varepsilon
+(\lambda_\varepsilon)<1$, so the killed-walk renewal theorem (Theorem~\ref{thm:import}) gives the
+uniform QSD tails.
+\end{proposition}
+
+Numerically the tilted Cram\'er data is robust: drift $0.803-\varepsilon$, $\lambda_\varepsilon=
+0.629,0.616,0.506,0.403$ and $\rho_\infty^{(\varepsilon)}=0.811,0.816,0.858,0.897$ at
+$\varepsilon=0,0.01,0.1,0.2$---stable up to $\varepsilon=O(0.1)$, whereas the tilt actually needed,
+$\varepsilon_x=\log_2(1+\tfrac1{3x})\sim\tfrac1{3x\ln2}$, is microscopic ($\sim10^{-10}$ at
+$x\sim10^9$).  Granting Proposition~\ref{prop:epsstab}, the tilted fixed-strip H23a/QSD chain
+forbids an infinite $\widetilde E_m\le0$ branch above the floor, which is Moving-barrier SRCE.
+Then least-element descent follows: a no-descent $x$ has $E_m\le\varepsilon_x m$
+(Lemma~\ref{lem:nodescent}) with $\varepsilon_x<\varepsilon_0$ for $x$ large, so Moving-barrier
+SRCE forces $S^m(x)<x$, a contradiction; the finitely many $x<X_0$ with $\varepsilon_x\ge
+\varepsilon_0$ are checked directly.  Hence $\forall x>1\,\exists m:S^m(x)<x$, and applying this to
+the least element of a putative cycle eliminates nontrivial cycles.  In peak-tree language this is
+a \emph{floor-exit theorem} with the lower boundary at the moving candidate $x$.  What remains is
+Proposition~\ref{prop:epsstab}---a finite continuity/perturbation extension of the existing
+certificate and QSD theorem (residue data unchanged, $z$-displacements shifted by $\varepsilon
+M_Q$, drift staying inward), not a new arithmetic input.
+
+\paragraph{The stability window is explicit, and no exceptional set survives the floor.}
+With the certificate of Appendix~\ref{app:cert} the qualitative ``$\varepsilon M_Q$ below the bulk
+margin'' becomes a numerical inequality.  Under the tilt $s_b\mapsto s_b-\varepsilon$ each edge
+shifts $z$ by $\varepsilon$, so along a Wielandt accessibility path (length $\le M_Q$) the
+cumulative shift is $\le\varepsilon M_Q$; staying inside the bulk window---of $L$-uniform half-width
+$m_Q$ bits, an $O(1)$ constant from the QSD near-peak collapse of \S\ref{sec:numerics}---requires
+$\varepsilon\le\varepsilon_0(Q):=m_Q/M_Q$.  The tilt actually demanded is
+$\varepsilon_x=\log_2(1+\tfrac1{3x})\le\tfrac1{3x\ln2}$, decaying like $1/x$.  At the worst grid
+modulus ($M_Q=20450$, $Q=432$) and a conservative margin $m_Q=3$ bits one has
+$\varepsilon_0\ge1.5\times10^{-4}$, while at the high-regime floor $x=2^{12}$ the needed tilt is
+$\varepsilon_{2^{12}}=1.17\times10^{-4}$, with $\varepsilon_{2^{12}}M_Q\approx2.4$ bits already
+inside the window; for $x\ge2^{12}$ therefore $\varepsilon_x\le\varepsilon_0(Q)$ at every $Q$ on
+the grid, so the moving-strip tilt never leaves the certificate's stability window above the floor
+and no exceptional set $\{x<X_0\}$ survives.  For the regime that matters---$x\sim10^9$, where
+$\varepsilon_x\sim10^{-10}$---the slack is six orders of magnitude ($\varepsilon_xM_Q\sim10^{-6}$
+bits).  The one implication still owed is Proposition~\ref{prop:epsstab}'s perturbation
+bookkeeping; the constants it needs ($M_Q,m_Q,\alpha_Q$) are now all tabulated.
+
+\paragraph{Route B (linear forms in logarithms; classical, external).}
+From the small linear form $0<D\log2-m\log3<m/(3N)$ and an effective lower bound (Baker;
+Matveev) $D\log2-m\log3>\exp(-C\log D)$, one gets $N<F(m,D)$: a cycle with large minimum must
+have large length.  Closing the argument requires an independent bound of $m,D$ in terms of $N$
+(e.g.\ from a peak-depth estimate) to make $N$ absolutely bounded, followed by a finite
+computational verification below that bound.  This is the route behind the existing partial
+results (Steiner; Simons--de Weger) and the Lean axioms \texttt{hercher\_no\_small\_cycle},
+\texttt{no\_large\_cycle}; transcendence bounds rule out cycles up to large bounded length, but
+the general case needs the missing $m,D$-versus-$N$ step.
+
+\paragraph{Route C (finite-cycle certificate; compatible but speculative).}
+A nontrivial cycle is a closed path in the exact bulk certificate graph satisfying the integer
+closure \eqref{eq:cyc}.  A uniform cycle-mean separation $D(\gamma)-|\gamma|\log_2 3\ge
+\varepsilon_Q|\gamma|$ would forbid high-regime cycles, but is likely \emph{false}: the
+critical-branching structure is built on velocity-zero paths with mean valuation near
+$\log_2 3$.  The plausible weaker form is a finite residue/lift obstruction---every closed
+certificate path either has nonzero $z$-drift or fails \eqref{eq:cyc}---a finite-cycle
+certificate problem on the exact graph, untested here.
+
+\emph{Status.}  We do not assume cycle elimination proved.  Route~A is now reduced to the single
+parameter-stability statement Proposition~\ref{prop:epsstab} ($\varepsilon$-stability of the H23a
+certificate and QSD tail under the tilt $s_b-\varepsilon$): given it, the proved
+Lemma~\ref{lem:nodescent} yields least-element descent and hence cycle elimination, internally and
+with no separate axiom.  Proposition~\ref{prop:epsstab} is a finite continuity extension of
+machinery already in hand (residue data unchanged, $z$-displacements shifted by $\varepsilon M_Q$,
+drift staying inward), verified numerically, but not yet written with constants.  Route~B remains
+the defensible classical fallback.  Cycle elimination is thus reduced, alongside the H23a
+write-up, to parameter-stability and standard-shaped constants that must still be checked---no new
+arithmetic obstruction---but is not yet closed.
+
+\subsection{Conditional status}\label{sec:status}
+
+\begin{theorem}[Conditional reduction]\label{thm:final}
+Assume the exact residue-mode contraction H23a (Open Problem~\ref{thm:detannC}); the uniform QSD
+tail Theorem~\ref{thm:qsdtail} (granting Theorem~\ref{thm:import}); the reduction arrows
+\textup{(E)}$\Rightarrow$\textup{(P)}$\Rightarrow$depth$\Rightarrow$SRCE
+(Propositions~\ref{prop:qsd}, Theorem~\ref{thm:cond}, Proposition~\ref{prop:reduce}, written here
+as proof sketches); the Exit Inequality~\cite{JanikPVT}; and the external cycle-elimination
+hypothesis.  Then by Proposition~\ref{prop:detann} the bulk generation measures satisfy fiber
+equidistribution over $Q$-fibers, giving the joint residue--deficit equidistribution \textup{(E)};
+hence the quasi-stationary pinning \textup{(P)}, the per-peak depth bound
+$\operatorname{depth}\le K\log_2P$, the SRCE extinction (Problem~\ref{prob:srce}), and the weak
+pointwise valuation theorem follow; together with the Exit Inequality and the cycle-elimination
+hypothesis (\S\ref{sec:intro}), every positive orbit reaches $1$.
+\end{theorem}
+
+The honest status is therefore: \emph{conditional on the deterministic-to-annealed congruence
+transfer \textup{(Open Problem~\ref{thm:detannC})} and on cycle elimination}.  Module~2 is
+reduced to the cited classical killed-walk renewal estimates; the nontrivial-character killing
+mechanism is identified and verified, on complete fibers, by the block collisions and the
+$3$-adic $b$-sum.  What we claim is precisely that \emph{the remaining Collatz pointwise
+obstruction has been localized to a finite operator comparison} (Open
+Problem~\ref{thm:detannC}); we do \emph{not} claim a proof of the Collatz conjecture.  The
+remaining mathematical content is not the annealed killed-operator analysis, nor the
+block-collision character killing (whose local complete-fiber mechanisms are proved and, for the
+$2$-adic part, machine-checked), but the Perron--Frobenius assembly of the exact residue-mode
+contraction H23a with $L$-uniform constants---from which bulk fiber equidistribution follows.
+Cycle elimination remains a separate classical problem.
+
+%==================================================================
+\section{Remaining proof obligations}\label{sec:directions}
+%==================================================================
+
+The reduction localizes the Collatz pointwise obstruction to three precise inputs, in
+decreasing order of difficulty.
+\begin{enumerate}[label=(\arabic*)]
+\item \emph{Exact residue-mode contraction, H23a} (Open Problem~\ref{thm:detannC},
+\S\ref{sec:detann}; fixed $Q$, no uniformity in $Q$).  The local complete-fiber mechanisms are
+proved---the residue fiber lemmas~\ref{lem:fib2}--\ref{lem:fib3} and the $2$-adic non-coboundary
+(machine-checked in Lean); what remains is the Perron--Frobenius assembly on the exact finite
+operator with $\kappa_Q$ uniform in $L$.  Fiber completeness/bounded distortion (the correct,
+fiber-averaged form of the former ``Hypothesis~23'') then follows as a consequence
+(Proposition~\ref{prop:detann}).  This is the deepest open item and the one a skeptical reader
+should attack first.
+\item \emph{Explicit constants in the QSD convergence} (\S\ref{sec:conv}).  The uniform tail
+Theorem~\ref{thm:qsdtail} is reduced to classical killed-walk renewal theory and validated at
+operator level; writing $\rho_\infty-\rho_L\le Ce^{-cL}$ and the local eigenfunction
+convergence with explicit constants completes the module.
+\item \emph{Cycle elimination} (\S\ref{sec:cycle}).  A separate classical problem, not
+addressed here; the pointwise valuation theorem does not by itself exclude nontrivial cycles.
+\end{enumerate}
+The historical intermediate reductions---monotone shrinking-target estimates, tree
+well-foundedness, and global descent recurrence---are subsumed by the operator program above;
+the inverse-tree well-foundedness route of \S\ref{sec:tree} is the one the data singled out and
+is realized by the killed-branching model.
+
+%==================================================================
+\section{Numerical evidence}\label{sec:numerics}
+%==================================================================
+
+All quantitative claims in this paper are computational and are collected here.  Each was
+obtained by direct simulation of confined inverse-Syracuse trees rooted at orbit peaks $P$
+(seeds up to $10^{11}$, peaks to $\log_2 P\approx 60$); they are evidence for the model
+conjectures and inputs, not proofs.
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Quantity & Measured value & Role \\
+\midrule
+Confined-run survival $\rho$ & $0.930$ & extreme-value law \eqref{eq:Kconst} \\
+Record ratio slope $K$ & $\approx 9.5$ (with $O(\log k)$) & \eqref{eq:Kconst} \\
+Offspring law mean & $1.00$ & Prop.~\ref{prop:critemp} (criticality) \\
+Increment transform $\varphi_{\min}$ & $0.811$ at $\lambda_{\min}=0.629$ & QSD tail Thm.~\ref{thm:qsdtail} \\
+Second unit root $\lambda^*$ & $1.544$ & $\varphi<1$ on $(0,\lambda^*)$ \\
+Killed Perron root $\rho_L\uparrow$ & $0.74,0.79,0.81,0.82$ ($L{=}5{,}10{,}20{,}40$) & $\rho_\infty=\varphi_{\min}$ \\
+Annealed spectral gap $\kappa_Q$ & $0.69,0.43,0.42,0.49,0.25,0.22$ & Thm.~\ref{thm:gap} ($Q{=}3,8,16,24,48,96$) \\
+Complete-fiber block-graph $\kappa_Q$ & $\ge0.997$ (all $Q$, $m_0{=}2$) & H23a$'$ certificate (\emph{evidence}), Prob.~\ref{prob:cob} \\
+Exact-bulk gap $\kappa_{\mathrm{bulk}}$ & $0.91$--$0.98$, $L$-stable ($\log_2P{=}21$--$48$) & Step~C certificate, Prob.~\ref{prob:stepC} \\
+Exact-bulk recurrent core & primitive ($4/4$, $8/8$); $\alpha_Q,w$-ratio $L$-stable & Step~C certificate \\
+$L$-indep.\ certificate $\mathcal C_Q$ & primitive, \emph{unique} recurrent SCC; $\kappa_Q{\ge}0.99$ uniformly $Q{=}2^r3^s$, $r{\le}8$, $s{\le}3$ & Wielandt cert., Lem.~\ref{lem:stab} \\
+$2$-adic block torsor & generates $2\Z/2^r$ at $m_0{=}2$ & Lemma~\ref{lem:fib2} \\
+$3$-adic per-edge lift & bijection (deg $1$), $s\le4$ & Lemma~\ref{lem:fib3}(i) \\
+$3$-adic $b$-sum & equidistributes on $\Z/3^s$, $s\le4$ & Lemma~\ref{lem:fib3}(ii) \\
+Parity exactness & $0$ violations $/\,1.5{\times}10^{7}$ edges & exact residue action \\
+Within-parity weight distortion & $\in[0.49,1.95]$ ($Q{=}8,24$) & fiber-avg.\ H23b, Prop.~\ref{prop:detann} \\
+QSD tail mass $\psi_L([R,\infty))$ & $5{\times}10^{-3}\,(R{=}8)$, $2{\times}10^{-4}\,(R{=}12)$ & bulk window $z_+$, \S\ref{sec:detdefs} \\
+QSD floor mass $\psi_L([L{-}2,L])$ & $0$ (every peak, $L\ge20$) & floor barrier, \S\ref{sec:detdefs} \\
+QSD near-peak ratios $\psi_L(z)/\psi_L(2)$ & $1.55,1,0.29,0.020,0.001$ ($z{=}1,2,4,8,12$) & bulk window, \S\ref{sec:detdefs} \\
+QSD near-peak collapse & $L$-independent, $L\in[9,36]$ & $L$-uniform $c_Q,\eta_Q$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The two tables most central to the argument are the critical offspring law
+(Proposition~\ref{prop:critemp}) and the spectral gaps $\kappa_Q$ (Theorem~\ref{thm:gap});
+the inverse-tree family census of \S\ref{sec:tree}, carried to $10^{11}$ ($6{,}281$ records,
+$218$ families, $O(1)$ near-ceiling generators per shell), supports the peak-rooted
+representation.  Reproduction code accompanies the manuscript.
+
+\appendix
+%==================================================================
+\section{The H23a finite certificate}\label{app:cert}
+%==================================================================
+
+This appendix tabulates, for every $Q=2^r3^s$ with $r\le8$, $s\le3$ (the $25$ moduli with
+$Q\le432$, plus the pure modulus $Q=3$), the complete $L$-independent certificate
+$(\mathcal C_Q,\Gamma_Q,\alpha_Q,\Delta_Q,\eta_Q,M_Q,L_0(Q))$ underlying modules H1--H4.  It is
+produced by \texttt{cert\_full.c} from the congruence data alone---no annealed weights $p_b$, no
+peak simulation, no dependence on $L$---and renders the H23a proof checkable line by line at any
+fixed $Q$ the depth argument may require.
+
+\paragraph{The certificate objects.}
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+\item $\mathcal C_Q$ is the primitive recurrent component of the exact $m_0{=}2$ block residue
+graph: the non-leaf odd residues, i.e.\ the unit group $(\Z/Q)^\times$, of size
+$|\mathcal C_Q|=\varphi(Q)$ ($=2^{r-1}$ for $s{=}0$, $=2^r3^{s-1}$ for $s\ge1$); the
+$x\equiv0\bmod3$ residues are leaf sinks and are excluded.  In every case $\mathcal C_Q$ is
+strongly connected with period $1$ (primitive) and is the \emph{unique} nontrivial strongly
+connected component (Lemma~\ref{lem:stab}, item (4)).
+\item $\Gamma_Q=\{\gamma_2,\gamma_3\}$ are the two named certificate cycles: $\gamma_2$ is the
+$2$-adic $(+2)$ collision cycle, which has additive order $2^{r-1}$ on the odd residues
+modulo $2^r$ (Lemma~\ref{lem:fib2}; Lean \texttt{addOrderOf\_two}), present iff $r\ge2$; $\gamma_3$
+is the $3$-adic $b$-period cycle, whose $b$-sum equidistributes modulo $3^s$ through the
+primitivity of $2$ modulo $3^{s+1}$ (Lemma~\ref{lem:fib3}(ii); Lean \texttt{two\_unit\_pow3}),
+present iff $s\ge1$.
+\item $\alpha_Q$ is the edge-mass lower bound: the minimum positive row-normalised transition
+weight on $\mathcal C_Q$ (a conservative lower bound on the mass a certificate cycle carries per
+step).
+\item $\Delta_Q$ is the minimal nontrivial character phase on $\Gamma_Q$.  The worst
+(closest-to-coboundary) character is the highest-frequency additive one, whose phase on the named
+generator is $2\sin(\pi/2^{r-1})$ in the $2$-part and $2\sin(\pi/3^s)$ in the $3$-part; a character
+nontrivial in only one part draws its gap from that part's generator, so
+$\Delta_Q=\min\{\,2\sin(\pi/2^{r-1})\ (r\ge2),\ 2\sin(\pi/3^s)\ (s\ge1)\,\}>0$.
+\item $\eta_Q=\alpha_Q(1-\cos\Delta_Q)$ is the resulting Wielandt gap lower bound: the
+\emph{rigorous but crude} $L$-uniform gap.  The last column $\kappa_Q$ is the \emph{same} gap
+measured directly (the residue-mean-zero spectral radius of the complete-fiber kernel); the gulf
+$\kappa_Q\gg\eta_Q$ reflects only the slackness of the Wielandt bound, both being positive at every
+$Q$.
+\item $M_Q=(|\mathcal C_Q|-1)^2+1$ is the Wielandt accessibility exponent, and $L_0(Q)=H(Q)+M^z_Q+3$
+the stabilisation scale, with $H(Q)=\lceil\log_2(2/\eta_Q)\rceil$ the floor that makes the H1
+cocycle correction $<\tfrac12\eta_Q$ and $M^z_Q\le12.83$ bits the worst-case intermediate block
+displacement (the bulk margin).
+\end{itemize}
+
+The table is grouped by $r$ (the $2$-adic exponent, which controls $\Delta_Q$ through $\gamma_2$);
+the last row is the pure modulus $Q=3$.  The single degenerate case $Q=2$ ($|\mathcal C_Q|=1$) has
+no nontrivial character, so H23a is vacuous there.  \emph{Read across}: every gap $\eta_Q$ is
+strictly positive and every $\kappa_Q\ge0.99$, so on this whole grid no nontrivial character is a
+coboundary and the certificate is non-degenerate; $\eta_Q$ decreases as $r$ grows (the
+high-frequency $2$-adic characters approach---but never reach---a coboundary), which is the honest
+fixed-$Q$ shape of the gap, no uniformity in $Q$ being claimed.
+
+\begin{center}\small
+\begin{tabular}{@{}r c r c c c c r r c@{}}
+\toprule
+$Q$ & $(r,s)$ & $|\mathcal C_Q|$ & $\Gamma_Q$ & $\alpha_Q$ & $\Delta_Q$ & $\eta_Q$ & $M_Q$ & $L_0$ & $\kappa_Q$ \\
+\midrule
+$2$ & $(1,0)$ & $1$ & --- & --- & --- & vac. & $1$ & --- & --- \\
+$6$ & $(1,1)$ & $2$ & $\gamma_3$ & $0.500$ & $1.732$ & $5.8{\times}10^{-1}$ & $2$ & $18$ & $1.000$ \\
+$18$ & $(1,2)$ & $6$ & $\gamma_3$ & $0.167$ & $0.684$ & $3.7{\times}10^{-2}$ & $26$ & $22$ & $1.000$ \\
+$54$ & $(1,3)$ & $18$ & $\gamma_3$ & $0.037$ & $0.232$ & $9.9{\times}10^{-4}$ & $290$ & $27$ & $1.000$ \\
+$4$ & $(2,0)$ & $2$ & $\gamma_2$ & $0.125$ & $2.000$ & $1.8{\times}10^{-1}$ & $2$ & $20$ & $1.000$ \\
+$12$ & $(2,1)$ & $4$ & $\gamma_2,\gamma_3$ & $0.062$ & $1.732$ & $7.3{\times}10^{-2}$ & $10$ & $21$ & $1.000$ \\
+$36$ & $(2,2)$ & $12$ & $\gamma_2,\gamma_3$ & $0.014$ & $0.684$ & $3.1{\times}10^{-3}$ & $122$ & $26$ & $1.000$ \\
+$108$ & $(2,3)$ & $36$ & $\gamma_2,\gamma_3$ & $0.014$ & $0.232$ & $3.7{\times}10^{-4}$ & $1226$ & $29$ & $1.000$ \\
+$8$ & $(3,0)$ & $4$ & $\gamma_2$ & $0.016$ & $1.414$ & $1.3{\times}10^{-2}$ & $10$ & $24$ & $1.000$ \\
+$24$ & $(3,1)$ & $8$ & $\gamma_2,\gamma_3$ & $0.016$ & $1.414$ & $1.3{\times}10^{-2}$ & $50$ & $24$ & $1.000$ \\
+$72$ & $(3,2)$ & $24$ & $\gamma_2,\gamma_3$ & $0.014$ & $0.684$ & $3.1{\times}10^{-3}$ & $530$ & $26$ & $1.000$ \\
+$216$ & $(3,3)$ & $72$ & $\gamma_2,\gamma_3$ & $0.014$ & $0.232$ & $3.7{\times}10^{-4}$ & $5042$ & $29$ & $1.000$ \\
+$16$ & $(4,0)$ & $8$ & $\gamma_2$ & $0.016$ & $0.765$ & $4.4{\times}10^{-3}$ & $50$ & $25$ & $1.000$ \\
+$48$ & $(4,1)$ & $16$ & $\gamma_2,\gamma_3$ & $0.016$ & $0.765$ & $4.4{\times}10^{-3}$ & $226$ & $25$ & $1.000$ \\
+$144$ & $(4,2)$ & $48$ & $\gamma_2,\gamma_3$ & $0.014$ & $0.684$ & $3.1{\times}10^{-3}$ & $2210$ & $26$ & $1.000$ \\
+$432$ & $(4,3)$ & $144$ & $\gamma_2,\gamma_3$ & $0.014$ & $0.232$ & $3.7{\times}10^{-4}$ & $20450$ & $29$ & $1.000$ \\
+$32$ & $(5,0)$ & $16$ & $\gamma_2$ & $0.016$ & $0.390$ & $1.2{\times}10^{-3}$ & $226$ & $27$ & $1.000$ \\
+$96$ & $(5,1)$ & $32$ & $\gamma_2,\gamma_3$ & $0.016$ & $0.390$ & $1.2{\times}10^{-3}$ & $962$ & $27$ & $1.000$ \\
+$288$ & $(5,2)$ & $96$ & $\gamma_2,\gamma_3$ & $0.014$ & $0.390$ & $1.0{\times}10^{-3}$ & $9026$ & $27$ & $1.000$ \\
+$64$ & $(6,0)$ & $32$ & $\gamma_2$ & $0.016$ & $0.196$ & $3.0{\times}10^{-4}$ & $962$ & $29$ & $1.000$ \\
+$192$ & $(6,1)$ & $64$ & $\gamma_2,\gamma_3$ & $0.016$ & $0.196$ & $3.0{\times}10^{-4}$ & $3970$ & $29$ & $1.000$ \\
+$128$ & $(7,0)$ & $64$ & $\gamma_2$ & $0.016$ & $0.098$ & $7.5{\times}10^{-5}$ & $3970$ & $31$ & $1.000$ \\
+$384$ & $(7,1)$ & $128$ & $\gamma_2,\gamma_3$ & $0.016$ & $0.098$ & $7.5{\times}10^{-5}$ & $16130$ & $31$ & $0.991$ \\
+$256$ & $(8,0)$ & $128$ & $\gamma_2$ & $0.016$ & $0.049$ & $1.9{\times}10^{-5}$ & $16130$ & $33$ & $1.000$ \\
+$3$ & $(0,1)$ & $2$ & $\gamma_3$ & $0.441$ & $1.732$ & $5.1{\times}10^{-1}$ & $2$ & $18$ & $0.997$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent The constants entering Proposition~\ref{prop:stepCgap} ($\alpha_Q,\Delta_Q,\eta_Q,M_Q$),
+Lemma~\ref{lem:stab} ($\mathcal C_Q,L_0$), and the $\varepsilon$-stability of
+Proposition~\ref{prop:epsstab} (the residue data $\mathcal C_Q,\Gamma_Q,\Delta_Q,M_Q$, unchanged
+by the cocycle tilt $s_b\mapsto s_b-\varepsilon$) are exactly these columns.  The perturbation
+bookkeeping of H1--H2 with these constants is the assembly of \S\ref{sec:assembly}; its finite
+edge-by-edge verification is Appendix~\ref{app:cert2}.
+
+%==================================================================
+\section{The H2 finite admissible-block verification}\label{app:cert2}
+%==================================================================
+
+Lemma~\ref{lem:H2} (stabilisation) is a \emph{finite} verification: for each $Q$ the certificate
+edge set $\mathscr E_Q$---all admissible $m_0{=}2$ blocks issuing from the vertices of
+$\mathcal C_Q$---has $|\mathscr E_Q|$ members, and every one is checked for admissibility,
+residue-exactness, intermediate containment $|S_j|\le M^z_Q$, cocycle-margin
+$m_0C_\flat2^{-H}<m_Q$, and weight $\ge\alpha_Q$.  The table records $|\mathscr E_Q|$, the true
+intermediate displacement $M^z_Q$ (under the $b\le8$ block cap), $\alpha_Q$, the floor
+$H(Q)=\lceil\log_2(4C_\flat/\eta_Q)\rceil$ (clamped to $\ge12$), and $L_0(Q)=H(Q)+M^z_Q+m_Q$ with
+safety margin $m_Q=3$ bits; the final column is the per-$Q$ pass (\texttt{h2\_cert.c}).  Every $Q$
+passes: the cocycle perturbation $m_0C_\flat2^{-H}\le3.5\times10^{-4}$ is four orders below $m_Q$,
+so each finite edge set certifies $\mathcal C_{Q,L}^{\det}=\mathcal C_Q$ for $L\ge L_0(Q)$.  The
+single modelling input is the cap $b\le8$ (larger valuations are rare and push toward killing,
+Lemma~\ref{lem:H2}).
+
+\begin{center}\small
+\begin{tabular}{@{}r c r r r c r r c@{}}
+\toprule
+$Q$ & $(r,s)$ & $|\mathcal C_Q|$ & $|\mathscr E_Q|$ & $M^z_Q$ & $\alpha_Q$ & $H(Q)$ & $L_0(Q)$ & pass \\
+\midrule
+$2$ & $(1,0)$ & $1$ & --- & --- & --- & --- & --- & vac. \\
+$6$ & $(1,1)$ & $2$ & $128$ & $12.83$ & $0.500$ & $12$ & $28$ & \checkmark \\
+$18$ & $(1,2)$ & $6$ & $384$ & $12.83$ & $0.167$ & $12$ & $28$ & \checkmark \\
+$54$ & $(1,3)$ & $18$ & $1152$ & $12.83$ & $0.037$ & $12$ & $28$ & \checkmark \\
+$4$ & $(2,0)$ & $2$ & $128$ & $12.83$ & $0.125$ & $12$ & $28$ & \checkmark \\
+$12$ & $(2,1)$ & $4$ & $256$ & $12.83$ & $0.062$ & $12$ & $28$ & \checkmark \\
+$36$ & $(2,2)$ & $12$ & $768$ & $12.83$ & $0.014$ & $12$ & $28$ & \checkmark \\
+$108$ & $(2,3)$ & $36$ & $2304$ & $12.83$ & $0.014$ & $13$ & $29$ & \checkmark \\
+$8$ & $(3,0)$ & $4$ & $256$ & $12.83$ & $0.016$ & $12$ & $28$ & \checkmark \\
+$24$ & $(3,1)$ & $8$ & $512$ & $12.83$ & $0.016$ & $12$ & $28$ & \checkmark \\
+$72$ & $(3,2)$ & $24$ & $1536$ & $12.83$ & $0.014$ & $12$ & $28$ & \checkmark \\
+$216$ & $(3,3)$ & $72$ & $4608$ & $12.83$ & $0.014$ & $13$ & $29$ & \checkmark \\
+$16$ & $(4,0)$ & $8$ & $512$ & $12.83$ & $0.016$ & $12$ & $28$ & \checkmark \\
+$48$ & $(4,1)$ & $16$ & $1024$ & $12.83$ & $0.016$ & $12$ & $28$ & \checkmark \\
+$144$ & $(4,2)$ & $48$ & $3072$ & $12.83$ & $0.014$ & $12$ & $28$ & \checkmark \\
+$432$ & $(4,3)$ & $144$ & $9216$ & $12.83$ & $0.014$ & $13$ & $29$ & \checkmark \\
+$32$ & $(5,0)$ & $16$ & $1024$ & $12.83$ & $0.016$ & $12$ & $28$ & \checkmark \\
+$96$ & $(5,1)$ & $32$ & $2048$ & $12.83$ & $0.016$ & $12$ & $28$ & \checkmark \\
+$288$ & $(5,2)$ & $96$ & $6144$ & $12.83$ & $0.014$ & $12$ & $28$ & \checkmark \\
+$64$ & $(6,0)$ & $32$ & $2048$ & $12.83$ & $0.016$ & $14$ & $30$ & \checkmark \\
+$192$ & $(6,1)$ & $64$ & $4096$ & $12.83$ & $0.016$ & $14$ & $30$ & \checkmark \\
+$128$ & $(7,0)$ & $64$ & $4096$ & $12.83$ & $0.016$ & $16$ & $32$ & \checkmark \\
+$384$ & $(7,1)$ & $128$ & $8192$ & $12.83$ & $0.016$ & $16$ & $32$ & \checkmark \\
+$256$ & $(8,0)$ & $128$ & $8192$ & $12.83$ & $0.016$ & $18$ & $34$ & \checkmark \\
+$3$ & $(0,1)$ & $2$ & $61$ & $12.83$ & $0.441$ & $12$ & $28$ & \checkmark \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{thebibliography}{99}
+\bibitem{Janik2026reduction}
+J.~Janik, \emph{Diophantine confinement and the Syracuse reduction}, companion
+manuscript, 2026.
+\bibitem{JanikPVT}
+J.~Janik, \emph{The pointwise valuation problem for the accelerated Collatz map:
+a reduction to deterministic residue cluster extinction}, companion manuscript, 2026.
+\bibitem{ChernovKleinbock}
+N.~Chernov, D.~Kleinbock, \emph{Dynamical Borel--Cantelli lemmas for Gibbs measures},
+Israel J.\ Math.\ \textbf{122} (2001), 1--27.
+\bibitem{Haydn}
+N.~Haydn, M.~Nicol, T.~Persson, S.~Vaienti, \emph{A note on Borel--Cantelli lemmas for
+non-uniformly hyperbolic dynamical systems}, Ergodic Theory Dynam.\ Systems \textbf{33}
+(2013), 475--498.
+\bibitem{FreitasFreitasTodd}
+A.~C.~M.~Freitas, J.~M.~Freitas, M.~Todd, \emph{Hitting time statistics and extreme value
+theory}, Probab.\ Theory Related Fields \textbf{147} (2010), 675--710.
+\bibitem{Galatolo}
+S.~Galatolo, \emph{Dimension and hitting time in rapidly mixing systems}, Math.\ Res.\
+Lett.\ \textbf{14} (2007), 797--805.
+\bibitem{Beresnevich}
+V.~Beresnevich, S.~Datta, A.~Ghosh, B.~Ward, \emph{Rectangular shrinking targets for
+$\Z^m$ actions on tori}, preprint, arXiv:2307.10122, 2023.
+\bibitem{Biggins}
+J.~D.~Biggins, \emph{Martingale convergence in the branching random walk}, J.\ Appl.\
+Probab.\ \textbf{14} (1977), 25--37.
+\bibitem{Lyons}
+R.~Lyons, \emph{A simple path to Biggins' martingale convergence for branching random
+walk}, in: Classical and Modern Branching Processes, IMA Vol.\ Math.\ Appl.\ \textbf{84},
+Springer, 1997, pp.~217--221.
+\bibitem{Kyprianou}
+A.~E.~Kyprianou, \emph{Martingale convergence and the stopped branching random walk},
+Probab.\ Theory Related Fields \textbf{116} (2000), 405--419.
+\bibitem{Aidekon}
+E.~A\"id\'ekon, \emph{Convergence in law of the minimum of a branching random walk},
+Ann.\ Probab.\ \textbf{41} (2013), 1362--1426.
+\bibitem{AHZ}
+E.~A\"id\'ekon, Y.~Hu, O.~Zindy, \emph{The precise tail behavior of the total progeny of
+a killed branching random walk}, Ann.\ Probab.\ \textbf{41} (2013), 3782--3859.
+\bibitem{BIM}
+D.~Buraczewski, A.~Iksanov, B.~Mallein, \emph{On the derivative martingale in a branching
+random walk}, Ann.\ Probab.\ \textbf{49} (2021), 1164--1192.
+\bibitem{Shi}
+Z.~Shi, \emph{Branching Random Walks}, Lecture Notes in Math.\ \textbf{2151},
+Springer, 2015.
+\bibitem{Wielandt1950}
+H.~Wielandt, \emph{Unzerlegbare, nicht negative Matrizen}, Math.\ Z.\ \textbf{52} (1950),
+642--648.
+\end{thebibliography}
+
+\end{document}

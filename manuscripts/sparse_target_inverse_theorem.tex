@@ -1,0 +1,497 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{booktabs}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!50!black,
+  citecolor=blue!50!black,
+  urlcolor=blue!50!black
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{conjecture}{Conjecture}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{problem}{Problem}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\Aff}{\operatorname{Aff}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\disc}{\operatorname{disc}}
+\newcommand{\val}{\operatorname{val}}
+\newcommand{\BC}{\operatorname{BC}}
+
+\title{A Sparse-Target Inverse-Theorem Pivot for the Accelerated Collatz Cocycle}
+\author{Research note / next-round exploration}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This note records the corrected pivot suggested by the current state of the SRCE/PVT/Exit program.  The remaining obstruction is not finite-state dynamics, local valuation algebra, transfer-graph rank, bounded symbolic grammar, or an annealed Borel--Cantelli estimate.  It is a deterministic sparse-target avoidance problem for a non-invertible affine cocycle.  The purpose of this note is to formulate a concrete inverse-theorem framework: persistent over-hitting of sparse targets should force a finite-character/coboundary or affine residue obstruction; the H23a/Wielandt certificate machinery is then designed to exclude precisely such obstructions.
+
+The note deliberately avoids overclaiming.  The proposed theorem is not presently a theorem from Green--Tao nilsequence theory, Schmidt games, or homogeneous nondivergence.  Those theories are useful analogies, but the immediate Collatz-specific path is lower-level: finite Fourier analysis on \(\mathbb Z/2^N\mathbb Z\), an affine-cocycle inverse statement, and a coboundary exclusion certificate.
+\end{abstract}
+
+\section{Current endpoint}
+
+The current endpoint of the program is the following.
+
+\begin{center}
+\fbox{\parbox{0.86\linewidth}{
+Exit has been reduced to deterministic sparse-target avoidance, not to finite enumeration and not to a monotone rank theorem.  The same type of obstruction also appears in the pointwise valuation/SRCE side.
+}}
+\end{center}
+
+In particular, the critical launch-floor set
+\[
+  C_6=\{V:\text{the high-regime excursion from }V\text{ is }6\text{-critical}\}
+\]
+is sparse, but not a bounded-complexity Mersenne-type set.  The target set appears to have approximately \(O(1)\) elements per dyadic octave, but its words have unbounded length and mixed structure.  Therefore the Exit all-integers theorem cannot be closed by fixed-length word enumeration.
+
+The right global obstruction is:
+\[
+  \boxed{\text{deterministic equidistribution against sparse/shrinking targets}.}
+\]
+The same obstruction appears in two places:
+\begin{align*}
+  \text{PVT/SRCE:}&\quad \text{valuation residues must avoid stabilized critical clusters},\\
+  \text{Exit:}&\quad \text{post-exit floors must avoid the sparse set }C_6.
+\end{align*}
+
+\section{Corrected framework: affine-cocycle Fourier, not nilsequence first}
+
+The previous idea was directionally correct: failure of equidistribution should imply a structured obstruction.  However, the clean first layer should not be higher-order Fourier analysis or nilmanifold theory.  The immediate layer should be degree-one Fourier analysis on finite \(2\)-power quotients.
+
+\subsection{The affine cocycle}
+
+For the accelerated odd Collatz map
+\[
+  S(x)=\frac{3x+1}{2^{v_2(3x+1)}}
+\]
+and a valuation word \(b_0,\ldots,b_{n-1}\), set
+\[
+  D_n=\sum_{j<n}b_j.
+\]
+Then
+\[
+  S^n(x)=\frac{3^n x+A_n}{2^{D_n}},
+\]
+where
+\[
+  A_n=\sum_{j=0}^{n-1}3^{n-1-j}2^{D_j}.
+\]
+Equivalently, the word acts by an affine map
+\[
+  x\mapsto g_n(x),\qquad g_n\in \Aff(\mathbb Q_2)=\mathbb Q_2^\times\ltimes \mathbb Q_2.
+\]
+Each one-step affine map is represented by
+\[
+  M_b=\begin{pmatrix}3/2^b & 1/2^b\\ 0&1\end{pmatrix}.
+\]
+Thus the exact deterministic orbit is a branch of an affine \(2\)-adic cocycle.
+
+\begin{remark}[Measure model versus pointwise orbit]
+One must not hide the main difficulty by saying that the \(2\)-adic parity model is Bernoulli or Haar-generic.  The measure model describes the annealed/parity-space law.  The problem is to control a fixed positive-integer orbit, or a post-exit deterministic family, against sparse targets.  This is precisely the measure-to-pointwise gap.
+\end{remark}
+
+\subsection{Hybrid target structure}
+
+The Exit target is not purely \(2\)-adic.  It contains an archimedean scale condition and a \(2\)-adic/residue condition.  A target in octave \([2^N,2^{N+1})\) should be viewed as a finite subset
+\[
+  T_N\subset \{0,1,\ldots,2^{N+1}-1\}
+\]
+together with a height condition.  In the Exit case, the expected theorem is a sparsity bound
+\[
+  |C_6\cap[2^N,2^{N+1})|\le C N^A,
+\]
+with the stronger observed possibility \(O(1)\) per octave.
+
+\section{The finite Fourier bridge}
+
+The first rigorous bridge is purely finite Fourier analysis.
+
+\begin{lemma}[Sparse target over-hitting forces a character obstruction]\label{lem:fourier-bridge}
+Let \(G_N=\mathbb Z/2^N\mathbb Z\), let \(T\subset G_N\), and let \(x_1,\ldots,x_M\in G_N\).  Suppose
+\[
+  \sum_{n=1}^M 1_T(x_n) - \frac{|T|}{2^N}M \ge \Delta M.
+\]
+Then there exists a non-trivial character \(\chi\) of \(G_N\) such that
+\[
+  \left|\sum_{n=1}^M \chi(x_n)\right|
+  \ge
+  \frac{\Delta M}{\sum_{\chi\ne1}|\widehat{1_T}(\chi)|}.
+\]
+In particular, since
+\[
+  \sum_{\chi\ne1}|\widehat{1_T}(\chi)|
+  \le 2^{N/2}|T|^{1/2}
+\]
+by Cauchy--Schwarz and Plancherel, any large over-hit produces a non-trivial finite-character correlation.
+\end{lemma}
+
+\begin{proof}
+Use the Fourier expansion
+\[
+  1_T(x)=\frac{|T|}{2^N}+\sum_{\chi\ne1}\widehat{1_T}(\chi)\chi(x).
+\]
+Then
+\[
+  \Delta M
+  \le
+  \sum_{\chi\ne1}\left|\widehat{1_T}(\chi)\right|
+  \left|\sum_{n=1}^M\chi(x_n)\right|.
+\]
+The stated bound follows.  The Plancherel estimate is
+\[
+  \sum_{\chi}|\widehat{1_T}(\chi)|^2=\frac{|T|}{2^N}.
+\]
+\end{proof}
+
+This lemma does not solve the problem.  It identifies the correct obstruction: persistent sparse-target over-hitting should produce a non-trivial finite-character correlation.
+
+\section{The inverse theorem that is actually needed}
+
+The next theorem is the missing new input.
+
+\begin{conjecture}[Affine-cocycle sparse-target inverse theorem]\label{conj:inverse}
+Let \((X_n)\) be a deterministic sequence generated by the accelerated Collatz affine cocycle on the primitive bulk component, or by a post-exit affine reparametrization.  Let \(\chi\) be a non-trivial character modulo \(2^q\).  If for arbitrarily long orbit segments one has
+\[
+  \left|\sum_{n<M}\chi(X_n)\right|\ge \delta M,
+\]
+then \(\chi\) is explained by a finite affine obstruction: a periodic residue trap, an affine \(2\)-adic subprogression, or a coboundary on the exact affine cocycle graph.
+\end{conjecture}
+
+A stronger, certificate-compatible form is:
+
+\begin{conjecture}[Coboundary form]\label{conj:coboundary-inverse}
+Under the hypotheses of Conjecture~\ref{conj:inverse}, persistent large finite-character correlation implies that on the relevant primitive component there exists a function \(u\) and a phase \(\omega\) such that for every certificate edge \(v\to w\),
+\[
+  \chi(w)=\omega\frac{u(w)}{u(v)}.
+\]
+Equivalently, \(\chi\) is a coboundary on the component.
+\end{conjecture}
+
+This is the Collatz-specific analogue of an inverse theorem.  It is not currently an off-the-shelf consequence of nilsequence equidistribution, Schmidt games, or homogeneous nondivergence.
+
+\section{Certificate exclusion}
+
+The point of the H23a/Wielandt machinery is that it excludes exactly the obstruction predicted by Conjecture~\ref{conj:coboundary-inverse}.
+
+\begin{proposition}[Certificate exclusion of finite-character obstructions]\label{prop:certificate-exclusion}
+Assume the H23a certificate gives a primitive component \(\mathcal C_Q\), certificate cycles \(\Gamma_Q\), and
+\[
+  \Delta_Q=\min_{\chi\ne1}\min_{\gamma\in\Gamma_Q}|1-\chi(\gamma)|>0.
+\]
+Then no non-trivial character \(\chi\) is a coboundary on \(\mathcal C_Q\).
+\end{proposition}
+
+\begin{proof}
+If \(\chi\) were a coboundary, the product of its phases around every closed cycle would be \(1\).  But by definition of \(\Delta_Q\), for every non-trivial \(\chi\) some certificate cycle \(\gamma\in\Gamma_Q\) has
+\[
+  |1-\chi(\gamma)|\ge\Delta_Q>0.
+\]
+Therefore \(\chi\) cannot be a coboundary.
+\end{proof}
+
+Combining Lemma~\ref{lem:fourier-bridge}, Conjecture~\ref{conj:coboundary-inverse}, and Proposition~\ref{prop:certificate-exclusion} gives the desired deterministic sparse-target Borel--Cantelli mechanism.
+
+\section{Application to Exit}
+
+Let
+\[
+  C_6(N)=C_6\cap[2^N,2^{N+1}).
+\]
+The Exit program should now be split into two statements.
+
+\begin{conjecture}[Exit-1: critical target sparsity]\label{conj:exit1}
+There exist constants \(C,A\) such that
+\[
+  |C_6(N)|\le C N^A
+\]
+for every \(N\).  The strongest expected form is
+\[
+  |C_6(N)|=O(1).
+\]
+\end{conjecture}
+
+The heuristic is simple: a \(6\)-critical excursion from octave \(N\) requires height
+\[
+  h(V)\ge N-6,
+\]
+and the observed height law is approximately geometric,
+\[
+  \Pr(h\ge H)\asymp 2^{-H}.
+\]
+Thus one expects
+\[
+  2^N\cdot 2^{-(N-6)}=O(1)
+\]
+critical floors per octave.
+
+\begin{conjecture}[Exit-2: post-exit sparse-target avoidance]\label{conj:exit2}
+Let \(X_{\mathrm{exit}}\) be a post-exit floor produced after a completed \(6\)-critical excursion.  Then
+\[
+  X_{\mathrm{exit}}\notin C_6.
+\]
+More generally, post-exit floor sequences satisfy the sparse-target law for \(C_6\): repeated hits to \(C_6\) occur only if a finite-character/coboundary obstruction occurs.
+\end{conjecture}
+
+Conjecture~\ref{conj:exit2} is not a finite transfer-graph theorem.  It is a sparse-target avoidance theorem.  The finite certificate and exact-integer computations identify the target and verify large finite ranges, but the all-integers statement is the deterministic equidistribution input.
+
+\section{Application to PVT/SRCE}
+
+The same inverse theorem is intended to apply to pointwise valuation.
+
+Let \(\mathcal T_N\) denote the sparse/shrinking residue-deficit targets corresponding to stabilized residue survival.  If a single orbit survives indefinitely, then it hits \(\mathcal T_N\) too often.  Lemma~\ref{lem:fourier-bridge} forces a non-trivial finite-character correlation.  Conjecture~\ref{conj:coboundary-inverse} promotes that correlation to a coboundary or affine residue trap.  Proposition~\ref{prop:certificate-exclusion} excludes the trap.
+
+Thus Exit and PVT/SRCE are two manifestations of the same conjectural theorem:
+\[
+  \boxed{\text{Sparse-target over-hitting forces a finite-character affine obstruction.}}
+\]
+
+\section{The height-cocycle reformulation (the corrected target)}\label{sec:height}
+
+Computation~A and its follow-ups (\texttt{c6\_fourier.c}, \texttt{c6\_dim.c}, \texttt{c6\_fractal.c},
+\texttt{c6\_tilt.c}, \texttt{height\_cocycle.c}) replace the Fourier/fractal framing of \(C_6\) by a
+pressure / large-deviation one, which is both more faithful and lands the problem back inside the
+SRCE machinery.
+
+\paragraph{Sparsity is the height-tail exponent, octave-uniformly (Computation~\#1).}
+Write \(C_A=\{V:h(V)\ge\log_2 V-A\}\), \(h(V)=\log_2(P/V)\) the excursion height.  The forward height
+cocycle \(\Delta=\log_2 3-b\) (\(b\) geometric, \(\Pr[b{=}k]=2^{-k}\)) has base-\(2\) pressure
+\(M(s)=3^s/(2^{1+s}-1)\) with Cram\'er root \(M(s^*)=1\) at \(s^*=1\), giving \(\Pr[h\ge H]\sim2^{-H}\).
+A per-octave census (\texttt{height\_cocycle.c}, seeds \(<2^{30}\)) confirms this directly: the count
+\(\#\{V\in[2^N,2^{N+1}):\mathrm{amin}(V)\le A\}\) is octave-\emph{uniform} (e.g.\ \(A{=}6\): \(5\)--\(14\)
+per octave across \(N=12\)--\(29\)) and grows by \(\approx2^{4}\) per \(\Delta A=4\) (per-unit-\(A\)
+doubling, exponent \(1\)).  Hence \(\#(C_A\cap[2^N,2^{N+1}))=O_A(1)=\Theta(2^A)\), the \(O(1)\)-per-octave
+sparsity, with \emph{no} low-dimensional \(2\)-adic input.
+
+\paragraph{The \(2\)-adic structure is a pressure quantity, not dimension \(0.58\).}
+The conditioned ascent follows the \(s^*\)-tilt \(\tilde p_b=3\cdot4^{-b}\) (\(\tilde p_1=3/4\);
+confirmed: measured ascent \(b{=}1\) frequency \(0.754\), mean \(b\) \(1.32\)).  The renewal dimension
+\(d=H_2(\tilde p_1)=H_2(3/4)=0.811\), \emph{not} \(0.58\) (a first-bit transient) and \emph{not}
+\(\to1\) (the residues are near-generic only to first order; \(d_q\) plateaus at \(0.811\) once the
+launcher head is removed).  So \(C_6\) is a genuine fractal of codimension \(\approx0.19\), but its
+\emph{thinness as a target} is the archimedean rate, not this dimension.
+
+\begin{conjecture}[Height sparse-target theorem; the corrected Exit-2]\label{conj:height}
+For fixed \(A\), \(\#(C_A\cap[2^N,2^{N+1}))=O_A(1)\), and the deterministic sequence of post-exit
+floors satisfies \(h(X_{\mathrm{exit}})<\log_2 X_{\mathrm{exit}}-6\) (i.e.\ \(X_{\mathrm{exit}}\notin
+C_6\)) after every completed \(6\)-critical excursion, except terminally.
+\end{conjecture}
+
+\paragraph{The avoidance is a hard deterministic exclusion, not generic sampling (Computation~\#4).}
+One might hope Conjecture~\ref{conj:height} reduces to ``post-exit floors sample heights generically,
+so by summability of the \(O(1)\)-per-octave rate a second \(6\)-critical excursion is a
+Borel--Cantelli measure-zero event.''  The data refute the premise.  Over \(2.8\times10^{9}\)
+consecutive excursion pairs (\texttt{height\_cocycle.c}), the lag-\(1\) correlation of amins is
+\(0.82\)---post-exit floors do \emph{not} sample independently---yet of the \(689{,}301\) excursions
+with \(\mathrm{amin}\le6\), \emph{exactly zero} are followed by another (against \(\approx483\)
+expected under independence).  So the exclusion is \emph{exact and structural}, not a soft
+summability: Conjecture~\ref{conj:height} is the \(G_6\)-edgeless certificate restated in
+height-cocycle language, and its proof must come from the post-exit \(2\)-adic scrambling acting on
+the height cocycle, not from a generic-sampling Borel--Cantelli bound.  This keeps Exit-2 a genuine
+deterministic large-deviation obstruction---the same one as PVT/SRCE---rather than a probabilistic
+estimate.
+
+\paragraph{The taboo is not a post-exit pressure deficit (a tempting route, closed).}
+One natural mechanism for Conjecture~\ref{conj:height} would be a \emph{post-exit anti-tilt}: the
+valuation law of the excursion launched from \(E(V)\) should be subcritical, \(M_{\mathrm{post}}(1)<1\),
+forcing \(E(V)\notin C_6\) with a spectral margin (\(\mathcal K_6\mathcal E\mathcal K_6=0\)).  Direct
+measurement (\texttt{height\_taboo.c}) closes this route.  The post-exit ascent is only mildly
+anti-tilted (\(p_1^{\mathrm{post}}=0.603\) vs the post-non-critical control \(0.666\)), and the
+post-exit pressure is \(M_{\mathrm{post}}(1)=1.11>1\)---\emph{not} subcritical.  Indeed no statistical
+pressure deficit can produce the taboo: an ascent law is \(b{=}1\)-rich so always has \(M>1\), while
+the \emph{full} forward valuation law of any odd integer is generically geometric with \(M(1)=1\)
+irrespective of history.  Yet the suppression is real and strong---among the \(689{,}301\) post-critical
+next excursions, \emph{zero} reach \(\mathrm{amin}\le6\) (vs \(\approx483\) expected) and the minimum
+next-amin is \(8.82\), a margin of \(\approx2.8\) above the threshold.  So the taboo
+\(E(C_6)\cap C_6=\varnothing\) holds, but it is a property of the \emph{specific deterministic orbit
+not realizing the rare large-deviation event twice}, not of a tilted post-exit law: the operator
+statement \(\mathcal K_6\mathcal E\mathcal K_6=0\) is the correct \emph{target}, but it does
+\emph{not} reduce to a pressure/spectral inequality.  It is the same deterministic obstruction,
+localized to consecutive excursions.
+
+\section{What the existing big theories do and do not provide}
+
+\subsection{Green--Tao as a template}
+
+Green--Tao quantitative nilsequence theory is relevant as a philosophical template:
+\[
+  \text{failure of equidistribution}\Rightarrow\text{structured obstruction}.
+\]
+However, the accelerated Collatz affine cocycle is not presently a polynomial orbit on a nilmanifold.  Therefore one should not cite Green--Tao as an applicable theorem.  The correct use is as a model for the form of Conjectures~\ref{conj:inverse}--\ref{conj:coboundary-inverse}.
+
+\subsection{Schmidt games are not primary}
+
+Schmidt games and absolute-winning theory prove largeness of avoiding sets.  The Collatz problem needs a universal statement for a specific deterministic orbit family.  Therefore these tools are adjacent but not primary.
+
+\subsection{Kleinbock--Margulis requires a homogeneous encoding}
+
+Quantitative nondivergence would become relevant if the affine Collatz cocycle and the critical targets could be encoded as cusp excursions in an \(S\)-arithmetic homogeneous space.  No such encoding is currently part of the program.  Until then, this remains an analogy, not a proof tool.
+
+\section{New computational work to guide the next round}
+
+The next computations should test the inverse-theorem architecture, not search for another finite obstruction.
+
+\subsection{Computation A: Fourier spectrum of sparse targets}
+
+For each octave \(N\), compute the Fourier transform of \(1_{C_6(N)}\) on \(\mathbb Z/2^N\mathbb Z\):
+\[
+  \widehat{1_{C_6(N)}}(\xi)=2^{-N}\sum_{x\in C_6(N)}e^{2\pi i \xi x/2^N}.
+\]
+Record:
+\begin{itemize}[leftmargin=2em]
+  \item largest non-trivial Fourier coefficient;
+  \item frequency \(\xi_N\) achieving it;
+  \item whether the dominant frequencies stabilize or drift with \(N\);
+  \item whether they correspond to simple residue classes or high-frequency noise.
+\end{itemize}
+Purpose: determine which finite characters detect \(C_6\).
+
+\begin{remark}[Computation A result: the pure low-modulus bridge does \emph{not} capture \(C_6\)]\label{rem:compA}
+Computation A was carried out (\texttt{c6\_fourier.c}, all \(V<2^{34}\); the low-modulus content at
+frequencies \(\xi=j\,2^{N-q}\) equals the DFT of the residue distribution mod \(2^q\)).  The outcome
+is a precise negative for the pure-\(2\)-adic single-character form of the bridge.  The
+\emph{bounded}-modulus \(2\)-adic structure of \(C_6\) \textbf{saturates at \(\bmod\,8\)}: critical
+floors satisfy \(V\equiv3\pmod 4\) (\(\rho=1\)), but this is the \emph{forced launcher} condition (a
+\(6\)-critical excursion must open with a \(b{=}1\) step) and describes a \emph{density-\(\tfrac12\)}
+set, not the sparse target; within it there is a mild bias toward \(7\bmod 8\) (\(\rho\approx0.72\),
+frequency \(1/8\), the ``more trailing ones'' tendency), and \emph{no single character beyond
+\(\bmod\,8\) grows}.  The \(3\)-adic side is flat (\(\rho\) at the noise floor for all tested \(s\)):
+criticality is indifferent to the \(3\)-adic residue.  A first reading of the residue entropy
+(\(H_q\approx0.58\,(q-2)\) to \(q=8\)) suggested a self-similar \(2\)-adic set of dimension
+\(\approx0.58\); deeper measurement (\texttt{c6\_dim.c}, \texttt{c6\_fractal.c}) \emph{retracts} that
+number.  The \(0.58\) is a \emph{first-bit transient}, and the true dimension is a clean pressure quantity.
+The forward height cocycle \(\Delta=\log_2 3-b\) (with \(b\) geometric, \(\Pr[b{=}k]=2^{-k}\)) has
+base-\(2\) pressure \(M(s)=\mathbb E[2^{s\Delta}]=3^s/(2^{1+s}-1)\), with Cram\'er root
+\(M(s^*)=1\) at \(s^*=1\) (reproducing \(\Pr[h\ge H]\sim2^{-H}\)).  The critical ascent follows the
+\(s^*\)-tilted valuation law \(\tilde p_b=3\cdot4^{-b}\) (geometric, \(\tilde p_1=3/4\); confirmed:
+measured ascent \(b{=}1\) frequency \(0.754\)), and the \(2\)-adic entropy dimension of the level set
+is \(d=H_2(\tilde p_1)=H_2(3/4)=0.811\) (matching the deepest reliable estimate \(\approx0.80\)).  The
+empirical \(0.58\) is the first free bit only: the excursion starts at the running minimum, so the
+opening steps are over-tilted to \(\tilde p_1^{\text{first}}\approx0.862\) (the mod-\(8\) split), giving
+\(d_3=H_2(0.862)\approx0.58\), and \(d_q\) relaxes up to the bulk \(0.811\).  So \(C_6\) is a genuine
+fractal of dimension \(\approx0.811\) (\emph{not} \(0.58\), and \emph{not} near-generic): an
+\emph{archimedean large-deviation level set} \(C_6\approx\{V:h(V)\ge\log_2 V-6\}\) whose
+\(O(1)\)-per-octave thinness is the rate \(2^{-H}\) of the \emph{same} height cocycle---the
+large-deviation twin of the SRCE \(\varphi(\lambda)=\sum_b p_b e^{-\lambda s_b}\).  Consequently
+the \emph{distinguishing} Fourier mass of the sparse target sits at \emph{high} modulus (the
+low-modulus content is the trivial density-\(\tfrac12\) head), so the over-hitting character produced
+by Lemma~\ref{lem:fourier-bridge} for the sparse part is high-modulus and the \emph{bounded-\(Q\)}
+certificate of Proposition~\ref{prop:certificate-exclusion} (which excludes a single coboundary
+character at fixed \(Q\)) sees only the head.  The single-character chain
+Lemma~\ref{lem:fourier-bridge} \(+\) Conjecture~\ref{conj:coboundary-inverse} \(+\)
+Proposition~\ref{prop:certificate-exclusion} therefore does \emph{not} close Exit as stated.  The
+honest object is a deterministic \emph{large-deviation level-set avoidance} statement for the height
+cocycle: post-exit floors must avoid \(\{V:h(V)\ge\log_2V-6\}\) more often than the rate
+\(2^{-(N-6)}\) allows.  Because that cocycle is exactly the SRCE \(\varphi(\lambda)\), the Exit
+obstruction and the pointwise-valuation obstruction are governed by the \emph{same} deterministic
+large-deviation / pressure object---a tighter unification than the fractal-geometry reading the
+``\(\dim\approx0.58\)'' transient suggested, and pointing back to the killed-walk / pressure
+machinery rather than to mass-transference or self-affine carpets.  This caveat is recorded so the note does not
+overstate the pure-\(2\)-adic Fourier bridge.
+\end{remark}
+
+\subsection{Computation B: post-exit Weyl sums}
+
+For post-exit floor sequences \(X_t\), compute
+\[
+  S_T(\xi)=\sum_{t<T}e^{2\pi i \xi X_t/2^N}
+\]
+for the dominant \(C_6(N)\)-frequencies from Computation A.  Record
+\[
+  \frac{|S_T(\xi)|}{T}.
+\]
+Purpose: test whether post-exit floors exhibit precisely the correlations that would be needed to re-hit \(C_6\).
+
+\subsection{Computation C: sparse-target transference test}
+
+For each candidate target \(T_N\), compare actual hits to the Fourier-predicted obstruction:
+\[
+  \sum_t1_{T_N}(X_t)-\frac{|T_N|}{2^N}T.
+\]
+Then identify which character frequencies account for any excess.
+
+Purpose: test Lemma~\ref{lem:fourier-bridge} in the actual data pipeline and identify the obstruction frequencies.
+
+\subsection{Computation D: coboundary test for dominant frequencies}
+
+For each dominant frequency \(\xi\), test whether the corresponding character is a coboundary on the exact H23a component.  Use the certificate cycles \(\Gamma_Q\): compute
+\[
+  \chi_\xi(\gamma)
+\]
+for all certificate cycles.  If some certificate cycle has non-trivial phase, the obstruction is excluded by Proposition~\ref{prop:certificate-exclusion}.
+
+Purpose: connect the Fourier obstruction directly to the H23a certificate.
+
+\subsection{Computation E: Exit-1 counting by inverse enumeration}
+
+Instead of forward orbit enumeration, build inverse/first-return enumeration to count
+\[
+  |C_6\cap[2^N,2^{N+1})|.
+\]
+Record whether the count is \(O(1)\), \(O(\log N)\), or \(O(N^A)\).  Also record word height profiles.
+
+Purpose: turn Exit-1 from census evidence into a counting theorem.
+
+\section{Next formal targets}
+
+The next round should produce the following items.
+
+\begin{enumerate}[label=\textbf{T\arabic*.}, leftmargin=2.5em]
+  \item Prove the finite Fourier bridge, Lemma~\ref{lem:fourier-bridge}, in the notation of the manuscripts.
+  \item State Conjecture~\ref{conj:coboundary-inverse} as the unified sparse-target inverse theorem.
+  \item Prove Exit-1, at least in the form \(|C_6(N)|\le C N^A\).
+  \item Run the Fourier-spectrum and post-exit Weyl-sum computations to identify actual obstruction frequencies.
+  \item Show that those obstruction frequencies are killed by the H23a certificate cycles.
+\end{enumerate}
+
+\section{Bottom line}
+
+The corrected pivot is:
+\[
+  \boxed{
+  \text{finite Fourier sparse-target bridge}
+  +
+  \text{affine-cocycle inverse theorem}
+  +
+  \text{Wielandt/certificate coboundary exclusion}.
+  }
+\]
+This is more concrete and more faithful to the current state of the program than invoking nilsequences, Schmidt games, or homogeneous dynamics directly.  Those theories remain conceptual guides, but the immediate mathematical object is a Collatz-specific inverse theorem for sparse-target over-hitting in a \(2\)-adic affine cocycle.
+
+\begin{thebibliography}{9}
+
+\bibitem{GreenTao2012}
+B. Green and T. Tao,
+\emph{The quantitative behaviour of polynomial orbits on nilmanifolds},
+Annals of Mathematics \textbf{175} (2012), no. 2, 465--540.
+
+\bibitem{Schmidt1966}
+W. M. Schmidt,
+\emph{Badly approximable numbers and games},
+Transactions of the American Mathematical Society \textbf{123} (1966), 27--50.
+
+\bibitem{McMullen2010}
+C. T. McMullen,
+\emph{Winning sets, geometry and dynamics},
+Geometriae Dedicata \textbf{146} (2010), 35--44.
+
+\bibitem{KleinbockMargulis1998}
+D. Y. Kleinbock and G. A. Margulis,
+\emph{Flows on homogeneous spaces and Diophantine approximation on manifolds},
+Annals of Mathematics \textbf{148} (1998), no. 1, 339--360.
+
+\end{thebibliography}
+
+\end{document}

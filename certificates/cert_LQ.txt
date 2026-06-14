@@ -1,0 +1,26 @@
+# L-independent Step C certificates (cert_LQ.c), m0=2
+Q=2 r=1 s=0: |C_Q|=1 strongConn=1 period=1 M_Q=1 kappa=1.0000 primitive=1 nontrivSCC=1 leafSinks=0 uniqueRecurrent=1
+Q=6 r=1 s=1: |C_Q|=2 strongConn=1 period=1 M_Q=2 kappa=1.0000 primitive=1 nontrivSCC=1 leafSinks=1 uniqueRecurrent=1
+Q=18 r=1 s=2: |C_Q|=6 strongConn=1 period=1 M_Q=26 kappa=1.0000 primitive=1 nontrivSCC=1 leafSinks=3 uniqueRecurrent=1
+Q=54 r=1 s=3: |C_Q|=18 strongConn=1 period=1 M_Q=290 kappa=1.0000 primitive=1 nontrivSCC=1 leafSinks=9 uniqueRecurrent=1
+Q=4 r=2 s=0: |C_Q|=2 strongConn=1 period=1 M_Q=2 kappa=1.0000 primitive=1 nontrivSCC=1 leafSinks=0 uniqueRecurrent=1
+Q=12 r=2 s=1: |C_Q|=4 strongConn=1 period=1 M_Q=10 kappa=1.0000 primitive=1 nontrivSCC=1 leafSinks=2 uniqueRecurrent=1
+Q=36 r=2 s=2: |C_Q|=12 strongConn=1 period=1 M_Q=122 kappa=1.0000 primitive=1 nontrivSCC=1 leafSinks=6 uniqueRecurrent=1
+Q=108 r=2 s=3: |C_Q|=36 strongConn=1 period=1 M_Q=1226 kappa=1.0000 primitive=1 nontrivSCC=1 leafSinks=18 uniqueRecurrent=1
+Q=8 r=3 s=0: |C_Q|=4 strongConn=1 period=1 M_Q=10 kappa=1.0000 primitive=1 nontrivSCC=1 leafSinks=0 uniqueRecurrent=1
+Q=24 r=3 s=1: |C_Q|=8 strongConn=1 period=1 M_Q=50 kappa=1.0000 primitive=1 nontrivSCC=1 leafSinks=4 uniqueRecurrent=1
+Q=72 r=3 s=2: |C_Q|=24 strongConn=1 period=1 M_Q=530 kappa=1.0000 primitive=1 nontrivSCC=1 leafSinks=12 uniqueRecurrent=1
+Q=216 r=3 s=3: |C_Q|=72 strongConn=1 period=1 M_Q=5042 kappa=0.9995 primitive=1 nontrivSCC=1 leafSinks=36 uniqueRecurrent=1
+Q=16 r=4 s=0: |C_Q|=8 strongConn=1 period=1 M_Q=50 kappa=1.0000 primitive=1 nontrivSCC=1 leafSinks=0 uniqueRecurrent=1
+Q=48 r=4 s=1: |C_Q|=16 strongConn=1 period=1 M_Q=226 kappa=1.0000 primitive=1 nontrivSCC=1 leafSinks=8 uniqueRecurrent=1
+Q=144 r=4 s=2: |C_Q|=48 strongConn=1 period=1 M_Q=2210 kappa=1.0000 primitive=1 nontrivSCC=1 leafSinks=24 uniqueRecurrent=1
+Q=432 r=4 s=3: |C_Q|=144 strongConn=1 period=1 M_Q=20450 kappa=0.9999 primitive=1 nontrivSCC=1 leafSinks=72 uniqueRecurrent=1
+Q=32 r=5 s=0: |C_Q|=16 strongConn=1 period=1 M_Q=226 kappa=1.0000 primitive=1 nontrivSCC=1 leafSinks=0 uniqueRecurrent=1
+Q=96 r=5 s=1: |C_Q|=32 strongConn=1 period=1 M_Q=962 kappa=1.0000 primitive=1 nontrivSCC=1 leafSinks=16 uniqueRecurrent=1
+Q=288 r=5 s=2: |C_Q|=96 strongConn=1 period=1 M_Q=9026 kappa=1.0000 primitive=1 nontrivSCC=1 leafSinks=48 uniqueRecurrent=1
+Q=64 r=6 s=0: |C_Q|=32 strongConn=1 period=1 M_Q=962 kappa=1.0000 primitive=1 nontrivSCC=1 leafSinks=0 uniqueRecurrent=1
+Q=192 r=6 s=1: |C_Q|=64 strongConn=1 period=1 M_Q=3970 kappa=1.0000 primitive=1 nontrivSCC=1 leafSinks=32 uniqueRecurrent=1
+Q=128 r=7 s=0: |C_Q|=64 strongConn=1 period=1 M_Q=3970 kappa=1.0000 primitive=1 nontrivSCC=1 leafSinks=0 uniqueRecurrent=1
+Q=384 r=7 s=1: |C_Q|=128 strongConn=1 period=1 M_Q=16130 kappa=0.9905 primitive=1 nontrivSCC=1 leafSinks=64 uniqueRecurrent=1
+Q=256 r=8 s=0: |C_Q|=128 strongConn=1 period=1 M_Q=16130 kappa=0.9997 primitive=1 nontrivSCC=1 leafSinks=0 uniqueRecurrent=1
+Q=3 r=0 s=1: |C_Q|=2 strongConn=1 period=1 M_Q=2 kappa=0.9967 primitive=1 nontrivSCC=1 leafSinks=1 uniqueRecurrent=1

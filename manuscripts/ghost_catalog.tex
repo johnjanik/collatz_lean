@@ -1,0 +1,1423 @@
+\documentclass[10pt]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,longtable,booktabs}
+\usepackage[T1]{fontenc}
+\title{A Catalog of Ghosts:\\ the 120 Pilot Candidate Counterexamples\\ and Sturmian Realizability Data}
+\author{John A. Janik\\ \small\texttt{john.janik@gmail.com}}
+\date{June 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This catalog accompanies the Shadow Frontier project (successor to
+\emph{Finite Spectral Shadows for the Collatz Valuation Cocycle}). It lists
+the 120 candidate-counterexample valuation words of pilot run 001
+(deterministic regeneration, seed $1$): words of length $M=240$ over the
+alphabet $\{1,2,4\}$, calibrated to mean $\log_23$ within $2/M$ and
+carrying a non-coboundary order-$3$ shadow bias, sampled from the law
+$p_1=0.567$, $p_2=0.357$, $p_4=0.076$. Every one of the 120 is a
+\emph{mixed-adic ghost}: its $2$-adic realizability class modulo
+$2^{B_M+1}$ has least positive representative of nearly full bit length,
+not stabilizing between prefix lengths $M/2$ and $M$ --- the signature
+that no positive integer realizes the word. We also list ten Sturmian
+ghosts of the critical slope $\alpha=2-\log_23$ (all Sturmian words are
+now \emph{provably} non-realizable, by the repetition-rigidity theorem);
+their data is shown for comparison. The objects below are points of
+$\mathbb{Z}_2$; the Collatz conjecture asserts that classes like these
+never meet $\mathbb{Z}^{+}$.
+\end{abstract}
+
+\section{Conventions}
+For a valuation word $w=(b_0,\dots,b_{M-1})$, $B_N=\sum_{n<N}b_n$;
+the set of odd $x$ whose first $N$ valuations equal the prefix is a single
+residue class modulo $2^{B_N+1}$; ``rep bits'' is the bit length of its
+least positive representative $r_N$, ``mod bits'' is $B_N+1$, and the fill
+ratio is their quotient. A positive realization would force
+$r_N$ to stabilize at $\lceil\log_2 x_0\rceil$ once $2^{B_N}>x_0$; a ghost
+rides the diagonal $r_N\sim 2^{B_N}$. The bias is
+$|D_3|=\bigl|\frac1M\sum_n \zeta_3^{-b_n}-\mathbb{E}_{\mathrm{geom}}
+[\zeta_3^{-b}]\bigr|$, the order-3 non-coboundary two-point shadow.
+
+\section{Translating between a word and the integer it represents}
+
+\subsection*{Explanation}
+A word does not represent a single integer but a single \emph{residue
+class}: the set of odd $x$ whose first $M$ valuations equal
+$w=(b_0,\dots,b_{M-1})$ is exactly one arithmetic progression
+\[
+x\equiv r \pmod{2^{B_M+1}},\qquad B_M=\textstyle\sum_{n<M}b_n ,
+\]
+and ``the integer'' tabulated in this catalog is its least positive
+representative $r$. Every member $r+k\,2^{B_M+1}$ ($k\ge0$) produces the
+same first $M$ letters; the word sees only $x\bmod 2^{B_M+1}$. The
+converse direction is trivial: iterate
+$x\mapsto(3x+1)/2^{v_2(3x+1)}$ and read the exponents.
+
+\subsection*{Formula}
+Along the prefix the orbit point has the exact affine form
+\[
+x_n=\frac{3^{\,n}x_0+A_n}{2^{B_n}},\qquad
+A_n=\sum_{j<n}3^{\,n-1-j}\,2^{B_j},\qquad B_n=\sum_{j<n}b_j .
+\]
+The letter condition $v_2(3x_n+1)=b_n$ is the congruence
+\[
+3^{\,n+1}x_0+A_{n+1}\equiv 2^{B_{n+1}}\pmod{2^{B_{n+1}+1}}
+\quad\Longleftrightarrow\quad
+x_0\equiv 3^{-(n+1)}\bigl(2^{B_{n+1}}-A_{n+1}\bigr)
+\pmod{2^{B_{n+1}+1}},
+\]
+($3$ is a unit in $\mathbb Z_2$), so each letter appends $b_n$ new
+binary digits of $x_0$: a Hensel-style lift. After $M$ letters the class
+modulus is $2^{B_M+1}$ and $r$ is the lift's value reduced to
+$[1,2^{B_M+1})$.
+
+\subsection*{Python}
+The lift as implemented in \texttt{search/frontier.py}
+(\texttt{realize}); $r$ is built letter by letter:
+\begin{verbatim}
+def realize(bs):                       # word -> (r, B+1)
+    r, Mb = 1, 1                       # class rep and its bit-modulus
+    A = 0; B = 0; P3 = 1               # running A_n, B_n, 3^n
+    for b in bs:
+        need = B + b; mod = 1 << (need + 1)
+        c    = (3*A + (1 << B)) % mod          # A_{n+1} mod 2^{B+b+1}
+        x0   = (pow(3*P3, -1, mod)
+                * (((1 << need) - c) % mod)) % mod
+        if need + 1 > Mb:
+            r = x0; Mb = need + 1
+        A = 3*A + (1 << B); P3 *= 3; B += b
+    return r, Mb
+
+def word_of(x, M):                     # integer -> word
+    out = []
+    for _ in range(M):
+        t = 3*x + 1; b = (t & -t).bit_length() - 1
+        out.append(b); x = t >> b
+    return out
+\end{verbatim}
+
+\subsection*{Commands}
+\begin{verbatim}
+cd shadow_frontier
+# word -> integer (paste the letters as one string)
+python3 -c "import sys; sys.path.insert(0,'search'); \
+  from frontier import realize; \
+  w=[int(c) for c in '111411211121...']; \
+  r,Mb=realize(w); print(r, r.bit_length(), Mb)"
+# integer -> word, plus the four-panel candidate image
+python3 search/candidate_image.py --word 1,1,1,4,1,1,2,... --out viz/cand.png
+python3 search/candidate_image.py --seed 687871 --steps 55 --out viz/c687871.png
+\end{verbatim}
+
+\subsection*{Worked example: catalog word \#1}
+For the word \#1 above ($M=240$, mean $1.583$, $|D_3|=0.214$):
+$B_M=380$, modulus $2^{381}$, and the least positive representative is
+the $381$-bit integer
+\begin{center}\ttfamily\small
+45276335476484047115725251008950986904354815513999907611\\
+28044450220436219657540681487193488995285987515743750727311
+\end{center}
+whose first $240$ Syracuse letters reproduce the word exactly
+(machine-checked). Its fill ratio is $r$'s bit length over $B_M+1$:
+$381/381=1.000$ --- and the half-word prefix already needs $184$ bits of
+$185$: the representative \emph{grows with the prefix} ($184\to381$
+bits from $M=120$ to $240$) instead of stabilizing. That diagonal ride
+is the ghost signature of the Conventions section: the class contains
+no positive integer below $2^{380}$. Contrast a true integer
+realization: the survival champion $687871$ \emph{is} the least
+representative of its own $50$-letter class, and stays put as the
+prefix grows --- stabilization versus diagonal is the whole test.
+
+\section{The 120 pilot candidates: statistics}
+All 120 are ghosts: no representative stabilized; fill ratios
+$\approx 1$.\medskip
+
+\begin{longtable}{rrrrrrrr}
+\toprule
+\# & mean $b$ & $|D_3|$ & $P(16)$ & $B_{240}$ & rep bits & mod bits & fill\\
+\midrule\endhead
+1 & 1.5833 & 0.214 & 225 & 380 & 381 & 381 & 1.000\\
+2 & 1.5792 & 0.214 & 225 & 379 & 379 & 380 & 0.997\\
+3 & 1.5792 & 0.214 & 225 & 379 & 378 & 380 & 0.995\\
+4 & 1.5833 & 0.239 & 205 & 380 & 381 & 381 & 1.000\\
+5 & 1.5917 & 0.220 & 213 & 382 & 383 & 383 & 1.000\\
+6 & 1.5792 & 0.215 & 225 & 379 & 379 & 380 & 0.997\\
+7 & 1.5917 & 0.215 & 225 & 382 & 383 & 383 & 1.000\\
+8 & 1.5792 & 0.216 & 225 & 379 & 380 & 380 & 1.000\\
+9 & 1.5792 & 0.229 & 214 & 379 & 380 & 380 & 1.000\\
+10 & 1.5792 & 0.233 & 225 & 379 & 380 & 380 & 1.000\\
+11 & 1.5792 & 0.229 & 225 & 379 & 379 & 380 & 0.997\\
+12 & 1.5792 & 0.216 & 225 & 379 & 380 & 380 & 1.000\\
+13 & 1.5917 & 0.233 & 193 & 382 & 382 & 383 & 0.997\\
+14 & 1.5792 & 0.215 & 224 & 379 & 380 & 380 & 1.000\\
+15 & 1.5917 & 0.216 & 208 & 382 & 383 & 383 & 1.000\\
+16 & 1.5833 & 0.214 & 225 & 380 & 378 & 381 & 0.992\\
+17 & 1.5917 & 0.215 & 225 & 382 & 380 & 383 & 0.992\\
+18 & 1.5792 & 0.218 & 225 & 379 & 380 & 380 & 1.000\\
+19 & 1.5917 & 0.220 & 225 & 382 & 383 & 383 & 1.000\\
+20 & 1.5792 & 0.260 & 214 & 379 & 380 & 380 & 1.000\\
+21 & 1.5792 & 0.272 & 208 & 379 & 380 & 380 & 1.000\\
+22 & 1.5917 & 0.220 & 214 & 382 & 383 & 383 & 1.000\\
+23 & 1.5875 & 0.228 & 225 & 381 & 382 & 382 & 1.000\\
+24 & 1.5875 & 0.246 & 214 & 381 & 380 & 382 & 0.995\\
+25 & 1.5917 & 0.222 & 211 & 382 & 383 & 383 & 1.000\\
+26 & 1.5917 & 0.242 & 189 & 382 & 383 & 383 & 1.000\\
+27 & 1.5792 & 0.222 & 222 & 379 & 376 & 380 & 0.989\\
+28 & 1.5917 & 0.214 & 211 & 382 & 383 & 383 & 1.000\\
+29 & 1.5875 & 0.215 & 225 & 381 & 382 & 382 & 1.000\\
+30 & 1.5792 & 0.260 & 217 & 379 & 375 & 380 & 0.987\\
+31 & 1.5917 & 0.214 & 216 & 382 & 382 & 383 & 0.997\\
+32 & 1.5833 & 0.239 & 203 & 380 & 380 & 381 & 0.997\\
+33 & 1.5792 & 0.218 & 225 & 379 & 377 & 380 & 0.992\\
+34 & 1.5875 & 0.217 & 225 & 381 & 380 & 382 & 0.995\\
+35 & 1.5917 & 0.214 & 224 & 382 & 379 & 383 & 0.990\\
+36 & 1.5917 & 0.216 & 225 & 382 & 377 & 383 & 0.984\\
+37 & 1.5792 & 0.220 & 225 & 379 & 380 & 380 & 1.000\\
+38 & 1.5917 & 0.225 & 225 & 382 & 383 & 383 & 1.000\\
+39 & 1.5875 & 0.221 & 225 & 381 & 381 & 382 & 0.997\\
+40 & 1.5792 & 0.218 & 225 & 379 & 379 & 380 & 0.997\\
+41 & 1.5917 & 0.225 & 206 & 382 & 380 & 383 & 0.992\\
+42 & 1.5792 & 0.238 & 212 & 379 & 377 & 380 & 0.992\\
+43 & 1.5792 & 0.215 & 225 & 379 & 375 & 380 & 0.987\\
+44 & 1.5917 & 0.215 & 225 & 382 & 383 & 383 & 1.000\\
+45 & 1.5875 & 0.217 & 225 & 381 & 379 & 382 & 0.992\\
+46 & 1.5792 & 0.215 & 219 & 379 & 378 & 380 & 0.995\\
+47 & 1.5792 & 0.229 & 223 & 379 & 380 & 380 & 1.000\\
+48 & 1.5792 & 0.215 & 225 & 379 & 377 & 380 & 0.992\\
+49 & 1.5917 & 0.215 & 225 & 382 & 383 & 383 & 1.000\\
+50 & 1.5917 & 0.216 & 225 & 382 & 382 & 383 & 0.997\\
+51 & 1.5792 & 0.229 & 223 & 379 & 377 & 380 & 0.992\\
+52 & 1.5792 & 0.248 & 206 & 379 & 380 & 380 & 1.000\\
+53 & 1.5917 & 0.218 & 224 & 382 & 376 & 383 & 0.982\\
+54 & 1.5792 & 0.215 & 225 & 379 & 380 & 380 & 1.000\\
+55 & 1.5917 & 0.233 & 225 & 382 & 382 & 383 & 0.997\\
+56 & 1.5917 & 0.279 & 194 & 382 & 383 & 383 & 1.000\\
+57 & 1.5792 & 0.215 & 225 & 379 & 380 & 380 & 1.000\\
+58 & 1.5792 & 0.218 & 225 & 379 & 377 & 380 & 0.992\\
+59 & 1.5792 & 0.238 & 201 & 379 & 380 & 380 & 1.000\\
+60 & 1.5792 & 0.214 & 225 & 379 & 380 & 380 & 1.000\\
+61 & 1.5792 & 0.238 & 225 & 379 & 380 & 380 & 1.000\\
+62 & 1.5833 & 0.230 & 213 & 380 & 381 & 381 & 1.000\\
+63 & 1.5792 & 0.222 & 219 & 379 & 379 & 380 & 0.997\\
+64 & 1.5792 & 0.215 & 219 & 379 & 379 & 380 & 0.997\\
+65 & 1.5792 & 0.222 & 225 & 379 & 380 & 380 & 1.000\\
+66 & 1.5917 & 0.216 & 196 & 382 & 383 & 383 & 1.000\\
+67 & 1.5917 & 0.215 & 225 & 382 & 383 & 383 & 1.000\\
+68 & 1.5792 & 0.216 & 225 & 379 & 372 & 380 & 0.979\\
+69 & 1.5917 & 0.216 & 225 & 382 & 382 & 383 & 0.997\\
+70 & 1.5917 & 0.216 & 225 & 382 & 383 & 383 & 1.000\\
+71 & 1.5917 & 0.214 & 224 & 382 & 382 & 383 & 0.997\\
+72 & 1.5792 & 0.214 & 225 & 379 & 380 & 380 & 1.000\\
+73 & 1.5875 & 0.221 & 225 & 381 & 379 & 382 & 0.992\\
+74 & 1.5917 & 0.215 & 222 & 382 & 383 & 383 & 1.000\\
+75 & 1.5792 & 0.215 & 225 & 379 & 380 & 380 & 1.000\\
+76 & 1.5792 & 0.225 & 225 & 379 & 380 & 380 & 1.000\\
+77 & 1.5833 & 0.241 & 225 & 380 & 381 & 381 & 1.000\\
+78 & 1.5917 & 0.215 & 225 & 382 & 382 & 383 & 0.997\\
+79 & 1.5875 & 0.221 & 225 & 381 & 380 & 382 & 0.995\\
+80 & 1.5875 & 0.217 & 225 & 381 & 381 & 382 & 0.997\\
+81 & 1.5917 & 0.225 & 220 & 382 & 380 & 383 & 0.992\\
+82 & 1.5833 & 0.214 & 222 & 380 & 381 & 381 & 1.000\\
+83 & 1.5917 & 0.215 & 225 & 382 & 381 & 383 & 0.995\\
+84 & 1.5917 & 0.218 & 225 & 382 & 383 & 383 & 1.000\\
+85 & 1.5792 & 0.222 & 225 & 379 & 378 & 380 & 0.995\\
+86 & 1.5792 & 0.238 & 225 & 379 & 380 & 380 & 1.000\\
+87 & 1.5792 & 0.229 & 225 & 379 & 376 & 380 & 0.989\\
+88 & 1.5875 & 0.227 & 225 & 381 & 382 & 382 & 1.000\\
+89 & 1.5792 & 0.218 & 225 & 379 & 380 & 380 & 1.000\\
+90 & 1.5917 & 0.216 & 225 & 382 & 383 & 383 & 1.000\\
+91 & 1.5792 & 0.216 & 225 & 379 & 378 & 380 & 0.995\\
+92 & 1.5833 & 0.225 & 225 & 380 & 381 & 381 & 1.000\\
+93 & 1.5917 & 0.220 & 220 & 382 & 382 & 383 & 0.997\\
+94 & 1.5792 & 0.214 & 225 & 379 & 380 & 380 & 1.000\\
+95 & 1.5792 & 0.238 & 223 & 379 & 380 & 380 & 1.000\\
+96 & 1.5792 & 0.238 & 225 & 379 & 379 & 380 & 0.997\\
+97 & 1.5917 & 0.233 & 221 & 382 & 383 & 383 & 1.000\\
+98 & 1.5792 & 0.229 & 219 & 379 & 380 & 380 & 1.000\\
+99 & 1.5917 & 0.218 & 223 & 382 & 382 & 383 & 0.997\\
+100 & 1.5792 & 0.215 & 225 & 379 & 379 & 380 & 0.997\\
+101 & 1.5792 & 0.218 & 225 & 379 & 380 & 380 & 1.000\\
+102 & 1.5792 & 0.218 & 216 & 379 & 376 & 380 & 0.989\\
+103 & 1.5792 & 0.229 & 225 & 379 & 379 & 380 & 0.997\\
+104 & 1.5875 & 0.217 & 225 & 381 & 382 & 382 & 1.000\\
+105 & 1.5917 & 0.229 & 211 & 382 & 383 & 383 & 1.000\\
+106 & 1.5833 & 0.232 & 225 & 380 & 380 & 381 & 0.997\\
+107 & 1.5792 & 0.218 & 225 & 379 & 379 & 380 & 0.997\\
+108 & 1.5792 & 0.214 & 225 & 379 & 380 & 380 & 1.000\\
+109 & 1.5917 & 0.220 & 225 & 382 & 381 & 383 & 0.995\\
+110 & 1.5917 & 0.220 & 225 & 382 & 383 & 383 & 1.000\\
+111 & 1.5792 & 0.229 & 225 & 379 & 380 & 380 & 1.000\\
+112 & 1.5833 & 0.218 & 225 & 380 & 379 & 381 & 0.995\\
+113 & 1.5792 & 0.248 & 225 & 379 & 379 & 380 & 0.997\\
+114 & 1.5792 & 0.229 & 223 & 379 & 380 & 380 & 1.000\\
+115 & 1.5917 & 0.220 & 224 & 382 & 383 & 383 & 1.000\\
+116 & 1.5917 & 0.233 & 200 & 382 & 382 & 383 & 0.997\\
+117 & 1.5792 & 0.222 & 225 & 379 & 378 & 380 & 0.995\\
+118 & 1.5875 & 0.214 & 225 & 381 & 382 & 382 & 1.000\\
+119 & 1.5792 & 0.218 & 224 & 379 & 380 & 380 & 1.000\\
+120 & 1.5792 & 0.214 & 225 & 379 & 380 & 380 & 1.000\\
+\bottomrule
+\end{longtable}
+
+\section{Sturmian ghosts (critical slope, now a theorem)}
+Words $b_n=1+\mathbf 1\{\{n\alpha+\theta\}\ge\alpha\}$,
+$\alpha=2-\log_23$. By the repetition-rigidity theorem these are
+non-realizable for \emph{every} slope and intercept; the data below shows
+the same diagonal-riding signature as the candidates.\medskip
+
+\begin{longtable}{lrrrrrr}
+\toprule
+$\theta$ & $|D_3|$ & $B_{240}$ & rep bits & mod bits & fill & rep bits at $N{=}100/200$\\
+\midrule\endhead
+0.000 & 0.447 & 380 & 381 & 381 & 1.000 & 159/316\\
+0.100 & 0.447 & 380 & 380 & 381 & 0.997 & 157/318\\
+0.200 & 0.447 & 380 & 377 & 381 & 0.990 & 159/317\\
+0.330 & 0.447 & 380 & 381 & 381 & 1.000 & 155/318\\
+0.500 & 0.453 & 381 & 379 & 382 & 0.992 & 159/317\\
+0.610 & 0.453 & 381 & 376 & 382 & 0.984 & 160/318\\
+0.750 & 0.453 & 381 & 382 & 382 & 1.000 & 160/317\\
+0.900 & 0.447 & 380 & 381 & 381 & 1.000 & 160/318\\
+0.057 & 0.447 & 380 & 381 & 381 & 1.000 & 159/318\\
+0.085 & 0.447 & 380 & 381 & 381 & 1.000 & 159/318\\
+\bottomrule
+\end{longtable}
+
+\noindent Example Sturmian words (first 120 letters):\medskip
+\begingroup\ttfamily\footnotesize
+
+$\theta=0.00$:\\
+122121221212212121221212212121221212212121221212212122121212\\
+212122121212212122121212212122121212212122121221212122121221\medskip\\
+$\theta=0.10$:\\
+122121212212122121221212122121221212122121221212122121221212\\
+122121221212212121221212212121221212212121221212212122121212\medskip\\
+$\theta=0.20$:\\
+121221212212121221212212122121212212122121212212122121212212\\
+122121212212122121221212122121221212122121221212122121221212\medskip\\
+$\theta=0.33$:\\
+121221212122121221212122121221212122121221212122121221212212\\
+121221212212121221212212121221212212121221212212122121212212\medskip\\
+\endgroup
+
+\section{The negative cycles, computed explicitly}
+
+The three known negative cycles anchor the ghost families: each periodic
+valuation word below has its unique $2$-adic realization at a
+\emph{negative} integer, so the least positive representatives of its
+realizability classes ride the ceiling $2^{B_N+1}-|x|$ --- the periodic
+ghost lines of the trajectory zoo. Throughout,
+$S(x)=(3x+1)/2^{v_2(3x+1)}$ and a period-$p$ word $w$ with sum $B$
+satisfies the affine cycle equation
+\[
+x=\frac{A_w}{2^{B}-3^{p}},\qquad
+A_w=\sum_{j=0}^{p-1}3^{\,p-1-j}\,2^{B_j},\quad B_j=b_1+\dots+b_j .
+\]
+Negative cycles are exactly those with $2^B<3^p$ (denominator negative).
+
+\subsection*{$x=-1$: word $(1)$, period $1$}
+\[
+3(-1)+1=-2=-2^{1}\cdot1,\qquad v_2=1,\qquad S(-1)=\tfrac{-2}{2}=-1 .
+\]
+Cycle formula: $p=1$, $B=1$, $A_w=3^{0}2^{0}=1$, and
+$x=1/(2^{1}-3^{1})=1/(-1)=-1$. This is the $2$-adic limit of the all-ones
+word: $b\equiv1$ forces $x\equiv-1 \pmod{2^k}$ for every $k$.
+
+\subsection*{$x=-5$: word $(1,2)$, period $2$}
+\begin{align*}
+3(-5)+1&=-14=-2^{1}\cdot7, & v_2&=1, & S(-5)&=-7,\\
+3(-7)+1&=-20=-2^{2}\cdot5, & v_2&=2, & S(-7)&=-5 .
+\end{align*}
+Cycle formula: $p=2$, $B=1+2=3$, partial sums $B_0=0$, $B_1=1$:
+\[
+A_w=3^{1}2^{0}+3^{0}2^{1}=3+2=5,\qquad
+x=\frac{5}{2^{3}-3^{2}}=\frac{5}{8-9}=-5 .
+\]
+Letter mean $\tfrac32<\log_23$: in the positive world this word ascends,
+the gentle green dotted line of the trajectory zoo.
+
+\subsection*{$x=-17$: word $(1,1,1,2,1,1,4)$, period $7$}
+\begin{align*}
+3(-17)+1&=-50=-2^{1}\cdot25, & S&\colon -17\mapsto-25,\\
+3(-25)+1&=-74=-2^{1}\cdot37, & &\phantom{\colon} -25\mapsto-37,\\
+3(-37)+1&=-110=-2^{1}\cdot55, & &\phantom{\colon} -37\mapsto-55,\\
+3(-55)+1&=-164=-2^{2}\cdot41, & &\phantom{\colon} -55\mapsto-41,\\
+3(-41)+1&=-122=-2^{1}\cdot61, & &\phantom{\colon} -41\mapsto-61,\\
+3(-61)+1&=-182=-2^{1}\cdot91, & &\phantom{\colon} -61\mapsto-91,\\
+3(-91)+1&=-272=-2^{4}\cdot17, & &\phantom{\colon} -91\mapsto-17 .
+\end{align*}
+Cycle formula: $p=7$, $B=1{+}1{+}1{+}2{+}1{+}1{+}4=11$, so
+$2^{B}=2048<2187=3^{p}$; partial sums
+$(B_0,\dots,B_6)=(0,1,2,3,5,6,7)$:
+\[
+A_w=3^6\!\cdot\!1+3^5\!\cdot\!2+3^4\!\cdot\!4+3^3\!\cdot\!8
++3^2\!\cdot\!32+3\!\cdot\!64+128
+=729+486+324+216+288+192+128=2363,
+\]
+\[
+x=\frac{2363}{2^{11}-3^{7}}=\frac{2363}{2048-2187}
+=\frac{2363}{-139}=-17\qquad(139\cdot17=2363) .
+\]
+Letter mean $\tfrac{11}{7}\approx1.571<\log_23\approx1.585$: again
+sub-critical, again a positive-world ascender. Note how close
+$11/7$ is to $\log_23$ --- the $-17$ cycle is a near-balanced word, the
+best rational approximant realizable at small height, and exactly the
+shape that the Baker cycle bound ($x_{\min}\le Cp^{\tau+1}$) governs.
+
+\section{The June 2026 constraints, and the surviving candidate list}
+
+Since this catalog was first compiled, the program proved a stack of
+further theorems (companion notes: narrow-band exclusion; two clocks;
+universal ghost clock; CIC round chain; faithfulness). This section
+records what they jointly do to the counterexample profile, and then
+lists what now survives.
+
+\subsection*{The new constraints, in catalog form}
+\begin{itemize}
+\item \emph{Exact narrow-band exclusion.} No acyclic orbit dwells more
+than $C\,Y^{\theta(D)}$ consecutive steps in a band $[Y,2^{2D}Y]$; the
+count of confined words is an exact integer (no Perron estimates), and
+the counting capacity is exhausted at $D^*=1.246$ (band ratio $5.63$).
+Bounded-discrepancy words ($\sup|S_j|<1.246$) are unconditionally
+non-realizable by divergent orbits --- the Sturmian section above is
+now a corollary. In a ratio-$\le2$ band the dwell bound is
+\emph{logarithmic} (the dyadic strip carries one word per phase).
+\item \emph{The phase diagram has two arithmetic lines.} Vertical:
+$D^*=1.246$. Horizontal: the binary bias ceiling
+$\varepsilon_{\rm bin}=0.449$ --- calibrated $\{1,2\}$-words cannot
+carry more order-3 shadow bias than this; exceeding it requires
+letters $b\ge3$, which are descent-heavy. Saturation
+$\varepsilon^*\approx0.54$.
+\item \emph{Every letter is a metered ghost approach.} $b{=}1$ runs
+meter $-1$ (length exactly $v_2(x+1)-1$); $b{=}2$ runs meter the
+trivial cycle $+1$ (depth decrement exactly $2$, parity handoff);
+$b\ge3$ letters read $v_2(x+\tfrac13)$. Universally: every signature
+$\sigma$ of depth $K$ has phantom root
+$\rho_\sigma=C_\sigma/(2^K-3^\ell)$ (the cycles above are instances),
+alignment drops exactly $K$ per ridden block, rides last exactly
+$\lfloor(a-1)/K\rfloor$ blocks, and alignment $a$ at height $x$ costs
+$2^a\le|2^K-3^\ell|x+C_\sigma$. Amortized over \emph{all} ghost
+families of depth $\ge3$, the available drift gain is
+$R=0.0882$ bits per letter against a $0.415$-bit budget.
+\item \emph{Supply is consumed without replacement.} An acyclic orbit
+visits each integer once: each dyadic band holds only $2^{k-g}$ points
+of depth $g$ per ghost, ever. Consequences: at most $2^{k-3}$ upward
+crossings of level $2^k$; a divergent orbit spends $O(X\log X)$
+lifetime steps below $X$.
+\item \emph{The survival coin.} Parsed at $1$-run starts, life
+against the letters-$\le2$ regime is the reading
+$v_2(3^\ell m-1)=v_2(m-3^{-\ell})$, death iff odd. On Haar fibers the
+coin is exactly i.i.d.\ fair-thirds; on ghost-aligned seeds it is
+deterministic (LTE): Mersenne $2^g-1$ survives round one iff $g$ is
+odd with $v_2(g-1)$ even; the $3$-smooth families $2^g3^a\mp1$ cascade
+in closed form, with round-two readings such as
+$v_2(a'+2-\mathrm{Log}_3(-5))$ --- the $2$-adic \emph{logarithm of the
+$-5$ ghost above} --- and every tested seed dies by round $7$.
+\item \emph{The $\{1,2\}$ alphabet has an entropy deficit.}
+$\theta_{12}(D)\le0.97907<1$ at every band width: for an orbit with no
+letter $\ge3$ the phase diagram's allowed region is empty --- no band
+of any ratio offers refuge.
+\item \emph{The blind spot bites.} A positive integer has
+$\log_2x_0$ bits, period: after $\approx\tfrac23\log_2x_0$ steps the
+word has consumed them all and every later letter is forced by the
+$\times3$ carry cascade. The infinite word has Kolmogorov complexity
+$\le\log_2x_0+O(1)$ while repetition rigidity demands near-maximal
+factor complexity in banded windows. Realizable words are a countable,
+computable family (of the $2^{30}$ depth-$30$ words over $\{1,2\}$,
+exactly $66$ are realized below $10^6$).
+\end{itemize}
+
+\subsection*{The composite profile}
+A counterexample must therefore be: a divergent orbit, fleeing upward
+(escape $O(X\log X)$, single excursions below $X$ sublinear), never
+pausing in any narrow band, calibrated to mean $\log_23$ yet carrying
+non-coboundary bias below the ceilings ($0.449$ binary,
+$\approx0.54$ saturated), financing every ascent through
+without-replacement ghost-depth pools and an amortized $0.088$-bit
+census margin, beating an i.i.d.\ fair-thirds coin forever on its
+$+1$-handoff parities, with a word of near-maximal local diversity
+generated --- after a free opening of $\tfrac23\log_2x_0$ moves --- by
+a fixed finite carry transducer with no further choices.
+
+\subsection*{The candidate list, June 2026}
+No specific integer candidate exists: every concrete object ever
+computed in this program is either a $2$-adic ghost or dies with a
+finite certificate. What survives is six structural profiles. For
+each we list its best known approximant and the meter that taxes it.
+
+\begin{center}
+\begin{tabular}{p{4.1cm}p{4.6cm}p{5.6cm}}
+\toprule
+profile & best known approximants & taxing mechanism / status\\
+\midrule
+C1. Carry-cascade pseudorandom divergent (generic profile: calibrated,
+biased, high-complexity) &
+the 120 pilot words of this catalog (all ghosts); integer
+side: survival champions $27$, $4591$, $31911$, $517191$, $687871$
+(depths $17,27,33,38,50$; $59$--$76\%$ of each life is in the forced
+carry regime) &
+fair-thirds survival coin; census margin $4.7\times$; all known
+members die; champion height grows $\approx2^{D/2.2}$ with depth\\
+\addlinespace
+C2. Binary violator: letters $\{1,2\}$ forever ($\mathcal C_\infty\cap
+\mathbb N$, the CIC class) &
+none positive; the $2$-adic members are the Sturmian-type ghosts of
+\S3 and their high-complexity cousins &
+entropy deficit $\theta_{12}<0.9791$: no band of any width is a
+refuge; parity coin must read even forever\\
+\addlinespace
+C3. Parity-channel rider (word biased toward $(1,1,2)^\infty$) &
+integers $2$-adically near $-19/11$; least representatives ride the
+full diagonal (ghosts) &
+the $K{=}4$ clock of $-19/11$: alignment $a$ costs height
+$11x+19\ge2^a$, rides last $\lfloor(a-1)/4\rfloor$ blocks\\
+\addlinespace
+C4. Ghost-aligned seeds ($3$-smooth neighborhoods $2^g3^a\mp1$, incl.\
+Mersenne) &
+round-one survivors $2^5{-}1,2^{13}{-}1,2^{17}{-}1,\dots$
+($g-1\equiv2^{2t}\bmod2^{2t+1}$); family champion $2^{705}-1$
+($n=704$: six rounds, readings $8,2,2,2,2,2,3$) &
+deterministic LTE cascade; ghost-log readings; every tested seed
+($n\le3000$) certified dead by round $7$\\
+\addlinespace
+C5. High cycle (near-balanced periodic word, $B/p$ a convergent of
+$\log_23$: $19/12$, $65/41$, $84/53$, $485/306,\dots$) &
+the $-1$, $-5$, $-17$ cycles above (negative side); no positive
+candidate below current $k$-cycle exclusions &
+cycle formula $x=A_w/(2^B-3^p)$ + Baker pinning
+$x_{\min}\le Cp^{\tau+1}$ + narrow-band period localization\\
+\addlinespace
+C6. Exponent-level conspirator (round-chain exponents tracking
+$2$-adic digits of ghost logarithms, e.g.\
+$N_0=\mathrm{Log}_3(-5)=2556611305511861515\bmod2^{64}$) &
+none known; alignment at exponent level costs height at exponent
+level &
+the lifted clock: ghosts-of-ghosts; $p$-adic Baker bounds the
+readings effectively\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent The list should be read as a specification of where a
+counterexample would have to hide, not as evidence that one exists:
+profiles C2--C6 are each pinned by an exact meter with a positivity
+cap, and C1 --- the generic impostor --- is the quenched calibration
+wall itself, the single open core to which every known framework
+(ours, Tao's, the LLM-collaboration manuscript audited in the
+companion notes) independently reduces.
+
+\section{Interlude: could a counterexample carry a message?}
+
+A speculation, wild but within reason. The counterexample signature is
+near-critical drift $+$ persistent non-coboundary bias $+$ high local
+word complexity $+$ mixed $(2,3)$-adic coherence. Suppose someone
+wanted to \emph{hide a message} in such an object. Could word
+complexity communicate information?
+
+\subsection*{The channel, and its exact capacity}
+Any finite message can be written into an orbit's opening. Each
+scripted letter costs $\approx\log_23=1.585$ bits of seed (the
+cylinder modulus of \S2), so a seed of $n$ bits buys a free
+composition of $\approx0.63\,n$ letters --- and then the blind spot
+takes over: the class pins the seed, and \emph{every subsequent letter
+is forced by the $\times3$ carry cascade}. The total information
+content of an entire infinite Collatz word is
+$K(\text{word})\le\log_2x_0+O(1)$: a counterexample can only ever say
+one thing --- its own name. The survival champions live this: $59$--$76\%$
+of their lives are in the forced regime, improvisation on a theme they
+no longer control.
+
+Worked example: the $56$-bit integer
+\[
+\texttt{60822829639107739}
+\]
+has a Syracuse orbit whose first $40$ valuations spell
+\textsc{ghost} in ASCII ($b{=}1\mapsto0$, $b{=}2\mapsto1$), at
+$1.475$ seed-bits per scripted letter.
+
+\subsection*{The Kraft refinement: why 56 bits for a 40-bit message}
+The cost of a letter is not one bit but $b$ bits: the constraint
+$v_2(3x+1)=b$ pins $b$ binary digits of the seed (plus one overall).
+In the naive scheme a message-bit $0$ costs $1$ seed-bit and a
+message-bit $1$ costs $2$; \textsc{ghost}'s $40$ bits hold $18$ ones
+and $22$ zeros, so $B+1=22+2\cdot18+1=59$, and the printed integer is
+the least member of a $2^{59}$-modulus class that happened to start
+with three zero bits (a $\sim\!1/8$ accident): $40$ message bits,
+$59$ bits of congruence conditions, $56$-bit smallest solution.
+
+The cost structure --- one letter per cost class $b$, cost $b$ ---
+satisfies Kraft with \emph{equality}, $\sum_b 2^{-b}=1$: \emph{the
+Syracuse alphabet is a complete binary prefix code}, which is the
+lossless-coding conjugacy of the faithfulness note in
+information-theoretic clothes. The optimal encoder therefore maps the
+letter $b$ to the bit-block $1^{\,b-1}0$ (pad the message with a final
+$0$): each letter then carries exactly as many message bits as it
+costs, and the rate is $1$ seed-bit per message-bit. For
+\textsc{ghost} this gives $23$ letters (largest letter $5$),
+$B+1=42$, and the performing integer drops to the $42$-bit
+\[
+\texttt{3925048663003},
+\]
+$1.050$ seed-bits per message-bit --- essentially capacity (the excess
+is the padding zero and the $+1$ in the modulus). Read backwards, the
+same identity is why nothing beyond the seed can ever be communicated:
+the letter stream is a rate-$1$ recoding of the seed's binary digits
+through the carry transducer; the channel runs at capacity before you
+have said anything.
+
+\subsection*{The information paradox}
+To survive, the stream must \emph{look like} a random source of about
+$1.4$ bits per letter (the calibrated entropy ceiling, less the
+Legendre tax $t^*$ once the bias exceeds the free basin
+$\varepsilon_{\rm nat}\to0.1397$), with near-maximal factor diversity
+in every banded window at scale $p\approx\log_2Y$, forever ---
+repetition rigidity tolerates nothing less. Yet its true information
+rate is asymptotically \emph{zero}: finite seed, infinite output. By
+the completeness theorems of the faithfulness note, the statistical
+tests available to the dynamics are exactly the finite-shadow algebra;
+so a counterexample is a pseudorandom generator engineered to
+\emph{fail precisely one named test} (the chosen non-coboundary
+character, where it must show constant bias) \emph{while passing all
+the others} --- built not by a cryptographer but by carry propagation.
+The budgets are quantitative: bias up to $0.1397$ is free; every
+structured ghost channel combined supplies at most $R=0.0882$ bits per
+letter of the $0.415$ needed ($\le21\%$ efficiency); the rest must come
+from the unstructured remainder where no finite certificate sees it.
+
+\subsection*{How such a word would function}
+A self-feeding stream cipher. State: the binary tape of $x_n$.
+Output: the $v_2$-readings at the bottom. Update: multiply by $3$,
+propagate carries upward, truncate what was read. The opening
+$0.63\log_2x_0$ moves are the composer's; afterwards the machine's
+``randomness'' is the binary digit stream of $3$-power multiples of
+its own past --- it reads its exhaust as fuel. By the round chain,
+each life-or-death reading is $v_2(3^\ell m-1)$, so the functional
+requirement is that \emph{the powers of $3$, in base $2$, along this
+one orbit, are non-normal in a precisely coordinated pattern}. That is
+the entire miracle, localized --- the regime where mathematics has
+only logarithmic digit bounds (Stewart), and exactly where the
+program's wall stands. A counterexample would be a finite phrase whose
+forced elaboration is an unending, never-self-quoting, undetectably
+biased improvisation: a message that continues writing itself after
+its author has run out of ink.
+
+\subsection*{Play with it}
+Spell any ASCII message into an orbit and read it back
+(from the project root \texttt{shadow\_frontier/}):
+\begin{verbatim}
+python3 - <<'EOF'
+import sys; sys.path.insert(0,'search')
+from frontier import realize
+
+def spell(msg):                       # naive: 0->b=1, 1->b=2
+    bits = ''.join(f"{ord(c):08b}" for c in msg)
+    word = [1 if c == '0' else 2 for c in bits]
+    return realize(word)[0]
+
+def spell_kraft(msg):                 # optimal: letter b <-> 1^(b-1) 0
+    bits = ''.join(f"{ord(c):08b}" for c in msg) + '0'
+    word, run = [], 0
+    for c in bits:
+        if c == '1': run += 1
+        else: word.append(run + 1); run = 0
+    return realize(word)[0]
+
+def read_kraft(x, nchars):            # integer -> message
+    out = []
+    while len(''.join(out)) < 8 * nchars:
+        t = 3*x + 1; b = (t & -t).bit_length() - 1
+        out.append('1' * (b - 1) + '0'); x = t >> b
+    s = ''.join(out)[:8 * nchars]
+    return ''.join(chr(int(s[i:i+8], 2)) for i in range(0, len(s), 8))
+
+print(spell("GHOST"))            # 60822829639107739  (56 bits)
+r = spell_kraft("GHOST")
+print(r)                         # 3925048663003      (42 bits)
+print(read_kraft(r, 5))          # GHOST
+EOF
+
+# render the four-panel candidate image of your message-orbit:
+python3 search/candidate_image.py --seed 60822829639107739 \
+    --steps 40 --out viz/cand_ghost_msg.png
+\end{verbatim}
+Things to try: longer messages (cost $\approx11.8$ seed bits per
+character --- \texttt{spell} of a $100$-character message returns a
+$\approx1180$-bit integer, instantly); watch the height panel during
+the scripted prefix (your bit pattern \emph{is} the drift: letters
+$1$ ascend, $2$ descend, so the orbit's silhouette draws your
+message's bit-density); read past the end of your message to watch
+the carry cascade take over the composition --- the letters after
+$8\cdot|\mathrm{msg}|$ are the automaton's, not yours, and (the
+$(3/4)^D$ law) a random message's orbit takes a letter $b\ge3$ within
+a handful of steps of being left to itself; try to compose a message
+whose forced continuation survives long --- that is exactly the
+champion-hunting problem, and the house always wins.
+
+We played the game (\texttt{search/message\_champions.py}). Over the
+$44{,}000$-word English dictionary the champion is \texttt{bopped}:
+$48$ scripted letters, then the cascade composes \emph{$36$ more} on
+its own (integer $1769681963780500439019$); runner-up
+\texttt{Bancroft} ($+36$ after $64$). The best two-character message
+is \texttt{a`}: a $7$-digit seed ($4063723$) whose $16$-letter script
+the automaton extends by $+34$ --- total $50$ letters from $22$ bits,
+ratio $2.3$, i.e.\ a survival champion wearing a two-character name.
+And the law is exact: best-of-$N$ search should win
+$\log_{4/3}N$ forced letters --- prediction $37$ for the dictionary
+($N{=}44\mathrm k$), $32$ for two characters ($N{=}9025$); measured
+$36$ and $34$. The dictionary behaves like $44{,}000$ random seeds:
+there are no magic words, only Borel--Cantelli paying out at its
+stated rate.
+
+\section{Collatz Elevator Pitch}
+One-liner. "We can prove the average number loses this game. We can't prove that this particular number does — and every number is a particular
+number."\\
+
+Thirty seconds. "The rule is simple: take a number — if it's odd, triple it and add one; if it's even, halve it. The conjecture says everyone
+eventually crashes down to 1. Now, the ups and downs of any number look exactly like coin flips, and the coin is rigged downward — so on average,
+everything falls. That part is basically understood. The problem is that nothing here is actually a coin flip. Each number's entire future — every
+up, every down, forever — was fixed the moment you chose it, written into its digits. So to prove the conjecture, you'd have to rule out that
+somewhere out there is one number whose predetermined script just happens to dodge the crash forever. Probability can't do that: probability talks
+about most numbers, never about that one. It's the same wall as: we can prove almost every number has perfectly shuffled digits, but nobody can prove
+$\sqrt{2}$ does — even though $\sqrt{2}$ is sitting right there, fully determined."\\
+
+The twist, if she wants one more floor. "Here's what makes it maddening — and what the last year of work actually showed. We've cornered the
+hypothetical escape artist. It can't follow any pattern: we proved that if its moves ever repeat, even once, in the wrong circumstances, that
+repetition snaps shut into a loop, and all loops are dead. So a survivor would have to move in a way that's indistinguishable from pure chance —
+never repeating, perfectly balanced on the knife edge between rising and falling. But it also can't actually be random, because random walkers
+provably crash. It would have to be a perfect impostor: a fully scripted number flawlessly impersonating chance, forever, while hiding a secret bias
+it needs to stay alive. We're fairly sure that impostor can't exist — being biased and looking unbiased pull against each other — but proving a
+specific, predetermined thing can't perfectly imitate randomness is something mathematics doesn't yet know how to do. That's the whole obstruction,
+in one sentence: we can beat every strategy, but we can't beat 'no strategy.'"\\
+
+A note on your original phrasing: "deterministic numbers that behave totally randomly" invites the response "then they crash, like random things do —done!" The fix is to put the burden where it really sits: deterministic numbers that we can't prove aren't perfectly disguised as random. The casino version also lands well: "We've proven the house always wins on average. The conjecture asks us to prove no individual gambler beats the house forever — when every gambler's every move was decided before they walked in."\\
+
+\appendix
+\section{The 120 candidate words}
+Alphabet $\{1,2,4\}$, length 240, row-wrapped at 60 letters.
+\begingroup\ttfamily\scriptsize
+
+\noindent\textbf{\#1} (mean 1.583, $|D_3|$=0.214):\\
+111411211121121111112114421114112222111122212112122212112221\\
+112221122411212122222121212111211111121221222111411112211121\\
+222111111112422222211111121211411212111214221114142121111141\\
+211211412222121111111122222121141212112214111211111114422241\medskip
+
+\noindent\textbf{\#2} (mean 1.579, $|D_3|$=0.214):\\
+222222222222222111111211211421111211421111221222221114241211\\
+111112412111211422111141112111122112212212111111121211111211\\
+212222111212111114221424111211121411211144212111114121114221\\
+211211111111122121111121211221121211141121141242222122222111\medskip
+
+\noindent\textbf{\#3} (mean 1.579, $|D_3|$=0.214):\\
+222112111112112421221112111211112121221112111121121221144412\\
+422222211122121211111112111111121141212111222422214111212111\\
+112411112112224211112111211122121122111124112111224111121221\\
+224122114112111122122412112421122212111441121112112121111122\medskip
+
+\noindent\textbf{\#4} (mean 1.583, $|D_3|$=0.239):\\
+111111111111111111111111111111111111212221141142141221114212\\
+111421141112214212421122114411224111121112212122112222221111\\
+111112221221121111111111121421121124112212121142244122121211\\
+121411412211121111211221111422424421212112121142112221121111\medskip
+
+\noindent\textbf{\#5} (mean 1.592, $|D_3|$=0.220):\\
+111111111111111111111111111121121111412414211121212411112242\\
+121121121121211114211141222111242122111211222111111111122111\\
+221222112412112111422412112222244212121411111124111221221212\\
+212211211411111122112142111122211122224114212211221214211224\medskip
+
+\noindent\textbf{\#6} (mean 1.579, $|D_3|$=0.215):\\
+222222224222222421121111141242121141122122222111112112241221\\
+111121121111111111111221111122222421114212214211111112422221\\
+111112221111112111222214111122221121211242111111411121211222\\
+111112111112111112211221214211141122121141214111121211212112\medskip
+
+\noindent\textbf{\#7} (mean 1.592, $|D_3|$=0.215):\\
+121112111211212121111224121112121411212114112411221242222211\\
+221221111112211111221212224214111211122112111222111211112112\\
+212422141111221412421111222214112142112111121212111112211111\\
+111141212222242111111221211221111212421212114112211222141211\medskip
+
+\noindent\textbf{\#8} (mean 1.579, $|D_3|$=0.216):\\
+122111111111212112111114112122221111121111211111211142211414\\
+222221141211111421222112121111112114122121211122121211421121\\
+412121124112211112422112221111111411421211122222411112111221\\
+214122121114112111211221141224111112112112412121221211222221\medskip
+
+\noindent\textbf{\#9} (mean 1.579, $|D_3|$=0.229):\\
+222222222222224222222222222222222222222422211122211221144111\\
+121121122111221112211111121114212411112221112112111122241111\\
+241212121141111121112111121221111122111211114121212114211111\\
+111122112211111121111114224212112112111122111111111112112421\medskip
+
+\noindent\textbf{\#10} (mean 1.579, $|D_3|$=0.233):\\
+111112111222121222121211114111414222441214211212124111122211\\
+111111111121121421111411122221211224211422141122144142111121\\
+142141111212211111212222411111111111111122422121212211111111\\
+111221422111212111111111142211121111212111211211121114122221\medskip
+
+\noindent\textbf{\#11} (mean 1.579, $|D_3|$=0.229):\\
+222222422222242222222112211221241221221112211142211112122112\\
+111112111211212111121112211211211221122111122241121211241141\\
+121211114211121121122111412121211214222111112112411211222121\\
+224221212212212112111421211121412211111112211111111212211111\medskip
+
+\noindent\textbf{\#12} (mean 1.579, $|D_3|$=0.216):\\
+422211212114121122244111122221112411221221112121112441124421\\
+112222111112111211122121112212212212111111111121242212112122\\
+114122214121111111241241111211411212111111141112221141211212\\
+211112111211111111222421121114211111212212121121111212211221\medskip
+
+\noindent\textbf{\#13} (mean 1.592, $|D_3|$=0.233):\\
+111111111111111111111111111111111111111111111111222212111121\\
+122124214112211111112211111222122141114421122211212442114111\\
+121241421122224122111422121211222421122114421142422121221111\\
+211124144212122112121212221112111241112111121121114212122141\medskip
+
+\noindent\textbf{\#14} (mean 1.579, $|D_3|$=0.215):\\
+242222222242222222111111112112211111111111111111221121224211\\
+211121212222112122121412112122112122121121212111121142111121\\
+212111221114111121121244122211211122111122124124112112222212\\
+211211111111211214114111112124111224141124122121211111211411\medskip
+
+\noindent\textbf{\#15} (mean 1.592, $|D_3|$=0.216):\\
+111111111111111111111111111111111244111221112111112112211221\\
+121221121141241214211241221111111224121122222211111222211122\\
+122212222142121212142222241121411121121112221411414111122111\\
+211211221121242112114124211211224114212222211141122222111111\medskip
+
+\noindent\textbf{\#16} (mean 1.583, $|D_3|$=0.214):\\
+212214111112111212111112122111212111121122414224112111221122\\
+241122142121211111124121124441122122111111122212124222211214\\
+211121421111112122111124211221211412111111221122111111121222\\
+114121211411211111124122212122121111212121221212112111211122\medskip
+
+\noindent\textbf{\#17} (mean 1.592, $|D_3|$=0.215):\\
+111211212242121222211221222111112122421112112112222114111212\\
+211111242122412112112121112211141122141121124221112221211411\\
+411111421211221112112211112211121111111221221121221121114112\\
+212221111111114111411211214111111222112124211121122242421222\medskip
+
+\noindent\textbf{\#18} (mean 1.579, $|D_3|$=0.218):\\
+222222224242211124111122122121141122122112121221122114241112\\
+111224211221112121114111121211411111222121121212412111121222\\
+121141211112222211121111122114124141122111221111212212221111\\
+212214221121121111212121111112221114211211122111121111122111\medskip
+
+\noindent\textbf{\#19} (mean 1.592, $|D_3|$=0.220):\\
+112411111211112121112411212111212211211111412211111211112221\\
+121212111212212112121114111111112141122122442121122112222112\\
+211414211141112112212244111111211211112112221412411141212222\\
+111121122124411212111122121241121241121214242212112211111111\medskip
+
+\noindent\textbf{\#20} (mean 1.579, $|D_3|$=0.260):\\
+222222422222222222222222222222222212122111112211111221124112\\
+211112112211224121114111122211212212112221111111412122212212\\
+421114212124221212112112211111121122111112211122124221111211\\
+121211111121222121111211111111111141121112411212221222121111\medskip
+
+\noindent\textbf{\#21} (mean 1.579, $|D_3|$=0.272):\\
+222222222222222222222222222222222121211112212211121122222121\\
+111111221211211112221111211112111112221112122111141121414121\\
+111211211121422211211212121122421212211112414212111121121121\\
+121121112111111122121211221121122212222124412212111111412122\medskip
+
+\noindent\textbf{\#22} (mean 1.592, $|D_3|$=0.220):\\
+111111111111111111111111111211112242124211142124122111112241\\
+221114214212211122221221414421121112221121141222111211112212\\
+114111112111411212111121111224411212111221121222421112111114\\
+121111121211212124242212121241212211122411111212122122211212\medskip
+
+\noindent\textbf{\#23} (mean 1.587, $|D_3|$=0.228):\\
+142222112411411141112111121121122414422122111111211211222412\\
+222121111211221211111211122114112121214111111211111221122122\\
+124221212111111412142112112221111212111114121112421211112112\\
+122411111111111111121111222221111224244111241142141111122111\medskip
+
+\noindent\textbf{\#24} (mean 1.587, $|D_3|$=0.246):\\
+111111111111111111111121142122111111111111111111122122211412\\
+121212122414211411111111214212211411121124212122222414114212\\
+211414122212111221211121112111241111111221142111211112122141\\
+212111142121111214124412121221222112221411121421141114211112\medskip
+
+\noindent\textbf{\#25} (mean 1.592, $|D_3|$=0.222):\\
+111111111111111111111111111111242212211112222112242111111411\\
+121112221221112421142211241212122114111121122124112221241421\\
+221112412222221212211122224224211212124211214222221211111122\\
+211111121211221122122121112242221211122221111111122122112211\medskip
+
+\noindent\textbf{\#26} (mean 1.592, $|D_3|$=0.242):\\
+111111111111111111111111111111111111111111111111111121111111\\
+221222221111122142241112242111114111111221112144222421121124\\
+214244121121122112141121212241411421221111411122211122141211\\
+112112222442112212212412211111114124222122121141242212211211\medskip
+
+\noindent\textbf{\#27} (mean 1.579, $|D_3|$=0.222):\\
+224222222222222222222211112221111212111211112111111121111111\\
+122211221242222122121111111112214111212221211111421112141422\\
+411121121111111121211222411411221122211111111122111212112112\\
+221424122222421221111111111411112142222111111211422212121121\medskip
+
+\noindent\textbf{\#28} (mean 1.592, $|D_3|$=0.214):\\
+111111111111111111111111111111211144112141112121112111121122\\
+411214112111222122112212212222222422122412111212212112412111\\
+112112121421211211141112211124211241122421222221122112122121\\
+121211122211112112144241211122442221121211112212111412211212\medskip
+
+\noindent\textbf{\#29} (mean 1.587, $|D_3|$=0.215):\\
+112112414211111111212422111111111112111222111411211244211212\\
+412112121222112122221211221211112211114211221222141212121124\\
+111211112422112111242412111211122211111222121112212111121112\\
+112212121211111442114414211211212112114211221212121222111111\medskip
+
+\noindent\textbf{\#30} (mean 1.579, $|D_3|$=0.260):\\
+222222222222222242222222222222222222222214111121121111112211\\
+221111111211111241112221211224142122121221141121211212121122\\
+111111112222111211121111111111121111111114422212121214141221\\
+212211211211122111111112121211121122224122121111122211222211\medskip
+
+\noindent\textbf{\#31} (mean 1.592, $|D_3|$=0.214):\\
+111111111111111111111111121122112211122114211122122222221214\\
+212222111112121211122212112212222211111112212214124121121111\\
+141121112111141114211442224211222241211111412111211441122221\\
+112221421211111121112211242111224111122122412211222121421111\medskip
+
+\noindent\textbf{\#32} (mean 1.583, $|D_3|$=0.239):\\
+111111111111111111111111111111111111112111124112211421214211\\
+241122242112114144211221211112111221121211121222112212122112\\
+112211112111114121142142122114224221211214111221212111412212\\
+221111112141221112111411444111421221241122111121112221224111\medskip
+
+\noindent\textbf{\#33} (mean 1.579, $|D_3|$=0.218):\\
+421241222121121121112121121222111121241111111122212112112241\\
+222111121111112141221124222122112111211411111222112211121111\\
+111111212211111122111221122221244111141242121122112214221112\\
+121221211222212111221112211114212222211112422211111111124412\medskip
+
+\noindent\textbf{\#34} (mean 1.587, $|D_3|$=0.217):\\
+114111211111111411112144142414111211211122111122211122111122\\
+112111222222211221122121212211221122111111112111124211221211\\
+112412122121222224122421211111111214111221242211211212211412\\
+211221211212111211141111111111111411421411214222211121421121\medskip
+
+\noindent\textbf{\#35} (mean 1.592, $|D_3|$=0.214):\\
+111111111111111114122211121112121421442122121242212121241214\\
+112112122421122111121411241222212242111221121222241111212122\\
+111111121211212141212212112412412222111111411221112122241221\\
+222111122111111211121112112241211222111112124111121112111111\medskip
+
+\noindent\textbf{\#36} (mean 1.592, $|D_3|$=0.216):\\
+111111111111212122221212111112121221142214112122222121121211\\
+112112112212111111211412114212111221121141111114111121124211\\
+111142112211422122114111411224211112124141221422221124214121\\
+212411111122112121111211411112122122122211122411212211212211\medskip
+
+\noindent\textbf{\#37} (mean 1.579, $|D_3|$=0.220):\\
+222222241111111112121124422121211111121111111114121212411224\\
+124211111211122121212111422111111212111111111122112414112212\\
+112211214211121224211122121111111111212412411111142411211111\\
+222121112242112241221111222212411112121112241211221111211121\medskip
+
+\noindent\textbf{\#38} (mean 1.592, $|D_3|$=0.225):\\
+111111111111124211211212112221221211112411212111121112411112\\
+121222122442211222114242211211111222121141111211221211122142\\
+141214442111124124224121121211121421214112111221111111241121\\
+221111141112111211121111211111112211221142221111111121214112\medskip
+
+\noindent\textbf{\#39} (mean 1.587, $|D_3|$=0.221):\\
+224111212221141111112241222111411211111111411212111241211211\\
+111211122221214111142211411221122112212111212212111112111111\\
+241411211121242121211142222111114121121121111212121121111111\\
+144221211112124122122111222111211211142212121111224442112211\medskip
+
+\noindent\textbf{\#40} (mean 1.579, $|D_3|$=0.218):\\
+222222222221141122111111214111211112111112111211122241122111\\
+112121411111224111211112222122112211122112112212111412142212\\
+222122122221222112111121114112221121211112141111221122211411\\
+121111211212411412212212212121211411221441211111111242111212\medskip
+
+\noindent\textbf{\#41} (mean 1.592, $|D_3|$=0.225):\\
+111111111111111111111111111111111112211211111122141221412211\\
+211112221112141221122111122211111112211121121421241424241211\\
+422121111141111114111124111212121222111222122214122221221212\\
+242121224111421442212111112221112124111141212242111112412212\medskip
+
+\noindent\textbf{\#42} (mean 1.579, $|D_3|$=0.238):\\
+222222222222222222222222222221112211141121111111141124121111\\
+121241112411122112121111111211121121111122211112112212112121\\
+211114121111112211112212212121211121211121121211111121221111\\
+212241112411122122212211112211124222114112121212242222212441\medskip
+
+\noindent\textbf{\#43} (mean 1.579, $|D_3|$=0.215):\\
+222422242221121224211214141211211124411212111112111124111222\\
+111112221111222412211111111112121211421121111212112224214221\\
+221111212111122122112121111211112122111122212211211111122214\\
+212241211211111221212111121121142211111114211111212221412121\medskip
+
+\noindent\textbf{\#44} (mean 1.592, $|D_3|$=0.215):\\
+111111111111111121112212211221111142111221111224211121211411\\
+422211112211111222442111112211112122412111212221412211422211\\
+112214211221111211112212241121211221221121122121112111121214\\
+112112111121411112222114122221121212221224411442221222112112\medskip
+
+\noindent\textbf{\#45} (mean 1.587, $|D_3|$=0.217):\\
+121121122421221114141111111111212122411221111111111211112111\\
+122112222211211212224111241141222241242141211221121221421412\\
+111111122212212111422111121221112112114121211112222222211412\\
+111111112212121121111121214111241111141121222112142211111141\medskip
+
+\noindent\textbf{\#46} (mean 1.579, $|D_3|$=0.215):\\
+222242222222222222222222121111121111211214221114411221111112\\
+124111111112121111121112222111112122121121111221111224122114\\
+211121144411111421221112222111112111112122121121112222211111\\
+214112141241214112114211112121211211121142112111112111121212\medskip
+
+\noindent\textbf{\#47} (mean 1.579, $|D_3|$=0.229):\\
+224222222222222222222422244222222212211112411114411421111111\\
+111121211211111241412111112122121211112221121211211222111211\\
+111411121211122111111221212222112211212112111111111212211111\\
+121421121122212242111222212222121221111111111121112121121411\medskip
+
+\noindent\textbf{\#48} (mean 1.579, $|D_3|$=0.215):\\
+242222222421221112111111111212111244114111111122422121421112\\
+211121222212221241112112212212212112121221212421111141111211\\
+121414111111111112111411211212222142121112122112122212111221\\
+242421221211111111111112222111122211211114112111112112212112\medskip
+
+\noindent\textbf{\#49} (mean 1.592, $|D_3|$=0.215):\\
+111111111141121142222122114411211221421214242121121244211111\\
+212221121121121221421221141121211121221212112222221212111211\\
+221111121122111111112112124111211122111112212121112121111122\\
+222211112114121222211442142122211111241111222241212121111111\medskip
+
+\noindent\textbf{\#50} (mean 1.592, $|D_3|$=0.216):\\
+122112121421111242121122112121211221212221421421111121111121\\
+141221111141421111222122121412122111114411211111111111121221\\
+211144121112111211212211221122221211412121111111121114111212\\
+121411242124212212122122124112211114121112112122421111221211\medskip
+
+\noindent\textbf{\#51} (mean 1.579, $|D_3|$=0.229):\\
+222222222122124211122412221122112112111221122214122111112112\\
+211124411211121421112111411112211112224421111111121122211121\\
+212122121111122222211122121141221222112122111211211122112221\\
+111112122221141114114112121111121411222121121221122111212112\medskip
+
+\noindent\textbf{\#52} (mean 1.579, $|D_3|$=0.248):\\
+222422222222222222222222222222222222222122111211122111112121\\
+211122211111112111241111122221121111111222111121121122111211\\
+242111111122112122421222112442112414121111221112211121111111\\
+411112212211121211111124112211211212114411211121121121221121\medskip
+
+\noindent\textbf{\#53} (mean 1.592, $|D_3|$=0.218):\\
+111111111111111114212111442211121112121121142122141111121111\\
+412122121422222222121111212112122222214111122121211141122212\\
+214411114241111121422111221212111212111212121241111222111212\\
+111212212112221121224222212122114111211122122112221222111211\medskip
+
+\noindent\textbf{\#54} (mean 1.579, $|D_3|$=0.215):\\
+242222224422222244222222222242111112122211111112111111111142\\
+211211112122221112121111142112221141111121122122112111122111\\
+211242111221211111121211142121111141212121121111211111221122\\
+111144221221211142211112112111122211111221121114121111211421\medskip
+
+\noindent\textbf{\#55} (mean 1.592, $|D_3|$=0.233):\\
+111111111111111211441111414121422112121112211112122111211111\\
+221121211111222121111112211211214211122412111122212211141112\\
+211112142112121241112214224112411221241211112112112111212112\\
+221141111242241212141211111411211424222121122114114111121121\medskip
+
+\noindent\textbf{\#56} (mean 1.592, $|D_3|$=0.279):\\
+111111111111111111111111111111111111111111111114111242124112\\
+241122111111121121142111114121224221111122121244211112111141\\
+442122221411121121122112142112422411114211214211212411112411\\
+211111122212122122141211111221214412211212211441411111211142\medskip
+
+\noindent\textbf{\#57} (mean 1.579, $|D_3|$=0.215):\\
+222222222211214112211211221111111211141122212224211211121111\\
+111211421111222221121241222122141121121241111112111211241222\\
+214122112112141111111112142112421111122121411121222141211211\\
+122112111221422121111142222124211221121121112111212111111111\medskip
+
+\noindent\textbf{\#58} (mean 1.579, $|D_3|$=0.218):\\
+222222222222211111212111444121114121122121211112112211241244\\
+122111411112112111211211111111212221214212211112212111441112\\
+221121112211124221121122412221211111111142121112421112412112\\
+121121122121112111122121211222112211122121112121122112221111\medskip
+
+\noindent\textbf{\#59} (mean 1.579, $|D_3|$=0.238):\\
+222222222222222222222222222222222222222242222211221111112211\\
+112112122112112144411211211114121241112112212111211212121111\\
+112421114211422211211122122111112112411121211412111111121212\\
+111112122111111211111421111221112111211111114211211121121211\medskip
+
+\noindent\textbf{\#60} (mean 1.579, $|D_3|$=0.214):\\
+222422222222222211221112421112111241212211142111211211141221\\
+111112112121411221111111112241211114212141141111122111141112\\
+111211212211414112111441221212111212112211124212221111122221\\
+111242112112111112121111211412111111221111122211221222221211\medskip
+
+\noindent\textbf{\#61} (mean 1.579, $|D_3|$=0.238):\\
+222222222222222242211111111121141111212112221114242121111111\\
+121122112124211414221111222221112211111111212211111112112221\\
+212221421211112212221122122111121111111112214221112211112222\\
+212122221211211121142212212144122111211211122111421121212112\medskip
+
+\noindent\textbf{\#62} (mean 1.583, $|D_3|$=0.230):\\
+111111111111111111111111111124122111112114212112242141411212\\
+111221222122141111121111422211412114111411212111121211212241\\
+112211412411112111224211412121121212224412242111141212111411\\
+122122111112211241121121111122111222121121211212212221114122\medskip
+
+\noindent\textbf{\#63} (mean 1.579, $|D_3|$=0.222):\\
+222222222222222222222211412141121122211221111211112241112211\\
+111221111121212214142211122111411211241112112211112142112211\\
+212114214111111121211112111141114214222221112111121221241111\\
+222122411112112112211111111112212111211122212211222121112211\medskip
+
+\noindent\textbf{\#64} (mean 1.579, $|D_3|$=0.215):\\
+222222222222222222222211111141111214121141111121212241211112\\
+211121121111214211111141222122121111144111111114112111242112\\
+211111412211221141122211121121411142112112112211111221212211\\
+221212112112111121111114112422112211212211121422111212221211\medskip
+
+\noindent\textbf{\#65} (mean 1.579, $|D_3|$=0.222):\\
+222212221121211111141211214111122212111111212112122122122211\\
+111242411242121112211121211111112211121121222222112111212211\\
+112112122112212212211111221121222214112111212114122121211211\\
+142121421114112212222222121112411211211114142211211111441221\medskip
+
+\noindent\textbf{\#66} (mean 1.592, $|D_3|$=0.216):\\
+111111111111111111111111111111111111111111111212121122111111\\
+221122212412242112211112111211111221222411142221212112224211\\
+124112411211441121121112224214121141111221122222212121212122\\
+222211212114241212442421121112121421211124211242221212112211\medskip
+
+\noindent\textbf{\#67} (mean 1.592, $|D_3|$=0.215):\\
+111112112111411111122221212111411411121121111121212411412221\\
+122222111212214114112212122221211211411212112411211122112212\\
+214111214111221221112141112111121211211221224121411122211121\\
+412111144211212111212412211212122212111212122211222111211222\medskip
+
+\noindent\textbf{\#68} (mean 1.579, $|D_3|$=0.216):\\
+222222222222242242424111212111121241221144212112114111111221\\
+212112121111111244212112212222211212111211121211211141211112\\
+111212111412212111141211121111111221221112211111112112411212\\
+122121111114111111144112211111111224212112124111222111112111\medskip
+
+\noindent\textbf{\#69} (mean 1.592, $|D_3|$=0.216):\\
+111111121224111122121111411111221211212224112221222221142111\\
+111114221211242212141122224242211214242111221111221211222111\\
+141111112121212211221111121221111221141111112422121112111111\\
+121241122211214111111411122421121112111412121121121111421212\medskip
+
+\noindent\textbf{\#70} (mean 1.592, $|D_3|$=0.216):\\
+211142121122412224111224112112112121121121211211111412112222\\
+111221112121412122121211111112241121211212121111122111214224\\
+112221121211212121142211222111211211411142221112224111111111\\
+124122121114121111122121221121112144211111144224121111111112\medskip
+
+\noindent\textbf{\#71} (mean 1.592, $|D_3|$=0.214):\\
+111111111111111112211214121421112122112211114122144221122222\\
+114414412424211222141112112121211111121114212221112221212211\\
+122224211221211121222212411111411211221112112111121211111222\\
+211212211214212121111211122112124121121112214121211121111112\medskip
+
+\noindent\textbf{\#72} (mean 1.579, $|D_3|$=0.214):\\
+242242222212211111411121111241121121121212211221111221212121\\
+224411114221122111224111111212121111211212114212121141242111\\
+212111211222112221412241111211111212214221212112122111122121\\
+122212212121211211111211121411211112111224111111112114111114\medskip
+
+\noindent\textbf{\#73} (mean 1.587, $|D_3|$=0.221):\\
+121141111122411121121124221121212211411222111121111124214211\\
+122221111111122121112121412111441112212111121211111221212121\\
+112211111112412421211222122111114121124111111111211121121241\\
+211122242214111122411211211121222141212122241111221111411241\medskip
+
+\noindent\textbf{\#74} (mean 1.592, $|D_3|$=0.215):\\
+111111111111111111121221121214222221141111221212112121122111\\
+111221221141242112222111122122121211212224121122221142212212\\
+212221221112121111112224212211111111212121212111112114244142\\
+221411211124111211411112111111122111141224221222211411211124\medskip
+
+\noindent\textbf{\#75} (mean 1.579, $|D_3|$=0.215):\\
+221124111421212121212111222211111112421211212121121141221211\\
+212111412114111121211112114112124121124111121121221221224412\\
+221111222211112122122111111212121222221141112111422221111211\\
+114211221121121212212111212212412411212111121221121111114121\medskip
+
+\noindent\textbf{\#76} (mean 1.579, $|D_3|$=0.225):\\
+222224211122141112211111242111111121112112124111111214111112\\
+421111121111212121111122412111214212121112111111112221122122\\
+211122121221211141121112422124211124112211211111111112112414\\
+211141212112111112111121222121414221111211221114412214421112\medskip
+
+\noindent\textbf{\#77} (mean 1.583, $|D_3|$=0.241):\\
+111111112222111211111211211112221211414122242142222221242142\\
+221122114124221212122112111124121112121211121121111121222221\\
+121122112121142222111422221111241111211211122111111221221122\\
+121221221124212111212112212212111221221112212111122121212112\medskip
+
+\noindent\textbf{\#78} (mean 1.592, $|D_3|$=0.215):\\
+111111111112112111212221144221122221222222111112112212111412\\
+112221122212114241411112221211112111411121244111112112222111\\
+221222121121211121122214412211111111412122221111121222212222\\
+111122412111221112111121121111422122214214111122111114411211\medskip
+
+\noindent\textbf{\#79} (mean 1.587, $|D_3|$=0.221):\\
+141211221111111421221212111212112222111211111111141111111124\\
+112114142221221111121122142122221211121122111111114414124222\\
+111111241121411121112211111124211412111142111221211122112112\\
+124112141112221112212122112111241141112121221221121111222242\medskip
+
+\noindent\textbf{\#80} (mean 1.587, $|D_3|$=0.217):\\
+111112144211112211141212112111211222111122121211121221111121\\
+211221111121414212212111422142212111211211121122112121122142\\
+121112212212122221141222212121112111111221241111114211122242\\
+122112242221112411142121212112112424212121112211121111121112\medskip
+
+\noindent\textbf{\#81} (mean 1.592, $|D_3|$=0.225):\\
+111111111111111111111241411112222112141212121111412114211421\\
+112212111111121121121241211111224241111111221142112111212141\\
+222211211121142211122241112422211111114122112122124122211112\\
+111112121112221211224114211124221242122214211111121412211121\medskip
+
+\noindent\textbf{\#82} (mean 1.583, $|D_3|$=0.214):\\
+212112124241211112141121211212211211212112124221111111121214\\
+224111211121124412221122122111222112121122141142214112424421\\
+124211221112111112112224111121121212111221112111112112212121\\
+111111111221221112141122111211112221111122112241211221221111\medskip
+
+\noindent\textbf{\#83} (mean 1.592, $|D_3|$=0.215):\\
+112212111124212112211211111211211111411221212122211111111122\\
+221111224111222212221222121111212222112112111422421441221212\\
+241112221221211121414122442221112241111211212112211112111421\\
+411112121121121141411111221212214112112121111112221112121111\medskip
+
+\noindent\textbf{\#84} (mean 1.592, $|D_3|$=0.218):\\
+122111111121141121122212142221142212112221111212122121211211\\
+121211112112122421411111141121242211112122221111211144112242\\
+121111111112212112212222212211441221111121222122111411111214\\
+211121214221142111212111211121141121111222121122222221112221\medskip
+
+\noindent\textbf{\#85} (mean 1.579, $|D_3|$=0.222):\\
+212122441122221142221221212112111112111121114141141211111122\\
+122121111121121221211211211212211211412221211211121122221211\\
+222124212211211121121124121214111122124111122112212111112212\\
+441221221212111122121224111212121221212221112114121212111111\medskip
+
+\noindent\textbf{\#86} (mean 1.579, $|D_3|$=0.238):\\
+222222222242222422222222222211221111212241212211121242112214\\
+112111111111111211221421111112211121111112121121412221111142\\
+211221111112211112111212111214122121212112111122121221122112\\
+212122221111411424212211212112111112222212121121114111112112\medskip
+
+\noindent\textbf{\#87} (mean 1.579, $|D_3|$=0.229):\\
+422222222222222224222422221422221112221212111211211122111412\\
+111221112111111422111221111112112411211112212241111111121111\\
+112122211111111111111141111224111211221211111112211211242222\\
+221122221111112111211241421121221122122242211112121212211221\medskip
+
+\noindent\textbf{\#88} (mean 1.587, $|D_3|$=0.227):\\
+242141212121121212141211141112221212111112122112121212122222\\
+121112221111211111121241211121112212211111111211112112122121\\
+121242122412212111212122211111122121222211212421212121221122\\
+112224211112222121244222111112141412111111211422111111124122\medskip
+
+\noindent\textbf{\#89} (mean 1.579, $|D_3|$=0.218):\\
+422222222211411121122111212121122111111121211111111122122121\\
+121122211212122122211112412112111411211421111211212111121114\\
+241221111122111411111224141121211121111242221222222212122242\\
+211221111211211221111111222112111121224111421411124122221112\medskip
+
+\noindent\textbf{\#90} (mean 1.592, $|D_3|$=0.216):\\
+111111112112121114212212121112122112211121211112142211142111\\
+211122111124412111222214212111111112121121121142211112421112\\
+111121212212222121224142112211121212121212121112111411421211\\
+111121141112212121111222221221411411112244142112111241224111\medskip
+
+\noindent\textbf{\#91} (mean 1.579, $|D_3|$=0.216):\\
+422222422221214111212112121214111211114111212111211111211112\\
+112112121221241121112141221212111111111112112224111211122212\\
+124412214142114412121121111112412211121111122221221212111211\\
+221221111112412211111111211122112111112212114121114214121222\medskip
+
+\noindent\textbf{\#92} (mean 1.583, $|D_3|$=0.225):\\
+111111212222111221221141121122112242122221111124221211112112\\
+124111222411211241121122112111111112122412242211111111112212\\
+211121112212121112112111122121112121222422222222211122121212\\
+112112112221241242421141211112111111221111121242111241211221\medskip
+
+\noindent\textbf{\#93} (mean 1.592, $|D_3|$=0.220):\\
+111111111111111111111221242121111114141212221211112112212111\\
+112214111121221111112221241211211112412112121212212122112122\\
+442421122111421124112121111221121112112114111244114111124122\\
+221112111211222122121211424212242121411212111411122112122111\medskip
+
+\noindent\textbf{\#94} (mean 1.579, $|D_3|$=0.214):\\
+442222222222222422412111111111111211122111121124142112211211\\
+112112122121224212122411211112211122124212112111411121111211\\
+141242112111112122111122241141211111241221111111111142111112\\
+222111221111121211121421112122212211112112111121412212112211\medskip
+
+\noindent\textbf{\#95} (mean 1.579, $|D_3|$=0.238):\\
+222222222222242222222422222222222222222211211111111112212121\\
+241111112111112112122111241121121111121421211211212111211221\\
+111241222211111411122122111111422241211211112121121111111112\\
+211112212221111411122122211112422241111111112111222412211111\medskip
+
+\noindent\textbf{\#96} (mean 1.579, $|D_3|$=0.238):\\
+222222224222222222222212112242111121111212112124121211122122\\
+221122221211112111412211111111214112211122112121221111221112\\
+121114122114111122111211221111222112124141211212124221211141\\
+122212111111121124122111112222121121111111221121112421122121\medskip
+
+\noindent\textbf{\#97} (mean 1.592, $|D_3|$=0.233):\\
+111111111111111111112114142221111211221112222111112111142412\\
+211211421421114212121224111422124111212421114221122212211112\\
+112211211111112112121222111211114121211222214121411111211221\\
+121411111222141111112221122111141121141211241121224411112411\medskip
+
+\noindent\textbf{\#98} (mean 1.579, $|D_3|$=0.229):\\
+222222222222222222222211114121111112211122122211111112121221\\
+121211142211211122111141222122111122111211111211121211111122\\
+111212241411111111412222221211111211111212112112222114111124\\
+124121222411211211112422412212114211211122111224112111212212\medskip
+
+\noindent\textbf{\#99} (mean 1.592, $|D_3|$=0.218):\\
+111111111111111111411221141424224211111241241111221121112212\\
+122111141411211122111124122121141121111122112124422221224221\\
+122212122212121111111211222224214122211221112221122111212212\\
+122111211112122221212222111221111211122221411111121121212211\medskip
+
+\noindent\textbf{\#100} (mean 1.579, $|D_3|$=0.215):\\
+222222211114411211242211211141212211222121411121211111121221\\
+214112212122212221222122221112121421122122111244114112111111\\
+114411114112111411411111142112211221121121112121212121212211\\
+212112111111121212212111111222112221221221111211121121411211\medskip
+
+\noindent\textbf{\#101} (mean 1.579, $|D_3|$=0.218):\\
+222222222222211112122121111211211142121121211111221141241211\\
+121114111112112122111111121212411222211222112121111211122111\\
+142222112112112111411121112121242122222111142422212211421221\\
+222411121111412141212121111211112111121212112112111424122111\medskip
+
+\noindent\textbf{\#102} (mean 1.579, $|D_3|$=0.218):\\
+222222222222222222222222242222222222121211224211222122412112\\
+212121111211212111221221141121111141124211111112111121114111\\
+121122111112111111211111421121114211111111111224111244421121\\
+112211111111211121121411111211112424112211111122112121121121\medskip
+
+\noindent\textbf{\#103} (mean 1.579, $|D_3|$=0.229):\\
+222222222212111112111211122411222221121211122122111221111122\\
+122111121242112112121211121241212121121222442121112121442211\\
+211212121111111242212112112121124221111221111122211112121112\\
+121412111211212122112221112412221241211142111111121241121112\medskip
+
+\noindent\textbf{\#104} (mean 1.587, $|D_3|$=0.217):\\
+121142222121212122121114211122111122122112221412112121222221\\
+111121411211121112211411111122212111112211111121111221222222\\
+211421211211111211211112141114214112122211122111121421241221\\
+211111214122212114121211222112111114221141122121221224211141\medskip
+
+\noindent\textbf{\#105} (mean 1.592, $|D_3|$=0.229):\\
+111111111111111111111111111111212122111112122112211211411221\\
+112121111111112112211122212224211121421124212221121222422222\\
+112421212111112122211224411122222421222112111222124221222241\\
+222112241121121241112212121212421122211121121112121241122212\medskip
+
+\noindent\textbf{\#106} (mean 1.583, $|D_3|$=0.232):\\
+111111211422221221212111241111121122224114221122122111422111\\
+211122221211122112221222112112111122221211121212121242221122\\
+212122111112112211111221211112221114224211214221122112412142\\
+122141114121211211222111111211111224211122121111122111221112\medskip
+
+\noindent\textbf{\#107} (mean 1.579, $|D_3|$=0.218):\\
+242222222222122111111111122214121222111111221122111111111111\\
+121211111111421211221111114222241121211112111111111121212221\\
+222121222111121112121142211112121211412142112111221212212211\\
+112111111441221221111422221214122221112422211412222211111424\medskip
+
+\noindent\textbf{\#108} (mean 1.579, $|D_3|$=0.214):\\
+242222222222222212122121122111212112212211211112224214414122\\
+111211111121111141121111222111111122142111122111111142211122\\
+111111122222222212221141411114142111212111111112112121411212\\
+111122141441111222111112121112111111242112222111111211211141\medskip
+
+\noindent\textbf{\#109} (mean 1.592, $|D_3|$=0.220):\\
+111111111111112242124214214112211121421222121122111242111214\\
+211121211111221411414212111212421111111111221221111242142121\\
+112142212222111121111112412422111111112121121111212211211212\\
+412111111221111211121111111121211142422211412242122221112122\medskip
+
+\noindent\textbf{\#110} (mean 1.592, $|D_3|$=0.220):\\
+111111111122214211212221221211111141121421112412411211142121\\
+211111211111111112411212121111122222212411211111422221221122\\
+242222211111121142121111111121112112244211112111112121124211\\
+112212211112111111214111221421142122122124211421214112111214\medskip
+
+\noindent\textbf{\#111} (mean 1.579, $|D_3|$=0.229):\\
+222222212122121121111212112111211111112114212221221111141212\\
+124112121221211111122121221124111112221221112112111211222111\\
+122414111111112211244412122121211111211224212222112122112221\\
+112121221112211212112121212411212112211121242111211221422421\medskip
+
+\noindent\textbf{\#112} (mean 1.583, $|D_3|$=0.218):\\
+111111111112121112114122122141221112221111112111411111122111\\
+241121421211112121212411422112422111121112222144141214222121\\
+112121121222111222112111211211111111212211111121121111121121\\
+212442111411122212122112221122211112442422111211144221211111\medskip
+
+\noindent\textbf{\#113} (mean 1.579, $|D_3|$=0.248):\\
+222242222222222222221121222111222211121111142211121212111241\\
+111112212121212242111121122211122112112212121111211221111111\\
+112222112211112112122211211111422114212122112141411112211112\\
+212411211212111121122112112214122221121422212121422211111112\medskip
+
+\noindent\textbf{\#114} (mean 1.579, $|D_3|$=0.229):\\
+222222222222222222111111211211211112121212124111122411112222\\
+112222212211111211111211212111411222114124111111222112411211\\
+211214212111111111114412112221221111212114212411212111221222\\
+142212121122221212221121211212121114111211211211211112214211\medskip
+
+\noindent\textbf{\#115} (mean 1.592, $|D_3|$=0.220):\\
+111111111111111112112112111422222122122222422122112111114111\\
+222212121112111111111144111422121212141112422141242112112112\\
+121211411121221222111111241214422111222122121114121121241211\\
+122211441112112121112111211111121111421111222411422211211111\medskip
+
+\noindent\textbf{\#116} (mean 1.592, $|D_3|$=0.233):\\
+111111111111111111111111111111111111111112112112114212221244\\
+112111422124111121241222121142222121242122112121222111222212\\
+221414412114111111121212421141214214121242122111111211112222\\
+112111111112114121121112411111224222141121222124124111121111\medskip
+
+\noindent\textbf{\#117} (mean 1.579, $|D_3|$=0.222):\\
+222222221122221111411111222142112212124221122111111122241221\\
+211211211211222111211121211112111121112221224211111121211422\\
+111111121111212222411111121121122111112111214211111221121222\\
+412222112212141111121412222211111212114124211241222114112221\medskip
+
+\noindent\textbf{\#118} (mean 1.587, $|D_3|$=0.214):\\
+124122242222141112121111112121211212211112121112111121422111\\
+211221111121111112211411112221111222121111211121111242212111\\
+111221124211122111114112111212211112142112242211122221224144\\
+124221222211111421211112111124241121222221111112112122121142\medskip
+
+\noindent\textbf{\#119} (mean 1.579, $|D_3|$=0.218):\\
+222242222222222422222222222222222421121121121411111111221142\\
+111212111211121212221221121112212111221112112111111121124111\\
+111211112211114211111112111111241421224221411112222121111122\\
+141121122111111112112121141211221111112112111111141422241211\medskip
+
+\noindent\textbf{\#120} (mean 1.579, $|D_3|$=0.214):\\
+222222422224222222122411212122111121111111112121121121212111\\
+212211121121112112111111211412211221112112211122241411112111\\
+121122121211122114121121211412211111411112212111111211422444\\
+411211111121211222411412212412411121211212111111121121211221\medskip
+
+
+
+
+
+\endgroup
+\end{document}
